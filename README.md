@@ -123,8 +123,9 @@ The web AIs connect once, at the single Gatehouse address. Memory (OpenViking) a
 ## How it works
 - **A single file.** `Gatehouse.exe` (Windows) with core and network embedded. On first open it creates its home in `.gatehouse`, brings up its own node with HTTPS and shows the single address to connect your AIs.
 - **Nothing starts by itself.** With the app closed, no Gatehouse process exists: no service, no scheduled task, no startup entry. Closing ends everything — or, if you enable it, minimizes to the tray, and the tray's *Quit* ends everything.
+- **Approval modes are explicit.** Destructive actions pause for your decision by default. The per-AI "None" mode is your deliberate choice and also skips those pauses (snapshots and the audit log keep running; elevation still pauses); it is never the default for a new AI.
 - **No embedded model.** Approvals and summaries are deterministic. Semantic search, when you want it, comes from your external memory — never from a hidden model.
-- **Signed updates and restorable backup.** Manifest with Ed25519 signature and verified hashes, automatic rollback if the new version fails its self-test; versioned backup with password-encrypted secrets (ChaCha20-Poly1305).
+- **Signed updates and restorable backup.** Update manifests are signed (Ed25519) and hash-verified, with automatic rollback if a new version fails its self-test; v1.0.0 ships without an update manifest — in-app updates turn on with the first CI-built release. Versioned backup with password-encrypted secrets (ChaCha20-Poly1305).
 
 ![Network and route](docs/img/network_en_frame.png)
 
@@ -150,7 +151,7 @@ And the surface the AI sees is welcoming by design: plain, legitimate descriptio
 
 ## Privacy
 
-Gatehouse runs on your PC and sends no telemetry. Your files, keys and audit log stay in `.gatehouse` on your machine; the only traffic is the MCP connection between your AIs and your PC, over your own private network. Details and the threat model: [SECURITY.md](SECURITY.md).
+Gatehouse runs on your PC and sends no telemetry. Your files, keys and audit log stay in `.gatehouse` on your machine; the only traffic is the MCP connection between your AIs and your PC. Web AIs reach it through Tailscale Funnel: a public HTTPS address that serves only the MCP and sign-in routes, always behind your Gatehouse login and per-AI permissions; the panel, your files and everything else are never exposed. Details and the threat model: [SECURITY.md](SECURITY.md).
 
 ## Status
 Version 1.0.0 in launch preparation. The core is free and complete under Apache-2.0; Premium (support and convenience) comes later, without locking anything essential — it is support, not closed code.
@@ -158,7 +159,7 @@ Version 1.0.0 in launch preparation. The core is free and complete under Apache-
 ![Settings](docs/img/settings_en_frame.png)
 
 ## Code signing policy
-Only artifacts built by GitHub Actions from a tagged release of this public repository are submitted for signing; locally built binaries are never signed. Signing is performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release.
+Only artifacts built by GitHub Actions from a tagged release of this public repository are submitted for signing; locally built binaries are never signed. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 

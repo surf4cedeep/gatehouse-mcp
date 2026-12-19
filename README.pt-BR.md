@@ -123,8 +123,9 @@ As IAs web conectam uma vez, no endereço único do Gatehouse. A memória (OpenV
 ## Como funciona
 - **Um arquivo só.** `Gatehouse.exe` (Windows) com núcleo e rede embutidos. Abriu, ele cria a casa em `.gatehouse`, sobe o nó próprio com HTTPS e mostra o endereço único para conectar suas IAs.
 - **Nada liga sozinho.** Sem o app aberto, nenhum processo do Gatehouse existe: sem serviço, sem tarefa agendada, sem entrada de inicialização. Fechar encerra tudo — ou, se você ligar a opção, minimiza para a bandeja e o *Sair* da bandeja encerra tudo.
+- **Modos de aprovação explícitos.** Ações destrutivas pausam esperando sua decisão por padrão. O modo "Nenhuma" por IA é uma escolha deliberada sua e também pula essas pausas (as cópias de desfazer e a auditoria continuam; a elevação continua pausando); ele nunca é o padrão de uma IA nova.
 - **Sem modelo embutido.** Aprovações e resumos são determinísticos. Busca semântica, quando você quiser, vem da sua memória externa — nunca de um modelo escondido.
-- **Atualização assinada e backup restaurável.** Manifesto com assinatura Ed25519 e hash verificados, reversão automática se a nova versão não passar no autoteste; backup versionado com segredos cifrados por senha (ChaCha20-Poly1305).
+- **Atualização assinada e backup restaurável.** Os manifestos de atualização são assinados (Ed25519) e verificados por hash, com reversão automática se uma nova versão não passar no autoteste; a v1.0.0 sai sem manifesto de atualização — a atualização dentro do app liga na primeira versão construída em CI. backup versionado com segredos cifrados por senha (ChaCha20-Poly1305).
 
 ![Rede e rota](docs/img/rede_frame.png)
 
@@ -150,7 +151,7 @@ E a superfície que a IA enxerga é acolhedora por desenho: descrições simples
 
 ## Privacidade
 
-O Gatehouse roda no seu PC e não envia telemetria. Seus arquivos, chaves e o registro de auditoria ficam em `.gatehouse`, na sua máquina; o único tráfego é a conexão MCP entre as suas IAs e o seu PC, pela sua rede privada. Detalhes e modelo de ameaças: [SECURITY.md](SECURITY.md).
+O Gatehouse roda no seu PC e não envia telemetria. Seus arquivos, chaves e o registro de auditoria ficam em `.gatehouse`, na sua máquina; o único tráfego é a conexão MCP entre as suas IAs e o seu PC. As IAs web chegam por Tailscale Funnel: um endereço HTTPS público que serve apenas as rotas MCP e de login, sempre atrás do seu login no Gatehouse e das permissões por IA; o painel, seus arquivos e todo o resto nunca ficam expostos. Detalhes e modelo de ameaças: [SECURITY.md](SECURITY.md).
 
 ## Estado
 Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo sob Apache-2.0; o Premium (suporte e conveniência) chega depois, sem travar nada essencial — é suporte, não código fechado.
@@ -160,7 +161,7 @@ Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo s
 
 ## Política de assinatura de código
 
-Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura; binários construídos localmente nunca são assinados. A assinatura é feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão.
+Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura; binários construídos localmente nunca são assinados. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão.
 
 Assinatura de código gratuita fornecida por [SignPath.io](https://about.signpath.io), certificado por [SignPath Foundation](https://signpath.org).
 
