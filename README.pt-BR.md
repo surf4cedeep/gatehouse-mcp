@@ -32,6 +32,8 @@ Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo d
 
 ![Fluxo de aprovação: a IA pede, você decide, o desfazer restaura o arquivo](docs/img/aprovacao.gif)
 
+*O contador do Início compara com reenviar arquivos inteiros toda vez; contra um servidor MCP competente a mediana medida das sessões é −27,3%. As duas bases estão no [PROVA.md](PROVA.md).*
+
 *O fluxo de aprovação, gravado num PC de verdade: o ChatGPT pede para apagar um arquivo, o Gatehouse pausa esperando a decisão, e o desfazer traz o arquivo de volta.*
 
 ## Índice
@@ -83,9 +85,9 @@ Benchmark reproduzível no repositório: `python -m gatehouse.benchmark`. Ele so
 | Pior caso: MCP agregado, arquivos < 5 KB | −13,6% | −9,2% |
 | Todas as sessões | **79,6%** | −27,3% |
 
-Contra um servidor competente, o Gatehouse só economiza tokens em saídas volumosas; no resto, o que ele acrescenta é permissão, aprovação, desfazer e um endereço único para todas as IAs, e isso custa tokens. São sessões de roteiro. As reais também rodaram: 45 tarefas (análise de logs, debug e edições longas de vários turnos) no ChatGPT, Gemini e Claude web em 2026-12-18, cada uma conferida contra um gabarito. 44 de 45 fecharam corretas; as falhas — incluindo um modelo que editou arquivos sem ser pedido — e os defeitos que as sessões expuseram estão nomeados no [PROVA.md](PROVA.md).
+Contra um servidor competente, o Gatehouse só economiza tokens em saídas volumosas; no resto, o que ele acrescenta é permissão, aprovação, desfazer e um endereço único para todas as IAs, e isso custa tokens. São sessões de roteiro. As reais também rodaram: 45 tarefas (análise de logs, debug e edições longas de vários turnos) no ChatGPT, Gemini e Claude web em 2026-12-18, cada uma conferida contra um gabarito. 44 de 45 fecharam corretas, contando as repetições; cada tentativa falha — incluindo um modelo que editou arquivos sem ser pedido — e os defeitos que as sessões expuseram estão nomeados no [PROVA.md](PROVA.md). Uma sessão de benchmark em cinquenta também teve uma edição que não entrou, causa não confirmada e sem reprodução em 472 sessões seguintes; ela está nomeada lá também. As falhas — incluindo um modelo que editou arquivos sem ser pedido — e os defeitos que as sessões expuseram estão nomeados no [PROVA.md](PROVA.md).
 
-Onde o Gatehouse perde, também está medido: cada conversa paga cerca de 1.200 tokens de catálogo e instruções e cada resposta, cerca de 48 de metadados; por isso criar arquivo, editar arquivo pequeno e listar pasta pequena ainda custam mais que no servidor direto. Respostas cortadas por tamanho não contam como economia.
+Onde o Gatehouse perde, também está medido: cada conversa paga cerca de 1.200 tokens de catálogo e instruções e cada resposta, cerca de 48 de metadados (22–51 conforme a ferramenta); por isso criar arquivo, editar arquivo pequeno e listar pasta pequena ainda custam mais que no servidor direto. Respostas cortadas por tamanho não contam como economia.
 
 ![Economia medida e Inspetor de Fio](docs/img/economia_frame.png)
 
@@ -123,7 +125,7 @@ As IAs web conectam uma vez, no endereço único do Gatehouse. A memória (OpenV
 ## Como funciona
 - **Um arquivo só.** `Gatehouse.exe` (Windows) com núcleo e rede embutidos. Abriu, ele cria a casa em `.gatehouse`, sobe o nó próprio com HTTPS e mostra o endereço único para conectar suas IAs.
 - **Nada liga sozinho.** Sem o app aberto, nenhum processo do Gatehouse existe: sem serviço, sem tarefa agendada, sem entrada de inicialização. Fechar encerra tudo — ou, se você ligar a opção, minimiza para a bandeja e o *Sair* da bandeja encerra tudo.
-- **Modos de aprovação explícitos.** Ações destrutivas pausam esperando sua decisão por padrão. O modo "Nenhuma" por IA é uma escolha deliberada sua e também pula essas pausas (as cópias de desfazer e a auditoria continuam; a elevação continua pausando); ele nunca é o padrão de uma IA nova.
+- **Modos de aprovação explícitos.** Ações destrutivas pausam esperando sua decisão por padrão. O modo "Nenhuma" por IA é uma escolha deliberada sua e também pula essas pausas (as cópias de desfazer e a auditoria continuam; a elevação continua pausando); ele nunca é o padrão de uma IA nova. Edições fluem com cópias de desfazer; apagar e sobrescrever pausam.
 - **Sem modelo embutido.** Aprovações e resumos são determinísticos. Busca semântica, quando você quiser, vem da sua memória externa — nunca de um modelo escondido.
 - **Atualização assinada e backup restaurável.** Os manifestos de atualização são assinados (Ed25519) e verificados por hash, com reversão automática se uma nova versão não passar no autoteste; a v1.0.0 sai sem manifesto de atualização — a atualização dentro do app liga na primeira versão construída em CI. backup versionado com segredos cifrados por senha (ChaCha20-Poly1305).
 
@@ -145,9 +147,10 @@ E a superfície que a IA enxerga é acolhedora por desenho: descrições simples
 
 - **O SmartScreen do Windows avisa na primeira abertura.** O app ainda não é assinado pela Microsoft. Escolha *Mais informações → Executar assim mesmo* e, se quiser ter certeza de que o arquivo é o original, confira o SHA-256 das notas da versão.
 - **A IA diz que uma ferramenta sumiu depois de você mudar permissões.** Os clientes web fixam a lista de ferramentas por conversa. Comece uma conversa nova naquela IA — sem desconectar e reconectar o conector. O Gatehouse também mostra a correção exata na página da IA.
+- **A primeira conexão pede configuração na Tailscale.** IAs web precisam de certificados HTTPS e do Funnel liberado na sua conta Tailscale, um ajuste único de conta. A etapa de verificação do Gatehouse nomeia o que falta e linka a página exata da Tailscale.
 - **A IA não consegue usar o terminal.** O terminal começa desligado para IAs novas. Ligue o interruptor *Terminal* na página da IA no Gatehouse; no ChatGPT, ative também o `run_terminal` na lista de ferramentas do próprio conector.
 - **Uma chamada parece travada.** Provavelmente está esperando a sua decisão: ações destrutivas pausam no Início, e o ícone da barra de tarefas pisca enquanto houver pendência. Aprove ou negue ali e a IA continua.
-- **As ferramentas de memória recusam gravar.** A memória começa só leitura. Na página da IA, mude a memória para *Leitura e escrita*; ações destrutivas de memória continuam pausando para a sua aprovação.
+- **As ferramentas de memória recusam gravar.** No preset Web padrão a memória lê e grava, e esquecer continua pausando para a sua aprovação. Se uma gravação for recusada, confira o modo de memória na página da IA.
 
 ## Privacidade
 
@@ -159,9 +162,9 @@ Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo s
 ![Configurações](docs/img/configuracoes_frame.png)
 
 
-## Política de assinatura de código
+## Política de assinatura de código (planejada)
 
-Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura; binários construídos localmente nunca são assinados. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão.
+Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura; binários construídos localmente nunca são assinados. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão, assim que a aplicação for aprovada. Até lá as versões saem sem assinatura e o SHA-256 nas notas da versão é a conferência de integridade.
 
 Assinatura de código gratuita fornecida por [SignPath.io](https://about.signpath.io), certificado por [SignPath Foundation](https://signpath.org).
 
