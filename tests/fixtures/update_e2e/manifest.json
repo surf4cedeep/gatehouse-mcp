@@ -1,0 +1,12 @@
+{
+  "format": 3,
+  "profile": "core",
+  "version": "99.0.0",
+  "url": "https://127.0.0.1.invalid/package.bin",
+  "sha256": "a65da3472f20de10b54eba79eacc16829c212f621687efe27485a56a8ca727a2",
+  "size": 57,
+  "expires": 1797379200,
+  "signature": "48b7ef74618a341470cb6b492247df13b4e31a442556288a5b939c1186d7e6b8bba19b6595cc15fad87179c62bc8c3d4b55aabd3cf4b21c4825a47db2685260d",
+  "notes": "E2E fixture (expired on purpose)",
+  "published_at": "2026-12-17T00:29:32Z"
+}
