@@ -2,7 +2,7 @@
 
 All notable changes to Gatehouse. Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — 2026-12-18
+## [1.0.0] — 2026-12-19
 
 First public release. One file, `Gatehouse.exe` (Windows), free and complete.
 
