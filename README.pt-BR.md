@@ -34,7 +34,7 @@ Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo d
 
 *O contador do Início compara com reenviar arquivos inteiros toda vez; contra um servidor MCP competente a mediana medida das sessões é −27,3%. As duas bases estão no [PROVA.md](PROVA.md).*
 
-*O fluxo de aprovação, gravado num PC de verdade: o ChatGPT pede para apagar um arquivo, o Gatehouse pausa esperando a decisão, e o desfazer traz o arquivo de volta.*
+*A pausa de aprovação, gravada num PC de verdade: o ChatGPT pede para apagar um arquivo e o Gatehouse espera a decisão antes de qualquer coisa rodar.*
 
 ## Índice
 
@@ -49,7 +49,7 @@ Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo d
 
 ## O que ele faz
 - **Um endereço para todas as IAs.** Claude, ChatGPT e Gemini conectam no mesmo endereço HTTPS e enxergam as ferramentas que você liberou para cada uma — arquivos, memória e os servidores MCP que você agregar.
-- **Permissões por IA.** Ler, editar, terminal e controle são interruptores separados por IA, com pasta aprovada, limite de chamadas e modo de aprovação (sempre, só o sensível, ou nenhuma — com cópia de segurança e registro sempre).
+- **Permissões por IA.** Ler, editar, terminal e controle são interruptores separados por IA, com pasta aprovada, limite de chamadas e modo de aprovação (sempre, só o sensível, ou nenhuma — registro sempre ligado, cópias de desfazer ligadas por padrão).
 - **Aprovar, negar, desfazer.** Antes de alterar um arquivo, o Gatehouse guarda uma cópia. Negar preserva o arquivo intacto; desfazer restaura com um clique. A cópia é um interruptor por IA, ligado por padrão. Desligue numa IA que mexe com arquivos grandes e você poupa o disco, com um custo: o que aquela IA alterar não pode ser desfeito, e o cartão de aprovação, a página dela e o histórico avisam. O desfazer cobre exatamente os arquivos alterados pelas ferramentas de arquivo do Gatehouse (criar, editar, renomear, apagar). Não cobre comandos do terminal, MCPs agregados nem nada fora do seu PC (mensagens enviadas, uploads, mudanças remotas).
 - **A mesma IA continua a mesma.** Reconectar mantém permissões, pasta, limites e histórico, e encerra o acesso anterior. Nome igual vindo de outro endereço espera a sua escolha.
 - **Agrega seus MCPs.** Servidores MCP locais e remotos entram num registro só, com ligar/desligar por ferramenta, leitura ou escrita, e marca de sensível. A IA web conecta uma vez e alcança tudo.
@@ -73,6 +73,10 @@ Benchmark reproduzível no repositório: `python -m gatehouse.benchmark`. Ele so
 | Sessão composta (achar, reler, buscar, editar) | **86,3%** | **68,2%** |
 | MCP agregado, consultar e reconsultar | **44,5%** | −4,2% |
 | Catálogo de ferramentas (1 listagem) | **48,6%** | **52,3%** |
+| Reler 25 KB sem mudança (padrão) | −0,6% | −6,9% |
+| Listar pasta de 40 arquivos (1ª vez) | −83,2% | −34,6% |
+| Ler e editar um arquivo de 5 KB | −0,7% | −6,9% |
+| Criar arquivo de 500 B | −13,9% | −13,9% |
 
 **Sessões inteiras, contra um servidor competente.** A tabela acima compara com um servidor simples. `python -m gatehouse.session_benchmark` roda sessões de trabalho completas também contra um servidor MCP com leitura por faixa, grep e busca de símbolo. Mediana da redução de tokens por sessão, com catálogo e instruções na conta (negativo = o Gatehouse gasta mais):
 

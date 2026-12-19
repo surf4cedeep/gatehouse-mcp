@@ -2,9 +2,9 @@
 
 **Tipo:** MCP agregado · memória
 
-O Gatehouse agrega o OpenViking como servidor MCP: suas IAs web leem e gravam memória pelo mesmo endereço único, sob as permissões e a economia do Gatehouse.
+O Gatehouse agrega o [OpenViking](https://github.com/volcengine/OpenViking) como servidor MCP: suas IAs web leem e gravam memória pelo mesmo endereço único, sob as permissões e a economia do Gatehouse.
 
-1. Com o OpenViking rodando localmente (porta 1933), abra Configurações → Memória & MCPs no Gatehouse.
+1. Instale e inicie o OpenViking seguindo o repositório dele (ele escuta na porta 1933 por padrão). Com ele rodando, abra Configurações → Memória & MCPs no Gatehouse.
 2. O OpenViking já vem no registro: ligue o interruptor e confira as ferramentas `ov__*`.
 3. Por IA, escolha quais ferramentas de memória cada uma enxerga (leitura/escrita, sensível).
 4. Teste: numa conversa nova, peça para a IA lembrar de algo e depois recuperar.

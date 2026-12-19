@@ -34,7 +34,7 @@ I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every 
 
 *The Home counter compares against re-sending whole files every time; against a competent MCP server the measured session median is −27.3%. Both baselines are in [PROVA.md](PROVA.md).*
 
-*The approval flow, recorded on a real PC: ChatGPT asks to delete a file, Gatehouse pauses for the decision, and undo brings the file back.*
+*The approval pause, recorded on a real PC: ChatGPT asks to delete a file and Gatehouse waits for the decision before anything runs.*
 
 ## Contents
 
@@ -49,7 +49,7 @@ I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every 
 
 ## What it does
 - **One address for every AI.** Claude, ChatGPT and Gemini connect to the same HTTPS address and see only the tools you enabled for each of them — files, memory and the MCP servers you aggregate.
-- **Permissions per AI.** Read, edit, terminal and control are separate switches per AI, with an approved folder, call limits and approval modes (always, sensitive only, or none — with snapshots and audit always on).
+- **Permissions per AI.** Read, edit, terminal and control are separate switches per AI, with an approved folder, call limits and approval modes (always, sensitive only, or none — audit always on, undo copies on by default).
 - **Approve, deny, undo.** Before changing a file, Gatehouse keeps a copy. Denying preserves the file untouched; undo restores it in one click. The copy is a switch per AI, on by default. Turn it off for an AI that handles large files and you save the disk space, at a cost: what that AI changes cannot be undone, and the approval card, its page and the history say so. Undo covers exactly the files changed by Gatehouse's file tools (create, edit, rename, delete). It does not cover terminal commands, aggregated MCP servers or anything outside your PC (messages sent, uploads, remote changes).
 - **The same AI stays the same AI.** Reconnecting keeps its permissions, folder, limits and history; the previous access ends. Same name from another address waits for your choice.
 - **Aggregates your MCPs.** Local and remote MCP servers live in a single registry, with per-tool on/off, read or write, and a sensitive flag. The web AI connects once and reaches everything.
@@ -73,6 +73,10 @@ Reproducible benchmark in this repository: `python -m gatehouse.benchmark`. It s
 | Composite session (find, re-read, search, edit) | **86.3%** | **68.2%** |
 | Aggregated MCP, query and re-query | **44.5%** | −4.2% |
 | Tool catalog (one listing) | **48.6%** | **52.3%** |
+| Re-read 25 KB unchanged (default) | −0.6% | −6.9% |
+| List a folder of 40 files (first time) | −83.2% | −34.6% |
+| Read and edit a 5 KB file | −0.7% | −6.9% |
+| Create a 500 B file | −13.9% | −13.9% |
 
 **Whole sessions, against a competent server.** The table above compares with a plain server. `python -m gatehouse.session_benchmark` runs complete work sessions also against an MCP server with line reads, grep and symbol search. Median token reduction per session, catalog and instructions included (negative = Gatehouse uses more):
 
