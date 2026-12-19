@@ -1,0 +1,8 @@
+Gatehouse
+Copyright 2026 Surface Group
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Among what Gatehouse.exe carries under other licenses:
+- Barlow Condensed and Inter fonts, SIL Open Font License 1.1 (gatehouse/ui/fonts/OFL-*.txt)
+- tailscale.com/tsnet, BSD 3-Clause (net/LICENSE-TAILSCALE-BSD3)

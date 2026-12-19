@@ -22,4 +22,9 @@ teste-zero/
 .env
 chaves.txt
 config.json
+sessions.json
+oauth.json
+audit.jsonl
+*.db
+*.exe
 tsnet-state/
