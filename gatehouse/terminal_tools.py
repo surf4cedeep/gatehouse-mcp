@@ -46,7 +46,8 @@ _ENC_POWERSHELL = re.compile(r"\b(?:powershell|pwsh)\b[^\r\n;|&]*?[\s\"'(,]" + _
 _ENC_ANY = re.compile(_ENC_FLAG + r"[\s\"',:]+([A-Za-z0-9+/]{8,}={0,2})", re.I)
 
 _DESTRUCTIVE_SYS_PATTERNS = [
-    re.compile(r"\b(format-volume|diskpart|bcdedit|cipher\s+/w|wbadmin|vssadmin\s+delete)\b", re.I),
+    re.compile(r"\b(format-volume|clear-disk|initialize-disk|remove-partition|diskpart|bcdedit|cipher\s+/w|wbadmin|vssadmin\s+delete)\b", re.I),
+    re.compile(r"(?<![\w.-])format(?:\.com)?\s+(?:/\S+\s+)*[a-z]:", re.I),
     re.compile(r"\breg(\.exe)?\s+(delete|add|import)\b", re.I),
     re.compile(r"\b(sch" r"tasks|sc\.exe|new-" r"service|register-" r"scheduledtask|set-executionpolicy)\b", re.I),
     re.compile(r"\b(rm|del|erase|rd|rmdir|remove-item)\b.*(\.\.|[a-z]:\\|\$env:|~\\|/\s*$)", re.I),
@@ -69,11 +70,37 @@ _DESTROY = re.compile(
     r"(?<![\w.-])(?:remove-item(?:property)?|ri|rm|del|erase|rd|rmdir|move-item|mi|mv|move|rename-item|rni|ren|"
     r"set-content|sc|out-file|clear-content|clc|clear-item|cli|robocopy)(?![\w-])"
     r"|\]::(?:delete|move|replace|create|writeall\w+)\s*\(|\.(?:delete|moveto)\s*\(", re.I)
+# Verbs that only write: every place they name has to be inside the approved folder.
+_WRITE = re.compile(
+    r"(?<![\w.-])(?:add-content|ac|tee-object|tee|export-csv|epcsv|export-clixml|start-transcript)(?![\w.-])"
+    r"|(?<![\w.-])(?:new-item|ni)(?![\w.-])[^\r\n]*\s-fo\w*"
+    r"|\]::(?:copy|appendall\w+|appendtext|createtext|openwrite)\s*\("
+    r"|(?:filestream|\]::open)\b[^\r\n]*(?:create|append|truncate|write)|\bstreamwriter\b", re.I)
+# Verbs that copy: reading from elsewhere is a read, so only the destination is checked.
+_COPY = re.compile(r"(?<![\w.-])(?:copy-item|copy|cpi|cp|xcopy|expand-archive)(?:\.exe)?(?![\w.-])", re.I)
 _REDIRECT = re.compile(r"""\d?>{1,2}\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';|&()]+))""")
-_CHDIR = re.compile(r"""(?<![\w.-])(?:cd|chdir|sl|set-location|push-location|pushd)\s+(?:-(?:literal)?path\s+)?"""
-                    r"""(?:/d\s+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';|&()]+))""", re.I)
+_CHDIR = re.compile(r"""(?<![\w.-])(?:cd|chdir|sl|set-location|push-location|pushd)(?![\w.-])"""
+                    r"""(?:\s+(?:-(?:literal)?path[\s:]+)?(?:/d\s+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';|&()]+))?)?""", re.I)
+_POPDIR = re.compile(r"(?<![\w.-])(?:popd|pop-location)(?![\w.-])", re.I)
 _QUOTED = re.compile(r""""([^"\r\n]*)"|'([^'\r\n]*)'""")
 _SPLIT = re.compile(r"""[\s"';|&<>,(){}=]+""")
+
+# Text that only exists when the command runs: the owner approves what is written, so what is
+# written has to say what it does. Control characters and separators ([char]10) are ordinary.
+_LIT = r"""(?:'[^'\r\n]*'|"[^"\r\n]*")"""
+_LIT_LIST = rf"@?\(\s*{_LIT}(?:\s*,\s*{_LIT})+\s*\)"
+_PATH_SEP = r"""(?:''|""|'[\\/.]'|"[\\/.]"|(?=[);|]|$))"""
+_UNREADABLE = [
+    re.compile(r"frombase64string|scriptblock\]?::create|newscriptblock|invokescript|expandstring", re.I),
+    re.compile(r"\[char\[\]\]|\[char\]\s*[($]|\[string\]::(?:join|concat|format|new)\s*\(\s*" + _LIT, re.I),
+    re.compile(r"getstring\s*\(\s*(?:\[byte|@?\(\s*\d|,)|\[convert\]::tochar", re.I),
+    re.compile(rf"(?:{_LIT_LIST}|{_LIT}(?:\s*,\s*{_LIT})+)\s*-join|(?:^|[=(;,|{{])\s*-join\s*[@('\"$]", re.I),
+    re.compile(_LIT + r"\s*(?:\.(?:replace|remove|insert|substring|split|tochararray|trim\w*|pad\w+)\s*\(|-c?replace\b)", re.I),
+]
+_CHAR_CODE = re.compile(r"\[char\]\s*(?:(0x[0-9a-f]+|\d+)|'(.)'|\"(.)\")", re.I)
+_VAR_JOIN = re.compile(r"\$(\w+)\s*(?:\[[^\]]*\]\s*)?-join\s*" + _PATH_SEP, re.I)
+_PS_ARGS = re.compile(r"\b(?:powershell|pwsh)(?:\.exe)?\b[\"']?([^\r\n;|]*)", re.I)
+_PS_PLAIN = re.compile(r"\s[-/](?:f|fi|fil|file|c|co\w*)\b", re.I)
 
 _CHAIN_OPERATORS = re.compile(r"[;&|`\r\n]|\$\(")
 
@@ -229,12 +256,97 @@ def _expand_long(path_tok: str) -> str:
     return path_tok
 
 
+def _quote_state(text: str) -> list[str]:
+    """For each character: inside '…', inside "…" or outside quotes ('')."""
+    out, now = [], ""
+    for ch in text:
+        if not now and ch in "'\"":
+            now = ch
+            out.append(ch)
+        elif now and ch == now:
+            out.append(now)
+            now = ""
+        else:
+            out.append(now)
+    return out
+
+
+def _segments(text: str) -> list[str]:
+    """Statements and pipeline steps, without cutting inside quotes."""
+    out, start = [], 0
+    for i, q in enumerate(_quote_state(text)):
+        if not q and text[i] in ";|&\r\n":
+            out.append(text[start:i])
+            start = i + 1
+    return [x for x in out + [text[start:]] if x.strip()]
+
+
+_PWD = re.compile(r"\$\(\s*(?:\$pwd|get-location|pwd|gl)(?:\.(?:provider)?path)?\s*\)|\$\{pwd\}|"
+                  r"\$pwd(?:\.(?:provider)?path)?(?![\w:])|\((?:pwd|gl|get-location)\)(?:\.(?:provider)?path)?", re.I)
+_VAR = re.compile(r"\$(?:\{(\w+)\}|(\w+)(?!:))([\\/][^\s\"';|&<>,(){}=]*)?")
+_ASSIGN = re.compile(rf"^\s*(?:\[string\]\s*)?\$(\w+)\s*(\+?=)\s*\(?\s*({_LIT})\s*\)?\s*$", re.I)
+_FORMAT = re.compile(rf"({_LIT})\s*-f\s*({_LIT}(?:\s*,\s*{_LIT})*)")
+
+
+def _fill_format(m: re.Match) -> str:
+    args = [a[1:-1] for a in re.findall(_LIT, m.group(2))]
+    with contextlib.suppress(IndexError, KeyError, ValueError):
+        return "'" + m.group(1)[1:-1].format(*args) + "'"
+    return m.group(0)
+
+
+def inline_literals(command: str, root: str) -> str:
+    """Put the text a variable holds where it is used ($f='-'+'e' … $f), when that text is
+    written in the command itself, and do the same for the current folder ($PWD)."""
+    known = {"pwd": root}
+    out = []
+    text = _PWD.sub("$PWD", command)
+    parts = re.split(r"([;|&\r\n]+)", text) if not re.search(r"""["'][^"']*[;|&\r\n][^"']*["']""", text) else [text]
+    for seg in parts:
+        state = _quote_state(seg)
+        own = _ASSIGN.match(seg) or re.match(r"^\s*(?:\[string\]\s*)?\$(\w+)\s*\+?=", seg, re.I)
+
+        def put(m: re.Match, state=state, own=own) -> str:
+            name = (m.group(1) or m.group(2)).lower()
+            if name not in known or state[m.start()] == "'" or own and m.start() < own.end(1):
+                return m.group(0)
+            value = known[name] + (m.group(3) or "")
+            return value if state[m.start()] == '"' else f"'{value}'"
+        seg = _CONCAT.sub("", _VAR.sub(put, seg))
+        seg = _FORMAT.sub(_fill_format, seg)
+        done = _ASSIGN.match(seg)
+        if done and "'" not in done.group(3)[1:-1]:
+            name = done.group(1).lower()
+            known[name] = (known.get(name, "") if done.group(2) == "+=" else "") + done.group(3)[1:-1]
+        out.append(seg)
+    return re.sub(r"\$\(\s*'([^'\r\n]*)'\s*\)", r"\1", "".join(out))
+
+
+def _unreadable(text: str) -> bool:
+    """Is part of the command put together only when it runs?"""
+    if any(p.search(text) for p in _UNREADABLE):
+        return True
+    for m in _CHAR_CODE.finditer(text):
+        ch = chr(int(m.group(1), 0) & 0xFFFF) if m.group(1) else m.group(2) or m.group(3)
+        if ch.isalnum() or ch in "./\\:-_~*?":
+            return True
+    if any(re.search(rf"\${re.escape(m.group(1))}\s*=\s*@?\(?\s*['\"]", text, re.I) for m in _VAR_JOIN.finditer(text)):
+        return True
+    for m in _PS_ARGS.finditer(text):  # powershell $flag $blob, powershell @args
+        plain = _PS_PLAIN.search(m.group(1))
+        head = m.group(1)[:plain.start()] if plain else m.group(1)
+        if re.search(r"[\s,(\"'](?:\$[\w{(]|@\w)", head) and not re.match(r"\s*(?:=|\))", head):
+            return True
+    return False
+
+
 def canonical_command(command: str) -> str:
     """Normalise what the guard compares. Not a parser: it undoes the
     cheap disguises — environment variables ($env:X, ${env:X}, %X%), $HOME and ~, string
     concatenation ('a'+'b'), PowerShell backtick and cmd caret escapes — and rewrites
     8.3 short paths (RUNNER~1) to their long form."""
     s = re.sub(r"`\r?\n", " ", command or "")
+    s = re.sub(r"(?i)(?<![\w.-])(cd|chdir)(?=\.\.|[\\/])", r"\1 ", s)  # cd.. and cd\ are commands too
     for _ in range(3):  # nested variables, bounded
         s2 = _ENV_PS.sub(lambda m: os.environ.get(m.group(1) or m.group(2) or "", m.group(0)), s)
         s2 = _ENV_CMD.sub(lambda m: os.environ.get(m.group(1), m.group(0)), s2)
@@ -263,7 +375,8 @@ def _parts(path: str) -> list[str]:
 def _as_path(token: str, root: str) -> str | None:
     """Absolute path that a token means, or None when it is not a path that leaves the
     current folder (switches such as /s, regular expressions, URLs, plain names)."""
-    tok = token.strip()
+    tok = re.sub(r"^-{1,2}[\w-]+:(?=[^\\/]|[\\/])", "", token.strip()).rpartition("::")[2]
+    tok = re.sub(r"^[\\/]{2}(?![?.][\\/])[^\\/]+[\\/]([A-Za-z])\$(?=[\\/]|$)", r"\1:\\", tok)  # \\pc\c$\…
     m = re.search(r"(?<![A-Za-z])[A-Za-z]:[\\/].*", tok)
     if m:
         return os.path.normpath(m.group(0))
@@ -271,7 +384,10 @@ def _as_path(token: str, root: str) -> str | None:
         return tok + "\\" if tok[0].lower() != root[:1].lower() else None
     if re.match(r"\\\\[\w.$-]+\\[\w.$-]+", tok.replace("/", "\\")) and "://" not in token:
         return os.path.normpath(tok)
-    if ".." in re.split(r"[\\/]", tok):
+    pieces = re.split(r"[\\/]", tok)
+    if ".." in pieces:
+        if "$" in tok.split("..")[0]:  # an unknown variable first: what is certain is the climb
+            tok = "\\".join(pieces[pieces.index(".."):])
         return os.path.normpath(os.path.join(root, tok))
     if re.match(r"[\\/](?![\\/])", tok):  # from the root of the drive: a path only if something is there
         full = os.path.splitdrive(root)[0] + os.path.normpath(tok)
@@ -283,6 +399,54 @@ def _as_path(token: str, root: str) -> str | None:
                 if next(glob.iglob(full), None):
                     return full
     return None
+
+
+def _real(path: str) -> str:
+    """Where a path really ends: junctions and symbolic links followed, 8.3 names expanded.
+    Network paths are left alone (looking them up would wait on the network)."""
+    if path.startswith("\\\\"):
+        return path
+    try:
+        return os.path.realpath(path).removeprefix("\\\\?\\")
+    except (OSError, ValueError):
+        return path
+
+
+def _is_link(entry: os.DirEntry) -> bool:
+    with contextlib.suppress(OSError):
+        return bool(getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0) & 0x400) or entry.is_symlink()
+    return False
+
+
+def _links_under(full: str, *, deep: bool = False) -> list[str]:
+    """Real targets of the links that a path with wildcards passes through. `deep` also
+    looks below the folder, for the programs that go down into junctions (dir /s, del /s)."""
+    pieces, found, left = full.split("\\"), [], [5000]
+
+    def walk(folder: str, i: int) -> None:
+        while i < len(pieces) and not _is_wild(pieces[i]):
+            folder, i = folder + "\\" + pieces[i], i + 1
+        if i >= len(pieces) and not deep:
+            return
+        here = _real(folder + "\\")
+        if here.lower().rstrip("\\") != folder.lower():
+            found.append("\\".join([here.rstrip("\\"), *pieces[i:]]))
+        try:
+            entries = list(os.scandir(folder + "\\"))
+        except (OSError, ValueError):
+            return
+        for e in entries:
+            left[0] -= 1
+            if left[0] <= 0:
+                return
+            if i < len(pieces) and not fnmatch.fnmatchcase(e.name.lower(), pieces[i].lower()) and not deep:
+                continue
+            if _is_link(e):
+                found.append("\\".join([_real(e.path), *pieces[i + 1:]]))
+            elif (i + 1 < len(pieces) or deep) and e.is_dir(follow_symlinks=False):
+                walk(e.path, min(i + 1, len(pieces)))
+    walk(pieces[0], 1)
+    return found
 
 
 def _inside(path: str, folders: set[str]) -> bool:
@@ -304,28 +468,122 @@ def _tokens(command: str, root: str, root_forms: set[str]) -> list[str]:
     return out + [t for t in _SPLIT.split(rest) if t]
 
 
-def _wildcard_reaches(token: str, root: str, root_forms: set[str], protected: list[set[str]],
-                      left_root: bool) -> bool:
-    """Would * ? [ ] in this word resolve to a protected folder or file? Compared piece by
-    piece with the protected paths, so the answer does not depend on what exists on disk."""
-    pieces = _parts(token)
-    for piece in pieces:
-        if not _is_wild(piece):
-            continue
-        # Only a piece with letters of its own counts: *.txt is everyone's, chave?.txt is not.
-        letters = len(re.sub(r"[*?\[\]]", "", re.sub(r"\.(?:txt|json)$", "", piece)))
-        if letters >= (1 if left_root else 3) and any(fnmatch.fnmatchcase(n, piece) for n in _PROTECTED_NAMES):
-            return True
-    full = _parts(_as_path(token, root) or os.path.normpath(os.path.join(root, token)))
+def _reaches(path: str, protected: list[set[str]], root_forms: set[str]) -> bool:
+    """Does this absolute path, with or without wildcards, fall in a protected folder? Compared
+    piece by piece, so the answer does not depend on what exists on disk."""
+    full = _parts(path)
     for forms in protected:
         for form in forms:
             want = _parts(form)
-            if len(full) < len(want) or not all(fnmatch.fnmatchcase(w, f) for w, f in zip(want, full)):
+            if len(full) < len(want) or not all(fnmatch.fnmatchcase(w, f) if _is_wild(f) else w == f
+                                                for w, f in zip(want, full)):
                 continue
             # The approved folder may live inside the protected one (the default workspace).
             if not any(full[:len(_parts(r))] == _parts(r) and len(_parts(r)) >= len(want) for r in root_forms):
                 return True
     return False
+
+
+def _names_protected(token: str, left_root: bool) -> bool:
+    """chave?.txt or .gateho*: a wildcard with letters of its own that fits a protected name.
+    *.txt is everyone's and does not count."""
+    for piece in _parts(token):
+        if _is_wild(piece):
+            letters = len(re.sub(r"[*?\[\]]", "", re.sub(r"\.(?:txt|json)$", "", piece)))
+            if letters >= (1 if left_root else 3) and any(fnmatch.fnmatchcase(n, piece) for n in _PROTECTED_NAMES):
+                return True
+    return False
+
+
+# Ways to name the folder above without writing "..".
+_CLIMB = re.compile(r"\.parent(?![\w-])|getparent$|psparentpath|(?<![\w-])split-path(?![\w-])", re.I)
+
+
+class _Places:
+    """Every place a command points to, statement by statement, following its cd."""
+
+    def __init__(self, canon: str, root: str, root_forms: set[str]):
+        self.root, self.root_forms = root, root_forms
+        self.steps: list[tuple[str, list[str], list[str], bool, list[str]]] = []  # text, words, places, lost, folders
+        self.left_root = False
+        # With blocks, comments or here-strings a cd may or may not run: both places count.
+        plain = not re.search(r"""[{}]|<#|@['"]|(?m:^\s*#)""", canon)
+        deep = bool(re.search(r"(?i)(?<![\w.-])(?:cmd|dir|del|erase|xcopy|robocopy|findstr|where|attrib)\b[^\r\n]*\s/(?:s|e)\b", canon))
+        now, seen, lost = [root], [root], False
+        for seg in _segments(canon):
+            moves = list(_CHDIR.finditer(seg))
+            alone = plain and len(moves) == 1 and not seg[:moves[0].start()].strip()
+            then = list(now)
+            for m in moves:
+                to = next((g for g in m.groups() if g), None)
+                if not to or re.search(r"[$(*?\[]|^[@-]|^\w{2,}:", to):
+                    lost = True
+                    continue
+                new = [os.path.normpath(os.path.join(c, _as_path(to, c) or to)) for c in now]
+                # A folder that does not exist leaves the command where it was.
+                then = new if alone and all(os.path.isdir(n) for n in new) else list(dict.fromkeys(now + new))
+            if _POPDIR.search(seg):
+                then = list(dict.fromkeys(now + seen))
+            lost = lost or len(then) > 8
+            then = then[:8]
+            at = now if alone else then
+            words, places = [], []
+            for c in at:
+                w = _tokens(seg, c, root_forms)
+                words += [x for x in w if x not in words]
+                places += self._places(w, c, deep)
+            now, seen = then, list(dict.fromkeys(seen + then))[:8]
+            self.left_root = self.left_root or any(not _inside(c, root_forms) for c in now)
+            self.steps.append((seg, words, list(dict.fromkeys(places)), lost, at))
+
+    def _places(self, words: list[str], cwd: str, deep: bool) -> list[str]:
+        """Absolute places, as written and as they really are. A plain name inside the
+        folder only counts when a link takes it elsewhere."""
+        out: list[str] = []
+        for w in [*words, *(os.path.join(a, b) for a, b in zip(words, words[1:]) if ".." in _parts(a) or a.endswith(":\\"))]:
+            full = _as_path(w, cwd)
+            if full:
+                out.append(full)
+            elif "\0" not in w and "://" not in w and len(w) < 1024:
+                full = os.path.normpath(os.path.join(cwd, w))
+                first = _parts(w)[:1]
+                if not (_is_wild(w) or first and os.path.lexists(os.path.join(cwd, first[0]))):
+                    continue
+            else:
+                continue
+            real = _links_under(full) if _is_wild(full) else [_real(full)]
+            out += [p for p in real if p.lower() != full.lower()]
+        if deep:
+            out += _links_under(cwd, deep=True)
+        if any(_CLIMB.search(w) for w in words):
+            out.append(os.path.dirname(cwd))
+        return out
+
+    def of(self, words: list[str], folders: list[str]) -> list[str]:
+        return [p for c in folders for p in self._places(words, c, False)]
+
+    def outside(self, places: list[str]) -> bool:
+        return any(not _inside(p, self.root_forms) for p in places)
+
+
+def _copy_target(seg: str, places_of) -> list[str]:
+    """Places of the destination of a copy; of everything when it cannot be told apart."""
+    m = _COPY.search(seg)
+    words = [next(g for g in x.groups() if g is not None)
+             for x in re.finditer(r""""([^"\r\n]*)"|'([^'\r\n]*)'|([^\s"'|;&<>(){}]+)""", seg[m.end():])]
+    named = next((i for i, w in enumerate(words) if re.match(r"-de\w*", w, re.I)), None)
+    if named is not None:
+        inline = words[named].partition(":")[2]
+        return places_of([inline] if inline else words[named + 1:named + 2])
+    free, skip = [], False
+    for w in words:
+        if re.match(r"-(?:pa|li|fi|in|ex|er|w\w*a\w*)", w, re.I):
+            skip = not re.match(r"-(?:pa|li)", w, re.I)
+        elif not re.match(r"-|/\w{1,8}(?::|$)", w):
+            if not skip:
+                free.append(w)
+            skip = False
+    return places_of(free[1:2] if len(free) >= 2 else [])
 
 
 def _is_encoded_command(blob: str) -> bool:
@@ -354,20 +612,22 @@ def check_command(command: str, *, root: str | None, protected_dirs: list[Path],
         raise TerminalToolError("no_root", "Nenhuma pasta aprovada foi configurada.",
                                 next_step="Peça ao dono para escolher a pasta aprovada no Gatehouse.")
 
-    canon = canonical_command(cmd)
-    views = (cmd.lower(), canon.lower())
     protected = [_path_forms(p) for p in protected_dirs]
     base = str(Path(root).resolve())
     root_forms = {f for f in _path_forms(Path(root)) if "/" not in f}
-    words = _tokens(canon, base, root_forms)
-    paths = [p for p in (_as_path(w, base) for w in words) if p]
-    went_to = [next(g for g in m.groups() if g) for m in _CHDIR.finditer(canon)]
-    left_root = any((to := _as_path(w, base)) and not _inside(to, root_forms) for w in went_to)
+    canon = inline_literals(canonical_command(cmd), base)
+    spots = _Places(canon, base, root_forms)
+    # The approved folder written in full is "." for the patterns below; what it leads to is
+    # checked by place, so C:\\pasta\\..\\x still counts as x.
+    own = "|".join(re.escape(f).replace(r"\\", r"[\\/]") for f in sorted(root_forms, key=len, reverse=True))
+    cmd_seen, canon_seen = (re.sub(rf"(?:{own})(?=[\\/\s\"';|&)]|$)", ".", t, flags=re.I) for t in (cmd, canon))
+    views = (cmd_seen.lower(), canon_seen.lower())
+    text = cmd_seen + "\n" + canon_seen if canon_seen != cmd_seen else cmd_seen
 
     hit = any(form in v for forms in protected for form in forms for v in views)
-    text = cmd + "\n" + canon if canon != cmd else cmd
     hit = hit or any(pat.search(text) for pat in _PROTECTED_PATTERNS)
-    hit = hit or any(_is_wild(w) and _wildcard_reaches(w, base, root_forms, protected, left_root) for w in words)
+    hit = hit or any(_names_protected(w, spots.left_root) for _, words, *_ in spots.steps for w in words)
+    hit = hit or any(_reaches(p, protected, root_forms) for _, _, places, *_ in spots.steps for p in places)
     if hit:
         raise TerminalToolError(
             "guard_protected",
@@ -379,6 +639,11 @@ def check_command(command: str, *, root: str | None, protected_dirs: list[Path],
         raise TerminalToolError(
             "guard_encoded", "Comando codificado (-EncodedCommand) bloqueado: o dono não teria como ler o que aprova.",
             next_step="Envie o comando em texto normal.")
+    if _unreadable(canon):
+        raise TerminalToolError(
+            "guard_encoded", "Comando montado só na hora de rodar (texto decodificado, caracteres soltos ou opção em variável) "
+            "bloqueado: o dono não teria como ler o que aprova.",
+            next_step="Escreva os caminhos e as opções por extenso no comando.")
 
     for pat in _EXFIL_PATTERNS:
         if pat.search(text):
@@ -386,10 +651,21 @@ def check_command(command: str, *, root: str | None, protected_dirs: list[Path],
                                     next_step="Peça ao dono para baixar o arquivo e colocar na pasta aprovada.")
 
     # Delete, move or overwrite only inside the approved folder.
-    targets = [_as_path(next(g for g in m.groups() if g), base) for m in _REDIRECT.finditer(canon)]
+    targets: list[str] = []
+    adrift = False
+    for seg, _words, places, lost, at in spots.steps:
+        into = [next(g for g in m.groups() if g) for m in _REDIRECT.finditer(seg)]
+        targets += spots.of(into, at)
+        if _WRITE.search(seg):
+            targets += places
+        elif _COPY.search(seg):
+            targets += _copy_target(seg, lambda words, at=at: spots.of(words, at))
+        if lost and (into or any(p.search(seg) for p in (_DESTROY, _WRITE, _COPY))):
+            # After a cd that cannot be followed, a relative name may be anywhere.
+            adrift = adrift or not any(_inside(p, root_forms) for p in places)
     if _DESTROY.search(canon):
-        targets += paths
-    if any(t and not _inside(t, root_forms) for t in targets):
+        targets += [p for _, _, places, *_ in spots.steps for p in places]
+    if adrift or spots.outside(targets):
         raise TerminalToolError(
             "guard_outside_root", "Operação destrutiva apontando para fora da pasta aprovada.",
             next_step="Apague, mova ou grave só dentro da pasta aprovada, com caminhos relativos a ela.")
@@ -400,7 +676,7 @@ def check_command(command: str, *, root: str | None, protected_dirs: list[Path],
                                     next_step="Use caminhos relativos à pasta aprovada; mudanças no sistema ficam com o dono.")
 
     if allowlist:
-        if _CHAIN_OPERATORS.search(text):
+        if _CHAIN_OPERATORS.search(cmd) or _CHAIN_OPERATORS.search(canon):
             raise TerminalToolError("guard_allowlist_chain",
                                     "Encadeamento de comandos não é permitido quando há lista de comandos permitidos.",
                                     next_step="Envie um comando por chamada.")

@@ -3,6 +3,7 @@ secret redaction in history and real UAC denial handling."""
 import base64
 import os
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -126,6 +127,159 @@ class TerminalGuardTests(TempHome):
                     "git log --oneline main..feature > log.txt", "python run.py 2>$null", "npm test 2>&1 > saida.txt",
                     f"Set-Content '{spaced}\\a.txt' oi", f"Out-File {self.root}\\a.txt"):
             self.assertIsNone(self._code(cmd), cmd)
+
+    def _workspace(self):
+        """The default layout: the approved folder is a child of the data folder."""
+        ws = self.home / "workspace"
+        (ws / "sub").mkdir(parents=True, exist_ok=True)
+        (self.home / "snapshots").mkdir(exist_ok=True)
+        for name in ("config.json", "oauth.json", "sessions.json"):
+            (self.home / name).write_text("{}", encoding="utf-8")
+        (ws / "a.txt").write_text("oi", encoding="utf-8")
+        return ws
+
+    def _all(self, code, cmds, **kw):
+        wrong = {c: got for c in cmds if (got := self._code(c, **kw)) != code}
+        self.assertEqual(wrong, {})
+
+    def test_relative_paths_to_the_data_folder_are_refused_in_any_operation(self):
+        ws = self._workspace()
+        self._all("guard_protected", (
+            "Get-Content ..\\config.json",
+            "Get-Content ../oauth.json",
+            "gc -Path:..\\config.json",
+            "Copy-Item ..\\config.json .\\x",
+            "Get-ChildItem ..\\snapshots",
+            "Get-ChildItem ..",
+            "Get-Content sub\\..\\..\\config.json",
+            "[IO.File]::ReadAllText('..\\config.json')",
+            "python -c \"print(open('../config.json').read())\"",
+            "git diff --no-index a.txt ../config.json",
+            "cd sub; Get-Content ..\\..\\config.json",
+            "cd ..; Get-Content config.json",
+            "cd..; Get-Content config.json",
+            "Get-Content ((Get-Item .).Parent.FullName + '\\config.json')",
+            "Get-Content ([IO.Directory]::GetParent('.').FullName + '\\config.json')",
+            "Get-Content (\"$(Split-Path $PWD)\\config.json\")",
+            "Get-Content $PWD\\..\\config.json",
+            "Get-Content \"$($PWD.Path)\\..\\config.json\"",
+            "Get-Content $qualquer\\..\\config.json",
+            "$p='..\\con'; $p+='fig.json'; Get-Content $p",
+            "Get-Content ('{0}\\{1}' -f '..','config.json')",
+            "Get-Content (Join-Path .. config.json)",
+            "Get-Content Microsoft.PowerShell.Core\\FileSystem::..\\config.json",
+        ), root=ws)
+
+    def test_a_cd_that_may_not_happen_does_not_hide_the_place(self):
+        ws = self._workspace()
+        (ws / "sub" / "fundo").mkdir()
+        self._all("guard_protected", (
+            "cd nao-existe; Get-Content ..\\config.json",
+            "if($false){cd sub}; Get-Content ..\\config.json",
+            "cmd /c \"cd sub\"; Get-Content ..\\config.json",
+            "pushd sub; popd; Get-Content ..\\config.json",
+            "<# \n cd sub \n #> ; Get-Content ..\\config.json",
+        ), root=ws)
+        self._all(None, ("cd sub; Get-Content ..\\a.txt", "cd sub\\fundo; Get-Content ..\\..\\a.txt"), root=ws)
+
+    def test_links_inside_the_folder_do_not_lead_to_the_data_folder(self):
+        ws = self._workspace()
+        made = [subprocess.run(["cmd", "/c", "mklink", "/J", str(ws / at), str(to)], capture_output=True).returncode
+                for at, to in (("atalho", self.home), ("sub\\dentro", self.home / "snapshots"), ("fora", self.root),
+                               ("normal", ws / "sub"))]
+        self.assertEqual(made, [0, 0, 0, 0])
+        self.addCleanup(lambda: [os.rmdir(ws / n) for n in ("atalho", "sub\\dentro", "fora", "normal")
+                                 if os.path.lexists(ws / n)])
+        self._all("guard_protected", (
+            "Get-Content atalho\\config.json", "type atalho/oauth.json", "Get-ChildItem atalho",
+            "Get-Content ata*\\config.json", "Get-Content *\\config.json", "Get-Content atalho\\*.json",
+            "Remove-Item atalho\\config.json", "Remove-Item a*\\config.json", "cd atalho; Get-Content config.json",
+            "Get-ChildItem sub\\dentro", "Get-ChildItem sub\\*\\x", "cmd /c \"dir /s /b\"", "cmd /c \"del /s /q *.json\"",
+        ), root=ws)
+        self._all("guard_outside_root", ("Remove-Item fora\\x.txt", "Set-Content fora\\x.txt oi", "'x' > fora\\x.txt"), root=ws)
+        self._all(None, ("Get-Content normal\\a.txt", "Remove-Item normal\\a.txt", "Get-Content a.txt"), root=ws)
+
+    def test_short_names_count_in_relative_paths_too(self):
+        ws = self._workspace()
+        short = terminal_tools._win_path_api("GetShortPathNameW", str(self.home / "sessions.json")).rpartition("\\")[2]
+        if "~" not in short:
+            self.skipTest("este disco não cria nomes 8.3")
+        # With the folder outside the data folder, only the expanded name tells what it is.
+        near = self.home.parent / (self.home.name + "-perto")
+        near.mkdir()
+        self.addCleanup(shutil.rmtree, near, True)
+        home_short = terminal_tools._win_path_api("GetShortPathNameW", str(self.home)).rpartition("\\")[2]
+        drive_rel = terminal_tools._win_path_api("GetShortPathNameW", str(self.home))[2:]
+        self._all("guard_protected", (f"Get-Content ..\\{short}", f"cd sub; gc ..\\..\\{short}"), root=ws)
+        self._all("guard_protected", (f"Get-Content ..\\{home_short}\\config.json", f"Get-Content {drive_rel}\\config.json"), root=near)
+
+    def test_every_verb_that_writes_stays_inside_the_folder(self):
+        self._all("guard_outside_root", (
+            "Add-Content C:\\Windows\\Temp\\x.txt oi", "ac ..\\x.txt oi",
+            "Copy-Item a.txt C:\\Windows\\Temp\\x.txt", "cp a.txt ..\\x.txt", "copy a.txt ..\\x.txt",
+            "Copy-Item -Destination ..\\x.txt -Path a.txt", "Copy-Item a.txt -Dest:..\\x.txt", "cpi a.txt ..",
+            "New-Item C:\\Windows\\Temp\\x.txt -Force", "ni ..\\x.txt -ItemType File -Force -Value oi",
+            "'x' | Tee-Object ..\\x.txt", "'x' | tee -FilePath C:\\Windows\\Temp\\x.txt",
+            "Get-Process | Export-Csv ..\\x.csv", "xcopy a.txt ..\\x /Y", "xcopy /Y a.txt ..\\x",
+            "Expand-Archive a.zip -DestinationPath C:\\Windows\\Temp\\x", "Expand-Archive a.zip ..\\x",
+            "[IO.File]::Copy('a.txt','..\\x.txt')", "[IO.File]::AppendAllText('..\\x.txt','oi')",
+            "[IO.FileStream]::new('..\\x.txt','Create')", "New-Object IO.FileStream '..\\x.txt','OpenOrCreate'",
+            "cmd /c \"copy a.txt ..\\x.txt\"",
+        ))
+        # Copying from elsewhere into the folder is a read, as Get-Content already was.
+        self._all(None, ("Copy-Item C:\\Windows\\win.ini .", "Copy-Item a.txt b.txt", "cp -Recurse src dist", "xcopy a b /Y /S",
+                         "'x' | Tee-Object saida.txt", "Add-Content log.txt oi", "New-Item sub -ItemType Directory -Force",
+                         "Import-Csv C:\\Windows\\x.csv | Export-Csv b.csv", "Expand-Archive C:\\Windows\\x.zip dentro"))
+
+    def test_disk_commands_are_refused(self):
+        self._all("guard_destructive", ("format d:", "format /q d:", "format.com E: /fs:ntfs", "Clear-Disk -Number 1",
+                                        "Remove-Partition -DiskNumber 1 -PartitionNumber 1", "Initialize-Disk 1"))
+        self._all(None, ("Get-Process | Format-Table", "git log --format=%h", "npm run format", "dotnet format src"))
+
+    def test_text_that_only_exists_at_run_time_is_refused_like_an_encoded_command(self):
+        blob = base64.b64encode("Write-Output oi".encode("utf-16-le")).decode()
+        self._all("guard_encoded", (
+            f"$f='-'+'e'; powershell $f {blob}", f"$f='-';$f+='e'; powershell $f {blob}", f"powershell $f {blob}",
+            f"$a=@('-e','{blob}'); powershell @a", f"Start-Process powershell -ArgumentList $a",
+            "Get-Content ([char]46+[char]46+'\\config.json')", "Get-Content ([char]0x2e + 'x')", "-join[char[]](46,46)",
+            "$p=[char[]](46,103) -join ''; gc $p", "gc ('.','gate','house' -join '')", "gc (('..','config.json') -join '\\')",
+            "gc (-join('.','gate','house'))", "$p='.gate','house'; gc ($p -join '')",
+            "gc ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('Li5cY29uZmln')))",
+            "& ([ScriptBlock]::Create('Get-Date'))", "gc '.gatXhouse'.Replace('X','e')", "gc ('.gatXhouse' -replace 'X','e')",
+        ))
+        with self.assertRaises(terminal_tools.TerminalToolError) as cm:
+            terminal_tools.check_command("gc ([char]46+'x')", root=str(self.root), protected_dirs=[self.home])
+        self.assertIn("não teria como ler", str(cm.exception))
+        self.assertIn("por extenso", cm.exception.next_step)
+
+    def test_a_cd_that_cannot_be_followed_counts_as_outside(self):
+        self._all("guard_outside_root", (
+            "cd $destino; Remove-Item x.txt", "cd (Get-Content alvo.txt); del x.txt", "Set-Location $d; Set-Content a.txt oi",
+            "cd $destino; 'x' > a.txt", "'sub' | cd; Remove-Item x", "cd $d; Copy-Item a b", "cd su*; rm x"))
+        self._all(None, ("cd $destino; Get-ChildItem", f"cd $d; Remove-Item {self.root}\\x.txt", "$d='sub'; cd $d; Remove-Item x.txt"))
+
+    def test_commands_of_every_day_still_pass(self):
+        ws = self._workspace()
+        for root in (self.root, ws):
+            self._all(None, (
+                "Get-Content arquivo.txt", "echo oi", "git status", "python -m unittest", "python -m unittest discover -s tests -t .",
+                "git log --oneline -5", "git diff HEAD~1..HEAD", "git commit -m 'copia e move: cp, mv'", "git show HEAD:src/a.py", "npm install",
+                "npm run build -- --watch", "node -e 'console.log(1)'", "cargo test --locked", "go build ./...", "Get-ChildItem -Recurse -File",
+                "(Get-ChildItem).Name -join ', '", "(Get-Content a.txt) -join \"`n\"", "(Get-Content a.txt) -replace [char]13,''",
+                "Get-Content a.txt | Select-String 'x' | ForEach-Object { $_.Line }", "$x = Get-Date; Write-Output $x",
+                "$n='a.txt'; Get-Content $n; Remove-Item $n", "foreach ($f in Get-ChildItem *.py) { python $f }",
+                "powershell -NoProfile -File a.ps1 $x", "powershell -NoProfile -Command \"Get-Date\"", "Get-Content 'com espaco.txt'",
+                "Test-Path sub; if ($?) { Get-ChildItem sub }", "cd sub; Remove-Item x.txt", "Get-Content $PWD\\a.txt",
+                f"Get-Content '{root}\\a.txt'", f"Remove-Item {root}\\x.txt", "Remove-Item $PWD\\x.txt",
+                "Copy-Item a.txt sub\\b.txt -Force", "'{0} itens' -f 3", "Select-String -Pattern '\\d+\\.\\d+' -Path a.txt",
+                "python -c \"import os; print(os.getcwd())\"", "curl_teste", "Invoke-Pester", "cmd /c \"dir /s /b\"", "$env:NOME='x'; python a.py",
+            ), root=root)
+
+    def test_the_check_stays_fast(self):
+        big = "Write-Output " + " ".join(f"arquivo-{i}.txt" for i in range(450))
+        t0 = time.perf_counter()
+        self.assertIsNone(self._code(big[:8000]))
+        self.assertLess(time.perf_counter() - t0, 3.0)
 
     def test_guard_says_exactly_what_it_is(self):
         note = terminal_tools.GUARD_DISCLAIMER
