@@ -4,6 +4,7 @@ import gzip
 import json
 import shutil
 import tempfile
+import threading
 import time
 import unittest
 import urllib.error
@@ -94,6 +95,27 @@ class WebApiAndBudgetTests(TempHome):
             self.assertEqual(st_xff, 404, f"external XFF {p} must be 404")
         st_priv, _, _ = self._req("GET", "/api/state", headers={"X-Gatehouse-Port": "private"})
         self.assertEqual(st_priv, 200)
+
+    def test_panel_reads_every_part_of_a_long_approval(self):
+        args = {"path": "a.txt", "content": "linha\n" * 60_000}  # > 256 KiB
+        th = threading.Thread(target=self.aq.request, args=("ia", "overwrite_file", "sobrescrever a.txt",
+                                                            {"tool": "write_file", "args": args}))
+        th.start()
+        self.addCleanup(th.join, 10)
+        self.addCleanup(self.aq.deny_all)
+        while not self.aq.pending():
+            time.sleep(0.005)
+        item = json.loads(self._req("GET", "/api/state")[2])["pending_approvals"][0]
+        pages = item["details"]["args_pages"]
+        self.assertGreater(pages, 4)
+        text = "".join(json.loads(self._req("GET", f"/api/approvals/args?id={item['id']}&page={n}")[2])["text"]
+                       for n in range(pages))
+        self.assertEqual(json.loads(text), args)
+        for bad in (f"id={item['id']}&page={pages}", f"id={item['id']}&page=-1", "id=outro&page=0"):
+            st, _, raw = self._req("GET", "/api/approvals/args?" + bad)
+            self.assertEqual(st, 404, bad)
+            self.assertTrue(json.loads(raw)["next_step"])
+        self.assertEqual(self._req("GET", f"/api/approvals/args?id={item['id']}&page=0", auth=False)[0], 401)
 
     def test_identity_create_duplicate_qr_and_audit_export(self):
         st, _, raw = self._req("POST", "/api/identities/create", {"name": "script1", "preset": "web"})

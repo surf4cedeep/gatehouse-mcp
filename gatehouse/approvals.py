@@ -1,4 +1,4 @@
-"""Real-time human approval queue (spec 4.3).
+"""Real-time human approval queue.
 
 Sensitive and safety-floor actions pause the AI's tool call and create a compact
 pending request for the owner. The owner approves or denies in the app; timeout
@@ -17,7 +17,11 @@ from . import audit, call_link
 
 DEFAULT_APPROVAL_TIMEOUT = 120.0
 MAX_HISTORY = 100
-MAX_CARD_ARGS_CHARS = 256 * 1024
+CARD_PAGE_CHARS = 64 * 1024            # the card shows one page at a time, every page reachable
+MAX_INDENTED_CHARS = 4 * 1024 * 1024   # above this the text is shown without indentation
+MAX_CARD_CHARS = 16 * 1024 * 1024      # above this nothing is shown, so nothing can be approved
+TOO_BIG_CAUSE = "Os argumentos deste pedido são grandes demais para mostrar por inteiro, então não dá para aprovar."
+TOO_BIG_NEXT = "Negue e peça à IA para dividir a ação em partes menores."
 LATE_NOTE = "decidida após o cliente desistir"
 LATE_REASON = ("A IA desistiu de esperar antes da decisão do dono, e a ação não foi executada. "
                "Próximo passo: peça de novo, se ainda precisar.")
@@ -28,6 +32,25 @@ def args_digest(tool: str, args) -> str:
     blob = json.dumps({"tool": str(tool or ""), "args": args if args is not None else {}},
                       sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def card_text(args) -> str | None:
+    """The full arguments as the owner reads them, or None when they cannot be shown.
+    Indentation is dropped when it would blow the text up (deep nesting)."""
+    opts = {"ensure_ascii": False, "sort_keys": True, "default": str}
+    parts, size = [], 0
+    try:
+        for chunk in json.JSONEncoder(indent=1, **opts).iterencode(args):
+            parts.append(chunk)
+            size += len(chunk)
+            if size > MAX_INDENTED_CHARS:
+                break
+        else:
+            return "".join(parts)
+        text = json.dumps(args, **opts)
+    except (TypeError, ValueError, RecursionError):
+        return None
+    return text if len(text) <= MAX_CARD_CHARS else None
 
 
 class ApprovalRefused(Exception):
@@ -69,13 +92,16 @@ class ApprovalQueue:
 
     def _mark_late(self, item: dict, by: str) -> None:
         """The client gave up before the decision: it is recorded and nothing runs, because
-        nobody is left to receive the result and the AI may already have asked again."""
+        nobody is left to receive the result and the AI may already have asked again.
+        The status says so: a request that did not run is never left as "approved"."""
+        decision = "approved" if item["approved"] else "denied"
         item["late"] = True
+        item["status"] = "late"
         item["approved"] = False
         item["reason"] = LATE_REASON
         audit.record("approval_decided_late", who=by, result=item["status"], file=self.audit_file,
                      request_id=item["id"], target=item["who"], action=item["action"],
-                     note=LATE_NOTE, executed=False)
+                     decision=decision, note=LATE_NOTE, executed=False)
 
     def request(self, who: str, action: str, summary: str, details: dict | None = None,
                 *, timeout: float | None = None) -> tuple[bool, str]:
@@ -87,11 +113,13 @@ class ApprovalQueue:
         det = dict(details or {})
         # Informed approval: the card carries identity, server, tool,
         # FULL arguments and real reversibility; the decision binds to their exact hash.
-        bound_args = det.get("args", {})
+        bound_args = det.pop("args", {})
         a_hash = args_digest(det.get("tool", action), bound_args)
-        shown = json.dumps(bound_args, ensure_ascii=False, indent=1, sort_keys=True, default=str)
-        det["args_text"] = shown if len(shown) <= MAX_CARD_ARGS_CHARS else (
-            shown[:MAX_CARD_ARGS_CHARS] + f"\n…[+{len(shown) - MAX_CARD_ARGS_CHARS} caracteres; o hash cobre tudo]")
+        full = card_text(bound_args)
+        det["args_text"] = (full or "")[:CARD_PAGE_CHARS]
+        det["args_pages"] = max(1, -(-len(full or "") // CARD_PAGE_CHARS))
+        if full is None:
+            det["args_blocked"] = f"{TOO_BIG_CAUSE} {TOO_BIG_NEXT}"
         det.setdefault("server", "Gatehouse")
         det.setdefault("rollback_supported", False)
         item = {
@@ -101,6 +129,7 @@ class ApprovalQueue:
             "summary": summary,
             "details": det,
             "args_hash": a_hash,
+            "args_full": full,
             "status": "pending",
             "approved": False,
             "reason": "acao negada pelo dono",
@@ -117,8 +146,10 @@ class ApprovalQueue:
         if self.on_new:
             try:
                 self.on_new(self._public(item))
-            except Exception:
-                pass
+            except Exception as exc:
+                # The request stays pending and visible in the app; only the notice failed.
+                audit.record("approval_notice_failed", who=who, result="error", file=self.audit_file,
+                             request_id=req_id, action=action, error=type(exc).__name__)
 
         link = item["link"]
         if link:
@@ -174,19 +205,34 @@ class ApprovalQueue:
                 raise ApprovalRefused("approval_args_mismatch",
                                       "A aprovação não corresponde aos argumentos deste pedido; nada foi executado.",
                                       "Atualize a tela e confira os argumentos mostrados antes de aprovar.")
+            if approved and item["args_full"] is None:
+                audit.record("approval_refused_unshown", who=by, file=self.audit_file,
+                             request_id=req_id, target=item["who"], action=item["action"])
+                raise ApprovalRefused("approval_args_not_shown", TOO_BIG_CAUSE, TOO_BIG_NEXT)
             item["approved"] = bool(approved)
-            item["status"] = "approved" if approved else "denied"
-            item["reason"] = "ok" if approved else "acao negada pelo dono"
             item["decided_at"] = round(time.time(), 3)
             if item["link"] and item["link"].gone():
                 self._mark_late(item, by)
             else:
+                item["status"] = "approved" if approved else "denied"
+                item["reason"] = "ok" if approved else "acao negada pelo dono"
                 audit.record("approval_decided", who=by, result=item["status"],
                              file=self.audit_file, request_id=req_id,
                              target=item["who"], action=item["action"])
             res = self._public(item)
             item["event"].set()
             return res
+
+    def args_page(self, req_id: str, page: int) -> dict | None:
+        """One page of the full arguments of a pending request (None: not pending or no such page)."""
+        with self._lock:
+            item = self._pending.get(req_id)
+            full = item["args_full"] if item and item["status"] == "pending" else None
+        pages = max(1, -(-len(full or "") // CARD_PAGE_CHARS))
+        if full is None or not 0 <= page < pages:
+            return None
+        return {"id": req_id, "page": page, "pages": pages,
+                "text": full[page * CARD_PAGE_CHARS:(page + 1) * CARD_PAGE_CHARS]}
 
     def pending(self) -> list[dict]:
         with self._lock:
@@ -203,4 +249,8 @@ class ApprovalQueue:
                     item["approved"] = False
                     item["status"] = "denied"
                     item["reason"] = "servidor encerrado"
+                    item["decided_at"] = round(time.time(), 3)
+                    audit.record("approval_decided", who="system", result="denied",
+                                 file=self.audit_file, request_id=item["id"], target=item["who"],
+                                 action=item["action"], note="servidor encerrado")
                     item["event"].set()

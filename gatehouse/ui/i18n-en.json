@@ -373,6 +373,7 @@
 "Negado":"Denied",
 "Negado pelo dono no Gatehouse.":"Denied by the owner in Gatehouse.",
 "Negar":"Deny",
+"Negue e peça à IA para dividir a ação em partes menores.":"Deny it and ask the AI to split the action into smaller parts.",
 "Nenhum arquivo alterado.":"No file changed.",
 "Nenhum backup na pasta padrão.":"No backup in the default folder.",
 "Nenhuma":"None",
@@ -442,6 +443,8 @@
 "OpenViking fora do ar em 127.0.0.1:1933. Reconecta sozinho.":"OpenViking is down at 127.0.0.1:1933. It reconnects by itself.",
 "Orçamento horário por IA":"Hourly budget per AI",
 "Orçamento removido":"Budget removed",
+"Os argumentos deste pedido são grandes demais para mostrar por inteiro, então não dá para aprovar.":"This request's arguments are too large to show in full, so it cannot be approved.",
+"Os argumentos deste pedido são grandes demais para mostrar por inteiro, então não dá para aprovar. Negue e peça à IA para dividir a ação em partes menores.":"This request's arguments are too large to show in full, so it cannot be approved. Deny it and ask the AI to split the action into smaller parts.",
 "Os argumentos mudaram depois do pedido; é preciso uma nova aprovação.":"The arguments changed after the request; a new approval is needed.",
 "Os dados restaurados não passaram na verificação de saúde e voltamos ao estado anterior.":"The restored data failed the health check and we went back to the previous state.",
 "PENDENTES":"PENDING",
@@ -450,6 +453,7 @@
 "Padrão":"Default",
 "Padrão: janela própria":"Default: own window",
 "Painel":"Panel",
+"Parte anterior":"Previous part",
 "Passos pendentes":"Pending steps",
 "Pasta aprovada":"Approved folder",
 "Pasta atualizada":"Folder updated",
@@ -490,6 +494,7 @@
 "Programador":"Developer",
 "Pronta":"Ready",
 "Protegido":"Protected",
+"Próxima parte":"Next part",
 "Quando pausar para decisão":"When to pause for a decision",
 "Reaprovar":"Approve again",
 "Reativar (sem senha)":"Reactivate (no password)",
@@ -824,6 +829,14 @@
 "Libere espaço em disco ou peça ao dono para limpar as cópias antigas em Configurações. Se esta IA trabalha com arquivos muito grandes, o dono pode desligar a cópia para desfazer na página dela.":"Free disk space or ask the owner to clean the old copies in Settings. If this AI works with very large files, the owner can turn the undo copy off on its page."
 },
 "tpl":[
+[
+"Repita informando o caminho (uri) dentro de: {0}.",
+"Try again giving the path (uri) inside: {0}."
+],
+[
+"Argumentos: parte {0} de {1}",
+"Arguments: part {0} of {1}"
+],
 [
 "Outra {0} quer se conectar",
 "Another {0} wants to connect"

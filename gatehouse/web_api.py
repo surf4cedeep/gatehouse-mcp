@@ -800,6 +800,17 @@ class WebAppRouter:
             return True
 
         # Approvals
+        if method == "GET" and path == "/api/approvals/args":
+            num = qs.get("page", "0")
+            part = self.approvals.args_page(str(qs.get("id") or ""), int(num) if num.isdecimal() else -1) \
+                if self.approvals else None
+            if part is None:
+                handler._send_json(404, {"error": "approval_not_found",
+                                         "message": "Este pedido não está mais pendente (já foi decidido ou expirou).",
+                                         "next_step": "Atualize a tela; se a IA ainda precisar, ela fará um novo pedido."})
+                return True
+            handler._send_json(200, part)
+            return True
         if method == "POST" and path == "/api/approvals/decide":
             b = self._read_json(handler)
             try:

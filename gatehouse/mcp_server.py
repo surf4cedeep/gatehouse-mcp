@@ -1334,12 +1334,11 @@ class GatehouseHTTPServer:
         if self.approvals:
             prev_on_new = self.approvals.on_new
             def _wrapped_on_new(item: dict) -> None:
-                if prev_on_new:
-                    try:
-                        prev_on_new(item)
-                    except Exception:
-                        pass
-                self._on_approval_pending(item)
+                try:
+                    if prev_on_new:
+                        prev_on_new(item)  # a failure reaches the queue, which puts it on the record
+                finally:
+                    self._on_approval_pending(item)
             self.approvals.on_new = _wrapped_on_new
         if self.aggregator:
             if not self.dispatcher.external_list:

@@ -75,12 +75,14 @@ const an=route==="ai"?"ais":route;
 
 document.querySelectorAll(".tn-link[data-nav]").forEach(b=>b.classList.toggle("is-active",b.dataset.nav===an));
 }
+const aprPg={};
 function renderApprovalsBlock(who=null){
 const card=(g,ti,bt)=>`<div class="approval-card"><div><div class="approval-tag">${g}</div><div style="font-weight:600;margin-top:2px">${ti}</div></div><div class="btn-row">${bt}</div></div>`;
 const its=(state.pending_approvals||[]).filter(a=>!who||a.who===who),oas=who?[]:(state.pending_oauth||[]);
-return its.map(a=>{const d=a.details||{},rv=d.rollback_supported?"Pode ser desfeito: o Gatehouse guarda uma cópia antes.":d.undo_off?"Esta ação não poderá ser desfeita: a cópia para desfazer está desligada nesta IA.":"Não pode ser desfeito pelo Gatehouse.";return card(`${esc(a.who_label||a.who)} · esperando sua decisão`,`<div class="apr-sum">${esc(a.summary)}</div><div class="apr-meta"><span><b>IA:</b> ${esc(a.who_label||a.who)}</span><span><b>Servidor:</b> ${esc(d.server||"Gatehouse")}</span><span><b>Ferramenta:</b> ${esc(d.tool||a.action)}</span><span class="${d.rollback_supported?"":"apr-irrev"}"><b>Reversível:</b> ${esc(rv)}</span></div>${a.client_gone?`<div class="apr-meta apr-irrev">A IA já desistiu de esperar. Sua decisão fica no registro, mas nada será executado.</div>`:""}<pre class="apr-args" aria-label="Argumentos completos">${esc(d.args_text||"{}")}</pre>`,`<button class="btn btn-primary" data-apr-yes="${esc(a.id)}" data-apr-hash="${esc(a.args_hash||"")}">${esc(t("approve"))}</button><button class="btn btn-danger" data-apr-no="${esc(a.id)}">${esc(t("deny"))}</button>`);}).join("")
+return its.map(a=>{const d=a.details||{},rv=d.rollback_supported?"Pode ser desfeito: o Gatehouse guarda uma cópia antes.":d.undo_off?"Esta ação não poderá ser desfeita: a cópia para desfazer está desligada nesta IA.":"Não pode ser desfeito pelo Gatehouse.";return card(`${esc(a.who_label||a.who)} · esperando sua decisão`,`<div class="apr-sum">${esc(a.summary)}</div><div class="apr-meta"><span><b>IA:</b> ${esc(a.who_label||a.who)}</span><span><b>Servidor:</b> ${esc(d.server||"Gatehouse")}</span><span><b>Ferramenta:</b> ${esc(d.tool||a.action)}</span><span class="${d.rollback_supported?"":"apr-irrev"}"><b>Reversível:</b> ${esc(rv)}</span></div>${a.client_gone?`<div class="apr-meta apr-irrev">A IA já desistiu de esperar. Sua decisão fica no registro, mas nada será executado.</div>`:""}${d.args_blocked?`<div class="apr-meta apr-irrev">${esc(d.args_blocked)}</div>`:`<pre class="apr-args" data-apr-args="${esc(a.id)}" aria-label="Argumentos completos">${esc(aprPg[a.id]?.text??d.args_text??"{}")}</pre>`}${d.args_pages>1?aprPager(a.id,d.args_pages):""}`,`<button class="btn btn-primary"${d.args_blocked?" disabled":""} data-apr-yes="${esc(a.id)}" data-apr-hash="${esc(a.args_hash||"")}">${esc(t("approve"))}</button><button class="btn btn-danger" data-apr-no="${esc(a.id)}">${esc(t("deny"))}</button>`);}).join("")
 +oas.map(oauthCard(card)).join("");
 }
+const aprPager=(id,n)=>{const p=aprPg[id]?.page||0,b=(to,l)=>`<button class="btn btn-sm" data-apr-pg="${esc(id)}" data-pg="${to}"${to<0||to>=n?" disabled":""}>${l}</button>`;return`<div class="btn-row mt8">${b(p-1,"Parte anterior")}${b(p+1,"Próxima parte")}<span class="row-desc">${esc(`Argumentos: parte ${p+1} de ${n}`)}</span></div>`;};
 const oauthCard=card=>o=>{const m=o.match||{},id=esc(o.id),sub=s=>`<div class="row-desc">${esc(s)}</div>`,b=(c,ch,l)=>`<button class="btn ${c}" data-oa-yes="${id}" data-choice="${ch}">${esc(l)}</button>`,no=`<button class="btn btn-danger" data-oa-no="${id}">${esc(t("deny"))}</button>`;
 if(m.kind==="same")return card("Reconexão",esc(`${o.client_name} quer se reconectar`)+sub(`É a mesma IA de antes (${m.identity}), vinda de ${m.from}. Continua com as permissões, a pasta, os limites e o histórico que já tem. O acesso anterior é encerrado.`),b("btn-primary","reuse",t("approve"))+b("","new","Criar nova")+no);
 if(m.kind==="other_origin")return card("Você decide",esc(`Outra ${o.client_name} quer se conectar`)+sub(m.known_from?`Você já tem uma IA com esse nome (${m.identity}), vinda de ${m.known_from}. Este pedido vem de ${m.from}. Usar a existente dá a ele as permissões dela.`:`Você já tem uma IA com esse nome (${m.identity}), sem registro de onde ela veio. Este pedido vem de ${m.from}. Usar a existente dá a ele as permissões dela.`),b("btn-primary","new","Criar nova")+b("","reuse","Usar a existente")+no);
@@ -245,11 +247,12 @@ return`<div class="scene-proof">${proofStat("Economia da sessão",esc(fmtBytes(s
 }
 
 async function renderStage(){
-closeAllDropdowns();const stg=$("#stage");
+closeAllDropdowns();const stg=$("#stage"),rd={};stg.querySelectorAll("[data-apr-args]").forEach(e=>{rd[e.dataset.aprArgs]=e.scrollTop;});
 
 if(route==="home")stg.innerHTML=renderHome();else if(route==="ais")stg.innerHTML=renderAIs();else if(route==="ai")stg.innerHTML=renderAISettings();
 
 else stg.innerHTML=await renderSettings();
+stg.querySelectorAll("[data-apr-args]").forEach(e=>{e.scrollTop=rd[e.dataset.aprArgs]||0;});
 updateNavAndStatus();
 $(".top-chrome-blur")?.classList.toggle("is-scrolled",(stg?.scrollTop||0)>8);
 
@@ -285,6 +288,7 @@ document.querySelectorAll(".gh-dd").forEach(d=>{if(ex&&d.dataset.dd===ex)return;
 }
 const SIMPLE_DS={
 aprYes:e=>postAct("/api/approvals/decide",{id:e.dataset.aprYes,approved:true,args_hash:e.dataset.aprHash||""},r=>r?.decision?.client_gone?"A IA já tinha desistido deste pedido. Nada foi executado. Peça a ela de novo.":"Aprovado"),
+aprPg:async e=>{aprPg[e.dataset.aprPg]=await api(`/api/approvals/args?id=${encodeURIComponent(e.dataset.aprPg)}&page=${e.dataset.pg}`);const b=document.querySelector(`[data-apr-args="${e.dataset.aprPg}"]`);if(b)b.scrollTop=0;await renderStage();},
 aprNo:e=>postAct("/api/approvals/decide",{id:e.dataset.aprNo,approved:false},"Negado"),
 oaYes:e=>postAct("/api/oauth/decide",{id:e.dataset.oaYes,approved:true,choice:e.dataset.choice||""},"IA web aprovada"),
 oaNo:e=>postAct("/api/oauth/decide",{id:e.dataset.oaNo,approved:false},"Pedido negado"),

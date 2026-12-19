@@ -279,7 +279,8 @@ class ApprovalWaitTest(TempHome):
         late = self.events("approval_decided_late")
         self.assertEqual(len(late), 1)
         self.assertEqual(late[0]["details"]["note"], "decidida após o cliente desistir")
-        self.assertEqual((late[0]["result"], late[0]["details"]["executed"]), ("approved", False))
+        self.assertEqual((late[0]["result"], late[0]["details"]["decision"], late[0]["details"]["executed"]),
+                         ("late", "approved", False))
         self.assertEqual(self.events("approval_decided"), [])
         self.assertIn("não foi executada", self.events("tool_call")[-1]["details"]["reason"])
 
