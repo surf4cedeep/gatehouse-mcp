@@ -248,7 +248,7 @@ def create_backup(
         except (OSError, ValueError):
             pass
 
-    # Optional encrypted secrets bundle (Item 10)
+    # Optional encrypted secrets bundle
     includes_secrets = bool(password)
     if includes_secrets:
         secrets_bundle: dict[str, str] = {}
@@ -479,7 +479,7 @@ def _apply_extracted(
         up_tmp.write_bytes(extracted["data/ui_prefs.json"])
         os.replace(up_tmp, home / "ui_prefs.json")
 
-    # 5b. Skills & skills_state.json (Item 18)
+    # 5b. Skills & skills_state.json
     skill_arcs = [arc for arc in extracted if arc.startswith("data/skills/")]
     if skill_arcs:
         sk_root = home / "skills"
@@ -500,7 +500,7 @@ def _apply_extracted(
         sk_tmp.write_bytes(extracted["data/skills_state.json"])
         os.replace(sk_tmp, home / "skills_state.json")
 
-    # 5c. Aggregates (A4: imported stdio definitions require password to reactivate automatically)
+    # 5c. Aggregates (imported stdio definitions require password to reactivate automatically)
     if "data/aggregates.json" in extracted:
         try:
             agg_obj = json.loads(extracted["data/aggregates.json"].decode("utf-8"))

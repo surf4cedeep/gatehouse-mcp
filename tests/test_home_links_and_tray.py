@@ -71,8 +71,7 @@ class CoreResidualsTests(TempHome):
         hdrs = {"Cookie": f"{web_api.SESSION_COOKIE}={tok}", "Content-Type": "application/json", "Origin": f"http://127.0.0.1:{port}"}
         return st, sm, oa, aq, disp, srv, f"http://127.0.0.1:{port}", hdrs
 
-    # ------------------------------------------------------------------ Item 1
-    def test_item1_home_economy_plain_language_and_main_scenes_sweep(self):
+    def test_home_economy_plain_language_and_main_scenes_sweep(self):
         rh = self.app_js[self.app_js.index("function renderHome()"):self.app_js.index("function renderAIs()")]
         rais = self.app_js[self.app_js.index("function renderAIs()"):self.app_js.index("function renderAISettings()")]
         rai = self.app_js[self.app_js.index("function renderAISettings()"):self.app_js.index("function renderSparkline(")]
@@ -113,8 +112,7 @@ class CoreResidualsTests(TempHome):
         res = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(res.stdout.strip()), ["420", "1,5 mil", "22 mil", "1,3 mi"])
 
-    # ------------------------------------------------------------------ Item 2
-    def test_item2_github_buttons_open_exact_targets_without_console(self):
+    def test_github_buttons_open_exact_targets_without_console(self):
         # Single configurable repo URL constant; zero URL on screen
         expected_repo = "https://github.com/surf4cedeep/gatehouse-mcp"
         self.assertEqual(updater.GITHUB_REPO_URL, expected_repo)
@@ -191,8 +189,7 @@ class CoreResidualsTests(TempHome):
         finally:
             srv.stop()
 
-    # ------------------------------------------------------------------ Item 3
-    def test_item3_close_to_tray_toggle_on_and_off_lifecycle_and_health(self):
+    def test_close_to_tray_toggle_on_and_off_lifecycle_and_health(self):
         # UI has the two options under "Ao fechar a janela"
         self.assertIn("Ao fechar a janela", self.app_js)
         self.assertIn("Encerrar o Gatehouse", self.app_js)
@@ -283,7 +280,6 @@ class CoreResidualsTests(TempHome):
         with self.assertRaises(Exception):
             urllib.request.urlopen(base + "/health", timeout=1)
 
-    # ------------------------------------------------------------------ Item 4 (Core regressions)
     def test_gzip_headroom_preserved(self):
         bd = ui_budget.ui_gzip_breakdown()
         self.assertLessEqual(bd["total_gzip"], 40960 - 2048, f"Folga gzip < 2 KB: {bd}")

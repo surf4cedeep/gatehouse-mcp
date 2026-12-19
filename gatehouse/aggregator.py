@@ -1,4 +1,4 @@
-"""MCP server aggregation and dual-gate PC + Memory (OpenViking ov__*)
+"""MCP server aggregation: PC tools and memory (OpenViking ov__*) in one connection
 
 Rules:
   * External MCP servers (HTTP/tailnet or stdio) are exposed with a prefix (ov__, demo__, etc.).
@@ -62,7 +62,7 @@ def _is_tailnet_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
 
 
 def resolve_and_validate_url(url: str, *, allow_tailnet: bool = False) -> tuple[str, str, str, int, str]:
-    """Validate URL against SSRF and resolve IP before connecting (A4).
+    """Validate URL against SSRF and resolve IP before connecting.
 
     Returns (clean_url, pinned_ip, orig_host, port, scheme).
     """
@@ -211,7 +211,7 @@ def _extract_namespace(args: dict) -> str | None:
 
 
 def _definition_hash(rec: dict) -> str:
-    """SHA-256 over the executable/network definition of an aggregate (A5)."""
+    """SHA-256 over the executable/network definition of an aggregate."""
     canon = {
         "prefix": rec.get("prefix", ""),
         "transport": rec.get("transport", ""),
@@ -223,7 +223,7 @@ def _definition_hash(rec: dict) -> str:
 
 
 def _slim_tool_schema(prefix: str, raw_tool: dict) -> dict:
-    """Slim catalog entry: name + concise 1-line description (Item 32)."""
+    """Slim catalog entry: name + concise 1-line description."""
     tname = str(raw_tool.get("name") or "")
     desc = " ".join(str(raw_tool.get("description") or tname).split())[:96]
     return {
@@ -234,7 +234,7 @@ def _slim_tool_schema(prefix: str, raw_tool: dict) -> dict:
 
 
 def _unwrap_upstream_result(result: dict) -> dict:
-    """Normalize upstream MCP result removing content/structuredContent duplication (Item 33)."""
+    """Normalize upstream MCP result removing content/structuredContent duplication."""
     if not isinstance(result, dict):
         return {"value": result}
     if isinstance(result.get("structuredContent"), dict):
@@ -271,7 +271,7 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
 
 class _StdioClient:
-    """Lazy-spawned line-delimited JSON-RPC client inside the kill-on-close Job Object (A3)."""
+    """Lazy-spawned line-delimited JSON-RPC client inside the kill-on-close Job Object."""
 
     def __init__(self, command: list[str], cwd: str | None = None) -> None:
         self.command = list(command)
@@ -425,7 +425,7 @@ def _discover_local_ov_auth() -> str:
 def _http_mcp_rpc(url: str, method: str, params: dict, *, timeout: float,
                   auth_header: str = "", allow_tailnet: bool = False,
                   connect_timeout: float | None = None) -> dict:
-    """Pin DNS IP before connecting, disable redirects (3xx -> ssrf_redirect), propagate deadline (A4)."""
+    """Pin DNS IP before connecting, disable redirects (3xx -> ssrf_redirect), propagate deadline."""
     clean_url, pinned_ip, orig_host, port, scheme = resolve_and_validate_url(url, allow_tailnet=allow_tailnet)
     p = urllib.parse.urlsplit(clean_url)
     req_path = p.path or "/"
@@ -734,7 +734,7 @@ class Aggregator:
         return pub
 
     def reapprove(self, prefix: str) -> dict:
-        """Owner explicitly re-approves a modified or imported aggregate definition (A4 & A5)."""
+        """Owner explicitly re-approves a modified or imported aggregate definition."""
         return self.set_enabled(prefix, True)
 
     def set_tool_config(self, prefix: str, raw_name: str, *,
@@ -792,7 +792,7 @@ class Aggregator:
         return True
 
     def hibernate_idle(self, idle_seconds: float = IDLE_HIBERNATE_SECONDS) -> list[str]:
-        """Close idle stdio aggregate processes so no background process lingers (A3 & Item 37)."""
+        """Close idle stdio aggregate processes so no background process lingers."""
         hibernated: list[str] = []
         with self.lock:
             for prefix, cl in list(self._stdio_clients.items()):
@@ -874,7 +874,7 @@ class Aggregator:
         self._tools_cache[prefix] = (time.monotonic(), tools)
 
     def test_connection(self, prefix: str) -> dict:
-        """Guided connection test for any registered aggregate (Item 7 & Item 10)."""
+        """Guided connection test for any registered aggregate."""
         with self.lock:
             rec = self._servers.get(prefix)
         if not rec:
@@ -996,7 +996,7 @@ class Aggregator:
 
     # ------------------------------------------------------------ MCPDispatcher hooks
     def describe_tool(self, full_tool: str) -> dict | None:
-        """Return full upstream tool schema on demand for tool_describe (Item 32)."""
+        """Return full upstream tool schema on demand for tool_describe."""
         prefix, _, raw_name = full_tool.partition("__")
         with self.lock:
             rec = self._servers.get(prefix)

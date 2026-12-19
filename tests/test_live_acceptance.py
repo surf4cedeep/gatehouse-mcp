@@ -22,7 +22,7 @@ CHALLENGE = base64.urlsafe_b64encode(hashlib.sha256(VERIFIER.encode()).digest())
 
 
 class ReconnectIdentityTest(TempHome):
-    """Item 1: an AI that comes back is the same AI."""
+    """an AI that comes back is the same AI."""
 
     def setUp(self):
         super().setUp()
@@ -163,7 +163,7 @@ class ReconnectIdentityTest(TempHome):
 
 
 class ApprovalWaitTest(TempHome):
-    """Item 5: a call that waits for the owner keeps its connection alive."""
+    """a call that waits for the owner keeps its connection alive."""
 
     def setUp(self):
         super().setUp()
@@ -343,7 +343,7 @@ class ApprovalWaitTest(TempHome):
 
 
 class HomeCardsTest(unittest.TestCase):
-    """Item 3 (the pictures at the four sizes come from build/ui_proof.py)."""
+    """The cards of Home (the pictures at the four sizes come from build/ui_proof.py)."""
 
     def test_every_home_card_is_one_line_with_fixed_height_and_full_text_on_hover(self):
         css = (ROOT / "gatehouse/ui/app.css").read_text(encoding="utf-8")
@@ -354,12 +354,12 @@ class HomeCardsTest(unittest.TestCase):
         self.assertEqual(len(heights), 3, "uma altura fixa por faixa de tamanho de janela")
         js = (ROOT / "gatehouse/ui/app.js").read_text(encoding="utf-8")
         panel = next(x for x in js.splitlines() if x.startswith("const v11Panel="))
-        self.assertIn('class="v11-p-sub" title="${esc(su)}"', panel)
+        self.assertIn('class="v11-p-sub" title="${esc(su+tp)}"', panel)
         self.assertIn('class="v11-p-title" title="${esc(ti)}"', panel)
 
 
 class ShellNavigationTest(unittest.TestCase):
-    """Item 4: what cargo test cannot see, the wiring of the lock into the window."""
+    """what cargo test cannot see, the wiring of the lock into the window."""
 
     def test_the_lock_is_installed_and_the_splash_leaves_no_history(self):
         src = (ROOT / "src-tauri/src/main.rs").read_text(encoding="utf-8")

@@ -18,7 +18,7 @@ from gatehouse import mcp_server, oauth, store
 
 
 class TestStopWaitsForRecords(unittest.TestCase):
-    def test_item0_stop_waits_for_the_economy_row_and_frees_the_folder(self):
+    def test_stop_waits_for_the_economy_row_and_frees_the_folder(self):
         with tempfile.TemporaryDirectory(prefix="gh_") as td:
             home = Path(td)
             st = store.Store(home)
@@ -54,7 +54,7 @@ class TestStopWaitsForRecords(unittest.TestCase):
             self.assertEqual(rows, 1)
             # Leaving the block removes the folder: an open economy.db raises PermissionError here.
 
-    def test_item0_stop_waits_for_the_log_line_of_any_request(self):
+    def test_stop_waits_for_the_log_line_of_any_request(self):
         with tempfile.TemporaryDirectory(prefix="gh_") as td:
             st = store.Store(Path(td))
             oa = oauth.OAuthServer(st)
@@ -75,7 +75,7 @@ class TestStopWaitsForRecords(unittest.TestCase):
             srv.stop()
             self.assertEqual(written, ["mcp_get"])
 
-    def test_item0_a_call_that_never_ends_does_not_hold_stop_forever(self):
+    def test_a_call_that_never_ends_does_not_hold_stop_forever(self):
         with tempfile.TemporaryDirectory(prefix="gh_") as td:
             srv = mcp_server.GatehouseHTTPServer(mcp_server.MCPDispatcher(store.Store(Path(td))), port=0)
             srv.start()

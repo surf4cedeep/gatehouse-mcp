@@ -140,7 +140,7 @@ class Decision6ServerNameTests(TempHome):
         self.assertEqual(info["name"], "Gatehouse")
         self.assertEqual(info["title"], "Gatehouse")
 
-        meta = oauth.OAuthServer.protected_resource_metadata("https://gatehouse.tail88b983.ts.net")
+        meta = oauth.OAuthServer.protected_resource_metadata("https://gatehouse.tail-demo.ts.net")
         self.assertEqual(meta["resource_name"], "Gatehouse")
 
 

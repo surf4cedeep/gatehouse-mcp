@@ -1,4 +1,4 @@
-"""Gatehouse single-app entry point (spec 2, 3, 4.10).
+"""Gatehouse single-app entry point.
 
 One app, one window, one tray icon, zero autostart, zero console windows.
 Closing the app stops the server, network sidecar, watchdog and tray, then
@@ -187,7 +187,7 @@ class GatehouseApp:
     def start(self) -> int:
         self.job.adopt_self()
         cleanup.run_once()
-        # Frente 1 Item 5: never auto-migrate silently; only detect legacy data for explicit owner consent.
+        # Never auto-migrate silently; only detect legacy data for explicit owner consent.
         if not os.environ.get("GATEHOUSE_HOME"):
             exe_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else None
             self.pending_migration = backup_import.detect_legacy_home(

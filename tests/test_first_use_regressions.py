@@ -1,4 +1,4 @@
-"""Regression tests (post-teste-do-zero): Items 1 through 11."""
+"""Regressions found when using the app for the first time, from an empty folder."""
 from __future__ import annotations
 
 import base64
@@ -47,7 +47,7 @@ class PostTesteZeroRegressionTests(TempHome):
         port = srv.start()
         return st, sm, oa, aq, disp, router, srv, f"http://127.0.0.1:{port}"
 
-    def test_item1_and_2_login_window_async_loader_and_three_close_paths(self):
+    def test_login_window_async_loader_and_three_close_paths(self):
         main_rs = (ROOT / "src-tauri" / "src" / "main.rs").read_text(encoding="utf-8")
         loader = (ROOT / "gatehouse" / "ui" / "ts-login.html").read_text(encoding="utf-8")
         self.assertIn("async fn open_tailscale_login", main_rs)
@@ -56,7 +56,7 @@ class PostTesteZeroRegressionTests(TempHome):
         self.assertIn("GH-NET-01", loader)
         self.assertIn("btn-retry", loader)
 
-    def test_item3_metrics_count_every_mcp_call_and_denial_and_hydrate(self):
+    def test_metrics_count_every_mcp_call_and_denial_and_hydrate(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot_server()
         try:
             _, ai_key = st.create_identity("claude-m", preset="web", kind="key")
@@ -90,7 +90,7 @@ class PostTesteZeroRegressionTests(TempHome):
         finally:
             srv.stop()
 
-    def test_item4_and_8_no_native_select_and_no_raw_failed_to_fetch(self):
+    def test_no_native_select_and_no_raw_failed_to_fetch(self):
         app_js = (ROOT / "gatehouse" / "ui" / "app.js").read_text(encoding="utf-8")
         idx_html = (ROOT / "gatehouse" / "ui" / "index.html").read_text(encoding="utf-8")
         # Zero native <select> anywhere in the app
@@ -101,7 +101,7 @@ class PostTesteZeroRegressionTests(TempHome):
         self.assertIn("GH-NET-02", app_js)
         self.assertIn("Sem comunicação com o servidor local", app_js)
 
-    def test_item5_undo_delete_verifies_file_restored_on_disk(self):
+    def test_undo_delete_verifies_file_restored_on_disk(self):
         st = store.Store(self.home)
         disp = mcp_server.MCPDispatcher(st)
         st.create_identity("claude-u", preset="web", kind="key")
@@ -125,7 +125,7 @@ class PostTesteZeroRegressionTests(TempHome):
             disp.files.snapshots.restore(snap_id)
         self.assertIn("GH-SNP-01", str(cm.exception))
 
-    def test_item6_read_file_returns_identical_content_for_claude_chatgpt_and_gemini(self):
+    def test_read_file_returns_identical_content_for_claude_chatgpt_and_gemini(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot_server()
         try:
             (Path(st.root) / "teste-gatehouse.txt").write_text("ola gatehouse!!", encoding="utf-8")
@@ -151,7 +151,7 @@ class PostTesteZeroRegressionTests(TempHome):
         finally:
             srv.stop()
 
-    def test_item7_gemini_confidential_oauth_no_ghost_and_fast_discovery(self):
+    def test_gemini_confidential_oauth_no_ghost_and_fast_discovery(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot_server()
         try:
             # 1) Confidential client DCR (like Gemini: client_secret_post)
@@ -193,7 +193,7 @@ class PostTesteZeroRegressionTests(TempHome):
             self.assertEqual(len(pend), 1)
             dec = oa.decide_auth_request(pend[0]["id"], approved=True)
 
-            # CRITICAL (Item 7b): before /oauth/token succeeds, NO ghost identity exists in Store!
+            # CRITICAL: before /oauth/token succeeds, NO ghost identity exists in Store!
             self.assertEqual(len(st.identities()), 0, "Ghost identity was created before token exchange!")
 
             # 4) Token exchange succeeds via client_secret_post AND creates identity in 'web' preset
@@ -227,7 +227,7 @@ class PostTesteZeroRegressionTests(TempHome):
         finally:
             srv.stop()
 
-    def test_item9_rate_limit_contido_denies_with_wait_time(self):
+    def test_rate_limit_contido_denies_with_wait_time(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot_server()
         try:
             _, k = st.create_identity("ia-contida", preset="web", kind="key")
@@ -255,7 +255,7 @@ class PostTesteZeroRegressionTests(TempHome):
         finally:
             srv.stop()
 
-    def test_item10_mcp_server_icons_and_public_favicon_endpoints(self):
+    def test_mcp_server_icons_and_public_favicon_endpoints(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot_server()
         try:
             _, k = st.create_identity("ia-ico", preset="web", kind="key")
@@ -280,7 +280,7 @@ class PostTesteZeroRegressionTests(TempHome):
         finally:
             srv.stop()
 
-    def test_item11_rename_label_and_remove_identity_revokes_tokens_preserving_audit(self):
+    def test_rename_label_and_remove_identity_revokes_tokens_preserving_audit(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot_server()
         try:
             _, k = st.create_identity("web-gemini-2", preset="web", kind="key", label="Gemini")

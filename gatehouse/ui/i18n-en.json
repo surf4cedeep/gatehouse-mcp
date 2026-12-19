@@ -342,6 +342,7 @@
 "Memória & MCPs":"Memory & MCPs",
 "Memória (OpenViking)":"Memory (OpenViking)",
 "Memória atualizada":"Memory updated",
+"Memória das IAs (servidor OpenViking)":"AI memory (OpenViking server)",
 "Memória e aprovação":"Memory and approval",
 "Migrar com backup":"Migrate with backup",
 "Minimizar":"Minimize",
@@ -455,7 +456,6 @@
 "Padrão":"Default",
 "Padrão: janela própria":"Default: own window",
 "Painel":"Panel",
-"Parte anterior":"Previous part",
 "Passos pendentes":"Pending steps",
 "Pasta aprovada":"Approved folder",
 "Pasta atualizada":"Folder updated",
@@ -479,8 +479,6 @@
 "Playbooks sob demanda":"Playbooks on demand",
 "Pode ser desfeito: o Gatehouse guarda uma cópia antes.":"Can be undone: Gatehouse keeps a copy first.",
 "Política de memória inválida.":"Invalid memory policy.",
-"Portão de memória (OpenViking)":"Memory gate (OpenViking)",
-"Portão duplo PC + Memória (OpenViking)":"Double gate PC + Memory (OpenViking)",
 "Preencha 'name:' e 'description:' no topo do arquivo SKILL.md.":"Fill in 'name:' and 'description:' at the top of the SKILL.md file.",
 "Preencha o campo descrição e tente novamente.":"Fill in the description field and try again.",
 "Preferências":"Preferences",
@@ -496,7 +494,7 @@
 "Programador":"Developer",
 "Pronta":"Ready",
 "Protegido":"Protected",
-"Próxima parte":"Next part",
+"Próximo trecho":"Next part",
 "Quando pausar para decisão":"When to pause for a decision",
 "Reaprovar":"Approve again",
 "Reativar (sem senha)":"Reactivate (no password)",
@@ -617,6 +615,7 @@
 "Testar":"Test",
 "Trabalhando":"Working",
 "Transporte padrão: tsnet embutido":"Default transport: built-in tsnet",
+"Trecho anterior":"Previous part",
 "Trocar":"Switch",
 "Trocar pasta":"Change folder",
 "Um conector para tudo, sob o mesmo envelope":"One connector for everything, under the same envelope",
@@ -686,6 +685,7 @@
 "baseline único":"single baseline",
 "buscou no código":"searched the code",
 "consultou o código":"queried the code",
+"contra um servidor competente: mediana −27,3% (negativo = gasta mais), veja a PROVA":"vs a competent server: median −27.3% (negative = spends more), see PROVA",
 "leu um trecho guardado":"read a stored excerpt",
 "[ATENÇÃO: {0} linhas de erro não couberam aqui; leia a saída completa]":"[WARNING: {0} error lines did not fit here; read the full output]",
 "[{0} linhas, {1} B no original; {2} linhas omitidas do texto abaixo (agrupadas ×N ou cortadas). Saída completa: read_file(path='{3}')]":"[{0} lines, {1} B in the original; {2} lines left out of the text below (grouped ×N or cut). Full output: read_file(path='{3}')]",
@@ -742,6 +742,7 @@
 "memória externa ativa":"external memory active",
 "nenhuma pasta configurada":"no folder set",
 "não encontrado":"not found",
+"o disco não aceita permissões por usuário":"the disk does not support per-user permissions",
 "offline (arquivos continuam ativos)":"offline (files keep working)",
 "pausa ao atingir":"pauses when reaching",
 "porta pública retorna 404 para o app":"public port returns 404 for the app",
@@ -831,12 +832,12 @@
 },
 "tpl":[
 [
-"Repita informando o caminho (uri) dentro de: {0}.",
-"Try again giving the path (uri) inside: {0}."
+"Argumentos: trecho {0} de {1}",
+"Arguments: part {0} of {1}"
 ],
 [
-"Argumentos: parte {0} de {1}",
-"Arguments: part {0} of {1}"
+"Repita informando o caminho (uri) dentro de: {0}.",
+"Try again giving the path (uri) inside: {0}."
 ],
 [
 "Outra {0} quer se conectar",

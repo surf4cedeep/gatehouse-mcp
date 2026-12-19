@@ -26,7 +26,7 @@ def wait_for(cond, timeout: float = 5.0) -> bool:
 
 
 class CatalogHeadroomTest(unittest.TestCase):
-    """Item 4: at least 300 B free, and the listing still says how to use each tool."""
+    """at least 300 B free, and the listing still says how to use each tool."""
 
     def setUp(self) -> None:
         td = Path(tempfile.mkdtemp(prefix="gh-"))
@@ -91,7 +91,7 @@ class CatalogHeadroomTest(unittest.TestCase):
 
 
 class LiveCatalogTest(unittest.TestCase):
-    """Item 7: every catalog change reaches the client without reconnecting."""
+    """every catalog change reaches the client without reconnecting."""
 
     def setUp(self) -> None:
         td = Path(tempfile.mkdtemp(prefix="gh-"))
@@ -241,7 +241,7 @@ class GuidedFixTest(unittest.TestCase):
 
 
 class OwnerAlertTest(unittest.TestCase):
-    """Item 8, core side: the shell is told what waits, and stops hearing it once decided."""
+    """the shell is told what waits, and stops hearing it once decided."""
 
     def setUp(self) -> None:
         td = Path(tempfile.mkdtemp(prefix="gh-"))

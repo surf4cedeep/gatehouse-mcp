@@ -83,10 +83,10 @@ def build() -> dict:
 
 
 class TestCryptoCross(unittest.TestCase):
-    def test_item2_fixture_is_what_this_implementation_signs_today(self):
+    def test_fixture_is_what_this_implementation_signs_today(self):
         self.assertEqual(json.loads(FIXTURE.read_text(encoding="utf-8")), build())
 
-    def test_item2_python_agrees_with_the_rfc_and_refuses_what_rust_refuses(self):
+    def test_python_agrees_with_the_rfc_and_refuses_what_rust_refuses(self):
         for seed, msg, pub, sig in RFC8032:
             self.assertEqual(cs.ed25519_public_from_seed(bytes.fromhex(seed)).hex(), pub)
             self.assertEqual(cs.ed25519_sign(bytes.fromhex(seed), bytes.fromhex(msg)).hex(), sig)

@@ -174,7 +174,7 @@ TOOL_DESCRIPTIONS_DETAIL: dict[str, dict] = {
     },
 }
 
-# Collaborative denial messages naming exact owner switches (Item 3 & A6)
+# Collaborative denial messages naming exact owner switches
 DENY_MESSAGES = {
     "revoked": ("O acesso desta IA foi revogado pelo dono.", "Peça ao dono para reconectar esta IA no Gatehouse.", ""),
     "expired": ("A chave de acesso expirou.", "Peça ao dono para renovar a chave na página desta IA.", ""),
@@ -497,7 +497,7 @@ class MCPDispatcher:
         external_origin: bool = False,
         rollback_supported: bool = True,
     ) -> dict:
-        """Single unified Efficiency Envelope for native tools, aggregates, and skills (Parte H)."""
+        """Single unified Efficiency Envelope for native tools, aggregates, and skills."""
         exec_ms = round((time.monotonic() - t_exec0) * 1000.0, 2)
         bytes_in = len(json.dumps(args, ensure_ascii=False).encode("utf-8"))
         outside = bool(out.pop("_outside_root", False)) or bool(out.get("outside_root"))
@@ -508,11 +508,11 @@ class MCPDispatcher:
         basis = str(out.pop("_economy_basis", "measured_io"))
         out.pop("bytes_saved", None)
 
-        # Deterministic secret redaction on outbound data (A5)
+        # Deterministic secret redaction on outbound data
         out, redacted_count = envelope.redact_payload(out)
         self.context.reread.spend(identity_name, len(json.dumps(out, ensure_ascii=False).encode("utf-8")))
 
-        # Oversized external/aggregate payload summarization + hash delta (Items 33 & 36)
+        # Oversized external/aggregate payload summarization + hash delta
         if external_origin and not delta_hit:
             raw_ext_str = json.dumps(out, sort_keys=True, ensure_ascii=False)
             raw_ext_len = len(raw_ext_str.encode("utf-8"))
@@ -552,7 +552,7 @@ class MCPDispatcher:
                 fallback_saved = 0
                 basis = "native_truncated"
 
-        # Deterministic anti-loop circuit breaker (Item 37)
+        # Deterministic anti-loop circuit breaker
         res_hash = str(out.get("content_hash") or out.get("etag") or "") or envelope.sha256_short(
             json.dumps(out, sort_keys=True, ensure_ascii=False)
         )
@@ -679,7 +679,7 @@ class MCPDispatcher:
                 is_error=True,
             )
 
-        # Item 37 & A7: Per-session byte budget check (applies across native, aggregates, and skills)
+        # Per-session byte budget check (applies across native, aggregates, and skills)
         sess_key = session_id or identity_name
         sess_lim = int(ident.get("session_max_bytes") or 0) or envelope.DEFAULT_SESSION_BYTE_BUDGET
         # Atomic reservation before execution, released after the call.
@@ -1371,7 +1371,7 @@ class GatehouseHTTPServer:
             threading.Thread(target=_hib_loop, name="gh-agg-hib", daemon=True).start()
 
     def _on_job_done(self, ev: dict) -> None:
-        """Push structured job/test completion SSE event to identity's active session (Items 24 & 30)."""
+        """Push structured job/test completion SSE event to identity's active session."""
         who = str(ev.get("who") or "")
         if not who:
             return
@@ -1404,7 +1404,7 @@ class GatehouseHTTPServer:
             self.push_mcp_notification(sid, notif)
 
     def _on_approval_pending(self, item: dict) -> None:
-        """Push approval_pending SSE notification to identity's active session (Item 24)."""
+        """Push approval_pending SSE notification to identity's active session."""
         who = str(item.get("who") or "")
         if not who:
             return
@@ -1926,7 +1926,7 @@ class GatehouseHTTPServer:
 
                 event_id = 0
                 try:
-                    # Priming event (MCP Streamable HTTP spec): id 0 + retry hint
+                    # Priming event (MCP Streamable HTTP standard): id 0 + retry hint
                     self.wfile.write(b"id: 0\nretry: 5000\ndata: \n\n")
                     # Announce tools/list_changed on connect so clients refresh dynamic tools
                     event_id = 1

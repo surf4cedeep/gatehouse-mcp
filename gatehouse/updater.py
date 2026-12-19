@@ -489,7 +489,7 @@ class Updater:
         remote_t = parse_semver(remote_ver)
         cur_t = parse_semver(self.current_version)
 
-        # Downgrade check (Item 8): remote < current is strictly ignored
+        # Downgrade check: remote < current is strictly ignored
         if remote_t < cur_t:
             self._state.update({
                 "last_checked_ts": now,

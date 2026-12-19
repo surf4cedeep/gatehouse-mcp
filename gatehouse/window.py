@@ -1,4 +1,4 @@
-"""Window geometry memory and monitor validation (spec 4.10 & decision #2).
+"""Window geometry memory and monitor validation.
 
 The app window itself is owned by the native Tauri (Rust + WebView2) shell.
 Edge --app is prohibited. This module provides monitor work-area queries,

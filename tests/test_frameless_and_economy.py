@@ -1,14 +1,14 @@
-"""Parte A (Frameless Tauri window) + Parte B (Token Economy Phase 1).
+"""Frameless Tauri window and token economy.
 
 Covers:
-  A. Frameless transparent window config, custom titlebar controls & ACL, 12px CSS clip.
-  B1. Per-call telemetry (bytes_in/out/saved, calibrated ~tokens_saved, audit columns, SQLite index).
-  B2. Progressive disclosure: before/after byte measurement (read_file vs read_outline+read_lines),
+  * Frameless transparent window config, custom titlebar controls & ACL, 12px CSS clip.
+  * Per-call telemetry (bytes_in/out/saved, calibrated ~tokens_saved, audit columns, SQLite index).
+  * Progressive disclosure: before/after byte measurement (read_file vs read_outline+read_lines),
       compact unified_diff on edit_file, smart terminal truncation + read_terminal_log.
-  B3. Hybrid local search (search_code via FTS5 BM25 + AST symbols) in disposable index.db.
-  B4. Per-identity hourly token budgets (warn | soft_block -> GH-BUD-01) + /api/economy.
-  B5. Vision economy: downscale + perceptual dHash deduplication.
-  B6. Performance budgets: read_outline p95 <= 30ms; search_code p95 <= 120ms on 5,000 files.
+  * Hybrid local search (search_code via FTS5 BM25 + AST symbols) in disposable index.db.
+  * Per-identity hourly token budgets (warn | soft_block -> GH-BUD-01) + /api/economy.
+  * Vision economy: downscale + perceptual dHash deduplication.
+  * Performance budgets: read_outline p95 <= 30ms; search_code p95 <= 120ms on 5,000 files.
 """
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ class TestFramelessAndEconomy(unittest.TestCase):
         self.assertIn("data-tauri-drag-region", html)
         self.assertIn('id="win-close"', html)
 
-    def test_b1_b2_b4_progressive_disclosure_before_after_telemetry_and_budgets(self):
+    def test_progressive_disclosure_before_after_telemetry_and_budgets(self):
         with tempfile.TemporaryDirectory(prefix="gh_econ_") as td:
             home = Path(td)
             ws = home / "workspace"
@@ -160,7 +160,7 @@ class TestFramelessAndEconomy(unittest.TestCase):
             finally:
                 srv.stop()
 
-    def test_b2_terminal_smart_truncate_and_read_log(self):
+    def test_terminal_smart_truncate_and_read_log(self):
         with tempfile.TemporaryDirectory(prefix="gh_tlog_") as td:
             logs = economy.TerminalLogStore(Path(td))
             big_out = "\n".join(f"line {i:04d}: output payload data for truncation test" for i in range(400))
@@ -171,7 +171,7 @@ class TestFramelessAndEconomy(unittest.TestCase):
             full_part = logs.read_log(meta["log_id"], offset=0, limit=4096)
             self.assertIn("line 0000:", full_part["content"])
 
-    def test_b5_vision_downscale_and_perceptual_hash(self):
+    def test_vision_downscale_and_perceptual_hash(self):
         # Synthetic 320x180 gradient RGB image -> downscale to 160px + dHash dedup
         w, h = 320, 180
         rgb = bytes((x * 2 + y) % 256 for y in range(h) for x in range(w) for _ in range(3))
@@ -186,7 +186,26 @@ class TestFramelessAndEconomy(unittest.TestCase):
         h3 = computer_use.perceptual_hash_rgb(dw, dh, inverted)
         self.assertNotEqual(h1, h3)
 
-    def test_b3_b6_hybrid_search_5000_files_and_outline_latency_budgets(self):
+    def test_screenshot_saving_is_the_difference_between_two_real_pictures(self):
+        w, h = 320, 180
+        whole = (0, 0, w, h)
+        busy = bytes((x * 7 + y * 13 + c * 31) * 2654435761 >> 7 & 255 for y in range(h) for x in range(w) for c in range(3))
+        flat = bytes(w * h * 3)
+        for rgb in (busy, flat):
+            full = computer_use.package_frame(w, h, rgb, whole)
+            size = len(full["data_base64"])
+            self.assertEqual(full["bytes_saved"], 0, "a tela inteira não economiza nada")
+            for kw, area in (({"max_width": 160}, whole), ({"crop": "active_window"}, (40, 20, 100, 80))):
+                part = computer_use.package_frame(w, h, rgb, area, **kw)
+                self.assertEqual(part["bytes_saved"], max(0, size - len(part["data_base64"])), kw)
+            same = computer_use.package_frame(w, h, rgb, whole, frame_hash=full["frame_hash"])
+            self.assertTrue(same["unchanged"])
+            self.assertEqual(same["bytes_saved"], size, "nada foi enviado: a base é o PNG que iria")
+        cut = computer_use.package_frame(w, h, busy, (40, 20, 100, 80), crop="active_window")
+        self.assertEqual((cut["width"], cut["height"]), (100, 80))
+        self.assertNotIn("0.25", Path(computer_use.__file__).read_text(encoding="utf-8"))
+
+    def test_hybrid_search_5000_files_and_outline_latency_budgets(self):
         with tempfile.TemporaryDirectory(prefix="gh_bench_") as td:
             home = Path(td)
             ws = home / "workspace"

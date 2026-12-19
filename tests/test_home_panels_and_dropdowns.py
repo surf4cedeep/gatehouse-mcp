@@ -30,7 +30,7 @@ class TestPanelsDropdowns(unittest.TestCase):
         self.css = (UI / "app.css").read_text(encoding="utf-8")
         self.js = (UI / "app.js").read_text(encoding="utf-8")
 
-    def test_items_1_to_4_home_hero_live_presence_pendentes_and_openviking_eco_panel(self):
+    def test_home_hero_live_presence_pendentes_and_openviking_eco_panel(self):
         rh_start = self.js.index("function renderHome()")
         rh_end = self.js.index("function renderAIs()", rh_start)
         rh = self.js[rh_start:rh_end]
@@ -62,7 +62,7 @@ class TestPanelsDropdowns(unittest.TestCase):
         self.assertNotIn("Desktop Cmd.", rh)
         self.assertNotIn("% economizado", rh)
 
-    def test_items_5_7_8_blur_fade_topnav_portal_dropdowns_and_three_nav_entries(self):
+    def test_blur_fade_topnav_portal_dropdowns_and_three_nav_entries(self):
         # 5. Seamless top wash at scroll=0, feathered blur fade on scroll
         self.assertIn(".topnav{position:absolute;top:0;left:0;right:0;", self.css)
         self.assertIn(".top-chrome-blur{", self.css)

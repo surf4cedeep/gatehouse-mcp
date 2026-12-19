@@ -32,10 +32,10 @@ _LOOP_EXEMPT_TOOLS = frozenset({"get_config", "tool_describe", "skill_list", "jo
 # Oversized external/aggregate payload summarization threshold
 DEFAULT_AGGREGATE_MAX_BYTES = 4096
 
-# Deterministic secret redaction patterns (A5 — zero ML model)
+# Deterministic secret redaction patterns (zero ML model)
 _SECRET_PATTERNS = audit.SECRET_PATTERNS
 
-# Privilege vocabulary forbidden on the MCP surface (A6)
+# Privilege vocabulary forbidden on the MCP surface
 FORBIDDEN_MCP_VOCAB = ("bypass", "override", "force", "raw", "control", "outside_root")
 
 
@@ -187,7 +187,7 @@ def format_ai_error(
     owner_switch: str = "",
     extra: dict | None = None,
 ) -> dict:
-    """Build a collaborative, stack-trace-free error object for an AI caller (Item 31 & A6)."""
+    """Build a collaborative, stack-trace-free error object for an AI caller."""
     payload: dict[str, Any] = {
         "error": error_key or code,
         "code": code,
@@ -209,7 +209,7 @@ def format_ai_error(
 
 
 def verification_excerpt(text: str, needle: str, *, context: int = 2) -> dict:
-    """Return numbered final lines around an edited snippet for zero-roundtrip confirmation (Item 29)."""
+    """Return numbered final lines around an edited snippet for zero-roundtrip confirmation."""
     lines = text.splitlines()
     if not lines:
         return {"start_line": 1, "end_line": 0, "lines": []}
@@ -987,7 +987,7 @@ class PayloadChunkStore:
 
 
 class SessionGuard:
-    """Per-session byte budget + deterministic anti-loop circuit breaker (Item 37 & A7)."""
+    """Per-session byte budget + deterministic anti-loop circuit breaker."""
 
     def __init__(self, *, default_byte_budget: int = DEFAULT_SESSION_BYTE_BUDGET,
                  loop_threshold: int = LOOP_BREAKER_THRESHOLD) -> None:
@@ -1067,7 +1067,7 @@ class SessionGuard:
 
 
 class WireInspector:
-    """Local wire inspector ring buffer for Configurações diagnostics (A8 & Item 38)."""
+    """Local wire inspector ring buffer for Configurações diagnostics."""
 
     def __init__(self, maxlen: int = 100) -> None:
         self._lock = threading.Lock()

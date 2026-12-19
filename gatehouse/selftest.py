@@ -1,4 +1,4 @@
-"""Self-test ('Verificar instalação') and session replay (spec 4.7)."""
+"""Self-test ('Verificar instalação') and session replay."""
 from __future__ import annotations
 
 import json
@@ -104,12 +104,12 @@ def run_selftest(base_url: str, st: store.Store, *, agg=None, net=None) -> dict:
             "fix_label": net_fix_lbl,
         })
 
-    # 7. Memory gate (OpenViking)
+    # 7. Memory server (OpenViking)
     if agg is not None:
         ms_mem = agg.memory_status()
         checks.append({
             "id": "memory",
-            "title": "Portão de memória (OpenViking)",
+            "title": "Memória das IAs (servidor OpenViking)",
             "ok": bool(ms_mem.get("online")),
             "detail": f"online ({ms_mem.get('tools_count')} ferramentas · {ms_mem.get('latency_ms')} ms)"
                       if ms_mem.get("online") else "offline (arquivos continuam ativos)",

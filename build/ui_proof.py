@@ -5,7 +5,7 @@ Starts a throw-away core (home inside teste-zero/), lets one AI run a command of
 headless Edge at the four proof sizes. For each size it measures the three cards before and
 after the long text: same height, one line each, full text in the tooltip.
 
-It also captures the connection cards of item 1 (same AI coming back, same name from another
+It also captures the connection cards (same AI coming back, same name from another
 place), which must offer the owner the choice in words.
 
 Output: teste-zero/ui-proof/*.png and report.json. Exit 1 with the cause when a card grows.

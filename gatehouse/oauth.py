@@ -1,4 +1,4 @@
-"""OAuth 2.1 server for web AIs (Claude, ChatGPT, Gemini) — spec 4.4.
+"""OAuth 2.1 server for web AIs (Claude, ChatGPT, Gemini).
 
 Features:
   * RFC 9728 Protected Resource Metadata + RFC 8414 Authorization Server Metadata
@@ -154,7 +154,7 @@ class OAuthServer:
         os.replace(tmp, self.path)
 
     def diag(self, stage: str, **fields) -> None:
-        """Item 2: stage-by-stage OAuth diagnostic log (never writes secrets/tokens)."""
+        """Stage-by-stage OAuth diagnostic log (never writes secrets/tokens)."""
         safe = {}
         for k, v in fields.items():
             if any(s in k.lower() for s in ("secret", "token", "code", "verifier", "key")):
@@ -333,7 +333,7 @@ class OAuthServer:
         return len(removed_ids)
 
     def revoke_by_identity(self, identity_name: str) -> int:
-        """Item 11: revoke all OAuth tokens & clients bound to a removed identity."""
+        """Revoke all OAuth tokens & clients bound to a removed identity."""
         n = 0
         with self.lock:
             for c in self._clients.values():

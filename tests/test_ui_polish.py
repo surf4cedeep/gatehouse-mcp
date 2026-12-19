@@ -44,13 +44,13 @@ class Decision8To11Tests(unittest.TestCase):
         self.assertGreaterEqual(_contrast(tokens["tx-1"], tokens["bg-deep"]), 14.0)
 
     def test_two_named_hairlines_removed_and_footer_clean(self):
-        # Decision #9: no border-top on .cmd-wrap; no .sb-foot rule
+        # No border-top on .cmd-wrap; no .sb-foot rule
         m = re.search(r"\.cmd-wrap\{([^}]+)\}", self.css)
         self.assertIsNotNone(m)
         self.assertNotIn("border-top", m.group(1))
         self.assertNotIn(".sb-foot", self.css)
 
-        # Decision #10: no Sair / PT buttons in sidebar footer
+        # No Sair / PT buttons in sidebar footer
         self.assertNotIn('id="btn-logout"', self.html)
         self.assertNotIn('id="btn-lang"', self.html)
         self.assertNotIn('class="sb-foot"', self.html)

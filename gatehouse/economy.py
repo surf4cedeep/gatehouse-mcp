@@ -1,4 +1,4 @@
-"""Token Economy — Phase 1 (pure Python stdlib, zero external dependencies).
+"""Token economy (pure Python stdlib, zero external dependencies).
 
 Implements:
   1. Per-call telemetry (measured bytes_in/out/saved + calibrated ~tokens_saved)
@@ -438,7 +438,7 @@ class EconomyLedger:
         }
 
     def by_flow(self, *, hours: float = 168.0) -> list[dict]:
-        """Per-flow measured economy & wire stats (Item 15 & Item 38)."""
+        """Per-flow measured economy & wire stats."""
         self._settle()
         cutoff = time.time() - hours * 3600.0
         with self._lock:

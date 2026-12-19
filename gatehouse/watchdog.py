@@ -1,6 +1,6 @@
 """In-process server watchdog (5 restarts / 10 min) + 1-click updater with rollback.
 
-Rules (spec 2 & 4.10):
+Rules:
   * The watchdog ONLY runs as a thread while the app is open; closing the app
     stops it immediately. After 5 restarts in 10 minutes it gives up honestly.
   * The update helper is the single detached spawn allowed (procs.spawn_detached_updater,

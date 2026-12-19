@@ -1,12 +1,12 @@
 """Named regression & acceptance tests:
-- Parte A: Signed updater (Ed25519 signature, SHA-256 hash, downgrade ignored,
+- Signed updater (Ed25519 signature, SHA-256 hash, downgrade ignored,
   explicit confirmation, GitHub Releases config URL, local test server,
   auto-backup, first-boot self-test & automatic rollback).
-- Parte B: Versioned single-file backup & safe restore (round-trip identities/
+- Versioned single-file backup & safe restore (round-trip identities/
   policies/audit, encrypted secrets with password, clean refusal on wrong
   password / corrupt / incompatible, retention of 5 most recent, pre-restore
   automatic backup).
-- Parte C: UI controls in Settings ("Atualização e backup"), subtle Home banner
+- UI controls in Settings ("Atualização e backup"), subtle Home banner
   only when update available, plain language (no manifest/rollback/hash jargon),
   Premium shown only as "Em breve", nothing starts alone.
 """
@@ -470,7 +470,7 @@ class TestApiUiAndInvariants(unittest.TestCase):
             finally:
                 srv.stop()
 
-            # Part C UI checks: plain language, no jargon visible, Premium = Em breve
+            # UI checks: plain language, no jargon visible, Premium = Em breve
             js = (ROOT / "gatehouse" / "ui" / "app.js").read_text(encoding="utf-8")
             self.assertIn("Atualização e backup", js)
             self.assertIn("Verificar atualizações", js)

@@ -95,7 +95,7 @@ class TerminalToolError(Exception):
 
 
 def parse_test_summary(stdout: str, stderr: str, exit_code: int) -> dict:
-    """Deterministically parse unittest/pytest/go test/cargo test output into a compact verdict (Item 30)."""
+    """Deterministically parse unittest/pytest/go test/cargo test output into a compact verdict."""
     combined = f"{stdout or ''}\n{stderr or ''}"
     passed = 0
     failed = 0

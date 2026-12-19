@@ -53,13 +53,13 @@ class _Case(unittest.TestCase):
 
 
 class TestUndoSwitch(_Case):
-    def test_item1_new_ai_is_born_protected_and_old_records_count_as_on(self):
+    def test_new_ai_is_born_protected_and_old_records_count_as_on(self):
         self.assertIs(self.ident["undo_copies"], True)
         self.assertTrue(policy.keeps_undo({"scopes": []}), "a record from before this lot keeps its undo")
         self.st.update_identity(AI, undo_copies=None)
         self.assertTrue(policy.keeps_undo(self.st.identity(AI)), "in doubt, the copy is kept")
 
-    def test_item1_off_every_file_tool_changes_without_a_copy_and_says_so(self):
+    def test_off_every_file_tool_changes_without_a_copy_and_says_so(self):
         (self.ws / "a.txt").write_text("um dois", encoding="utf-8")
         self.st.update_identity(AI, undo_copies=False)
         for res in (self.call("write_file", path="novo.txt", content="x"),
@@ -75,7 +75,7 @@ class TestUndoSwitch(_Case):
         self.assertEqual([m["action"] for m in marks], ["delete_file", "rename_file", "edit_file", "write_create"])
         self.assertTrue(all(m["no_undo"] for m in marks))
 
-    def test_item1_off_undo_is_refused_with_cause_and_next_step(self):
+    def test_off_undo_is_refused_with_cause_and_next_step(self):
         (self.ws / "a.txt").write_text("um", encoding="utf-8")
         self.st.update_identity(AI, undo_copies=False)
         self.edit("a.txt", "um", "dois")
@@ -86,7 +86,7 @@ class TestUndoSwitch(_Case):
         self.assertIn("ligue Guardar cópia para desfazer", cm.exception.next_step)
         self.assertEqual((self.ws / "a.txt").read_text(encoding="utf-8"), "dois")
 
-    def test_item1_off_approval_still_pauses_and_warns_before_the_click(self):
+    def test_off_approval_still_pauses_and_warns_before_the_click(self):
         (self.ws / "a.txt").write_text("um", encoding="utf-8")
         self.st.update_identity(AI, undo_copies=False)
         self.assertFalse(self.call("delete_file", path="a.txt")["isError"])
@@ -99,7 +99,7 @@ class TestUndoSwitch(_Case):
         self.assertFalse(self.cards[1]["undo_off"])
         self.assertTrue(self.cards[1]["rollback_supported"])
 
-    def test_item1_off_audit_records_everything_and_history_is_marked_after_a_restart(self):
+    def test_off_audit_records_everything_and_history_is_marked_after_a_restart(self):
         self.st.update_identity(AI, undo_copies=False)
         self.call("write_file", path="a.txt", content="x")
         self.call("read_file", path="a.txt")
@@ -111,7 +111,7 @@ class TestUndoSwitch(_Case):
         for recent in (live, again):  # newest first: the read is not a change, so it has no mark
             self.assertEqual([bool(a["no_undo"]) for a in recent], [False, True])
 
-    def test_item1_on_behaves_as_before(self):
+    def test_on_behaves_as_before(self):
         (self.ws / "a.txt").write_text("um dois", encoding="utf-8")
         res = self.edit("a.txt", "dois", "três")
         self.assertNotIn("Sem cópia", self.text(res))
@@ -122,7 +122,7 @@ class TestUndoSwitch(_Case):
         self.assertEqual((self.ws / "a.txt").read_text(encoding="utf-8"), "um dois")
         self.assertFalse(self.acts.recent()[0]["no_undo"])
 
-    def test_item1_switch_counts_from_the_next_change_and_older_copies_still_undo(self):
+    def test_switch_counts_from_the_next_change_and_older_copies_still_undo(self):
         (self.ws / "a.txt").write_text("v1", encoding="utf-8")
         self.edit("a.txt", "v1", "v2")
         copy = self.snaps.list_snapshots(limit=1)[0]["id"]
@@ -136,7 +136,7 @@ class TestUndoSwitch(_Case):
         self.disp.files.restore(self.snaps.history()[0]["id"])
         self.assertEqual((self.ws / "a.txt").read_text(encoding="utf-8"), "v1")
 
-    def test_item1_a_copy_promised_on_the_card_is_made_even_if_switched_off_while_waiting(self):
+    def test_a_copy_promised_on_the_card_is_made_even_if_switched_off_while_waiting(self):
         (self.ws / "a.txt").write_text("um", encoding="utf-8")
 
         def owner(_who, _action, _summary, details):
@@ -148,7 +148,7 @@ class TestUndoSwitch(_Case):
         self.disp.files.restore(self.snaps.history()[0]["id"])
         self.assertEqual((self.ws / "a.txt").read_text(encoding="utf-8"), "um")
 
-    def test_item1_the_choice_is_per_ai(self):
+    def test_the_choice_is_per_ai(self):
         self.st.create_identity("outra")
         self.st.update_identity(AI, undo_copies=False)
         self.call("write_file", path="a.txt", content="x")
@@ -156,7 +156,7 @@ class TestUndoSwitch(_Case):
             "name": "write_file", "arguments": {"path": "b.txt", "content": "x"}}})
         self.assertEqual({h["who"]: bool(h.get("no_undo")) for h in self.snaps.history()}, {AI: True, "outra": False})
 
-    def test_item1_real_queue_carries_the_warning_to_the_panel(self):
+    def test_real_queue_carries_the_warning_to_the_panel(self):
         (self.ws / "a.txt").write_text("um", encoding="utf-8")
         self.st.update_identity(AI, undo_copies=False)
         q = approvals.ApprovalQueue(self.home, default_timeout=5)
@@ -173,7 +173,7 @@ class TestUndoSwitch(_Case):
         th.join(5)
         self.assertTrue((self.ws / "a.txt").exists())
 
-    def test_item1_panel_says_it_on_the_page_the_card_and_the_history(self):
+    def test_panel_says_it_on_the_page_the_card_and_the_history(self):
         js = (ROOT / "gatehouse" / "ui" / "app.js").read_text(encoding="utf-8")
         for said in ("Guardar cópia para desfazer", "Sem desfazer: as alterações desta IA não podem ser revertidas.",
                      "Esta ação não poderá ser desfeita", "sem desfazer</span>", "Limpar cópias antigas?",
@@ -196,12 +196,12 @@ class TestUndoRetention(_Case):
     def ids(self):
         return [x["id"] for x in self.snaps._items]
 
-    def test_item1_retention_per_file_keeps_the_newest_copies(self):
+    def test_retention_per_file_keeps_the_newest_copies(self):
         ids = [self.put("a.txt", b"%d" % i) for i in range(files_tools.MAX_COPIES_PER_FILE + 5)]
         self.assertEqual(self.ids(), ids[-files_tools.MAX_COPIES_PER_FILE:])
         self.assertEqual(len(self.bins()), files_tools.MAX_COPIES_PER_FILE)
 
-    def test_item1_retention_by_size_never_removes_the_newest_copy(self):
+    def test_retention_by_size_never_removes_the_newest_copy(self):
         with mock.patch.object(files_tools, "MAX_COPIES_BYTES", 100):
             old = [self.put(f"{i}.txt", b"x" * 40) for i in range(4)]
             self.assertEqual(self.ids(), old[1:])
@@ -210,7 +210,7 @@ class TestUndoRetention(_Case):
             last = self.put("5.txt", b"x")
             self.assertEqual(self.ids(), [*old[2:], last], "the oversized one leaves first, not the small ones")
 
-    def test_item1_retention_prefers_to_keep_the_last_copy_of_each_file(self):
+    def test_retention_prefers_to_keep_the_last_copy_of_each_file(self):
         with mock.patch.object(files_tools, "MAX_SNAPSHOTS", 3):
             only = self.put("unico.txt", b"1")
             first = self.put("a.txt", b"1")
@@ -219,7 +219,7 @@ class TestUndoRetention(_Case):
             self.assertEqual(self.ids(), [only, second, third])
             self.assertNotIn(first, self.ids())
 
-    def test_item1_changes_without_copy_never_push_out_real_copies(self):
+    def test_changes_without_copy_never_push_out_real_copies(self):
         kept = self.put("a.txt", b"1")
         for _ in range(files_tools.MAX_NO_UNDO_MARKS + 5):
             self.snaps._items.append({"id": f"chg_{len(self.snaps._items)}", "no_undo": True, "path": "x", "ts": 0.0})
@@ -228,7 +228,7 @@ class TestUndoRetention(_Case):
         self.assertEqual(len(self.ids()), files_tools.MAX_NO_UNDO_MARKS + 1)
         self.assertIn(kept, [h["id"] for h in self.snaps.history(limit=5)], "and the panel still offers it")
 
-    def test_item1_cleaning_old_copies_frees_disk_and_leaves_the_files_alone(self):
+    def test_cleaning_old_copies_frees_disk_and_leaves_the_files_alone(self):
         for i in range(3):
             self.put("a.txt", b"%d" % i * 100)
         newest_b = self.put("b.txt", b"b" * 50)
@@ -241,7 +241,7 @@ class TestUndoRetention(_Case):
         self.assertEqual(self.snaps.usage()["old"], 0)
         self.assertTrue(self.disp.files.restore(self.ids()[0])["verified"], "the copy that stayed still undoes")
 
-    def test_item1_a_copy_that_cannot_be_made_stops_the_change_with_a_way_out(self):
+    def test_a_copy_that_cannot_be_made_stops_the_change_with_a_way_out(self):
         (self.ws / "a.txt").write_text("um", encoding="utf-8")
         real = open
 

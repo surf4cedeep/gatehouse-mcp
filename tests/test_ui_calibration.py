@@ -15,7 +15,7 @@ class TestCalibration(unittest.TestCase):
         self.css = (UI / "app.css").read_text(encoding="utf-8")
         self.js = (UI / "app.js").read_text(encoding="utf-8")
 
-    def test_items_1_2_3_home_keyhole_no_sub_simple_economy_and_3_nav(self):
+    def test_home_keyhole_no_sub_simple_economy_and_3_nav(self):
         rh = self.js[self.js.index("function renderHome()"):self.js.index("function renderAIs()")]
 
         # 1. No loose status line between title and orb; real keyhole SVG (circle + tapered slot) inside orb
@@ -66,8 +66,8 @@ class TestCalibration(unittest.TestCase):
         for hint in ("Enter envia", "Shift+Enter", "Ctrl+Enter", "pressione Enter"):
             self.assertNotIn(hint, self.js, f"Shortcut hint still visible in UI: {hint}")
 
-    def test_parte0_no_truncated_eco_fallback_and_balanced_title(self):
-        """Parte 0 / Item 1+4: texto de economia nao trunca em 971px, titulo balanceado e degrade suave."""
+    def test_no_truncated_eco_fallback_and_balanced_title(self):
+        """texto de economia nao trunca em 971px, titulo balanceado e degrade suave."""
         self.assertNotIn("ativa em segundo plano · detalhes em Configurações", self.js)
         self.assertIn("ativa em segundo plano", self.js)
         self.assertIn("text-wrap:balance", self.css)

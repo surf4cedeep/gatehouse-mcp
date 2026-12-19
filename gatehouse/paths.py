@@ -1,5 +1,5 @@
 """Data folder layout. Everything the app persists lives under one fixed home:
-%USERPROFILE%\\.gatehouse (spec decision #1).
+%USERPROFILE%\\.gatehouse.
 
 Override with GATEHOUSE_HOME (tests and isolated proofs use a temporary folder).
 """

@@ -2,8 +2,8 @@
 
 * Stored in .gatehouse/skills/<name>/SKILL.md (+ optional refs/*.md and scripts/*).
 * Slim catalog: AI sees only name + 1-line description; full core/sections load on demand
-  via skill_load (progressive disclosure — A9).
-* SHA-256 pinning (A5): enabling/approving a skill pins the SHA-256 of its files; any
+  via skill_load (progressive disclosure).
+* SHA-256 pinning: enabling/approving a skill pins the SHA-256 of its files; any
   unapproved modification on disk automatically disables it and prompts owner re-approval.
 * Per-identity permissions: skills can be toggled per AI; scripts run strictly under the
   terminal scope with approval pause and audit. Skills NEVER expand permissions.
@@ -25,7 +25,7 @@ from . import audit, envelope, procs, terminal_tools
 SKILL_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9\-_]{1,48}$")
 MONOLITHIC_WARN_BYTES = 4096
 
-# Built-in progressive example skills (Item 19 & A9)
+# Built-in progressive example skills
 BUILTIN_SKILLS: dict[str, dict] = {
     "revisao-de-codigo": {
         "origin": "builtin",
@@ -242,26 +242,26 @@ class SkillManager:
 
     def _seed_builtins(self) -> None:
         changed = False
-        for name, spec in BUILTIN_SKILLS.items():
+        for name, item in BUILTIN_SKILLS.items():
             sdir = self.dir / name
             if not sdir.exists():
                 sdir.mkdir(parents=True, exist_ok=True)
-                (sdir / "SKILL.md").write_text(spec["skill_md"].strip() + "\n", encoding="utf-8")
-                if spec.get("refs"):
+                (sdir / "SKILL.md").write_text(item["skill_md"].strip() + "\n", encoding="utf-8")
+                if item.get("refs"):
                     rdir = sdir / "refs"
                     rdir.mkdir(exist_ok=True)
-                    for fn, content in spec["refs"].items():
+                    for fn, content in item["refs"].items():
                         (rdir / fn).write_text(content.strip() + "\n", encoding="utf-8")
-                if spec.get("scripts"):
+                if item.get("scripts"):
                     scdir = sdir / "scripts"
                     scdir.mkdir(exist_ok=True)
-                    for fn, content in spec["scripts"].items():
+                    for fn, content in item["scripts"].items():
                         (scdir / fn).write_text(content.strip() + "\n", encoding="utf-8")
                 sha, _, _, _ = _compute_skill_dir_hash(sdir)
                 self._state[name] = {
                     "enabled": True,
                     "approved_sha256": sha,
-                    "origin": spec.get("origin", "builtin"),
+                    "origin": item.get("origin", "builtin"),
                     "approved_at": round(time.time(), 3),
                 }
                 changed = True
@@ -270,7 +270,7 @@ class SkillManager:
                 self._state[name] = {
                     "enabled": True,
                     "approved_sha256": sha,
-                    "origin": spec.get("origin", "builtin"),
+                    "origin": item.get("origin", "builtin"),
                     "approved_at": round(time.time(), 3),
                 }
                 changed = True
@@ -506,7 +506,7 @@ class SkillManager:
 
     def load(self, name: str, *, ident: dict, section: str = "", ref: str = "",
              if_none_match: str = "") -> dict:
-        """Progressive on-demand skill loader (Item 16, A5 & A9)."""
+        """Progressive on-demand skill loader."""
         with self._lock:
             sdir, info = self._find_dir_for(name)
             if not sdir or not info:
@@ -614,7 +614,7 @@ class SkillManager:
     def run_script(self, name: str, script_name: str, *, ident: dict,
                    args_list: list[str] | None, root: str, term_logs,
                    timeout: float = 30.0) -> dict:
-        """Run an approved skill script under terminal scope with structured summary (Items 17 & 34)."""
+        """Run an approved skill script under terminal scope with structured summary."""
         with self._lock:
             sdir, info = self._find_dir_for(name)
             if not sdir or not info or not info["valid"] or not info["enabled"]:

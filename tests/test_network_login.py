@@ -1,4 +1,4 @@
-"""Tests (Item 3): embedded network login, clear wait copy, retry fallback."""
+"""Tests: embedded network login, clear wait copy, retry fallback."""
 from __future__ import annotations
 
 import unittest

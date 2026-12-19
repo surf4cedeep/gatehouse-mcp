@@ -131,7 +131,7 @@ class TestUpdateCycleAndProofs(unittest.TestCase):
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
-    def test_item4_9_updater_cross_profile_refusal_and_real_cycle(self):
+    def test_updater_cross_profile_refusal_and_real_cycle(self):
         td = Path(tempfile.mkdtemp(prefix="gh-upd-"))
         srv = _LocalReleaseServer()
         try:
@@ -218,11 +218,11 @@ class TestUpdateCycleAndProofs(unittest.TestCase):
             srv.stop()
             shutil.rmtree(td, ignore_errors=True)
 
-    def test_item7_ui_gzip_headroom_at_least_2kb(self):
+    def test_ui_gzip_headroom_at_least_2kb(self):
         br = ui_budget.ui_gzip_breakdown()
         self.assertGreaterEqual(br["headroom"], 2048, br["files"])
 
-    def test_item8_economy_trends_by_ai_day_and_week_in_settings(self):
+    def test_economy_trends_by_ai_day_and_week_in_settings(self):
         td = Path(tempfile.mkdtemp(prefix="gh-eco-"))
         try:
             st = store.Store(td)
@@ -284,7 +284,7 @@ class TestUpdateCycleAndProofs(unittest.TestCase):
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
-    def test_item6_open_folder_visible_and_update_feedback(self):
+    def test_open_folder_visible_and_update_feedback(self):
         td = Path(tempfile.mkdtemp(prefix="gh-res-"))
         try:
             # 1) open_folder launches explorer visibly (SW_SHOWNORMAL=1) with hidden console & breakaway
@@ -328,7 +328,7 @@ class TestUpdateCycleAndProofs(unittest.TestCase):
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
-    def test_item10_embedded_login_auto_close_and_clean_home_flow(self):
+    def test_embedded_login_auto_close_and_clean_home_flow(self):
         td = Path(tempfile.mkdtemp(prefix="gh-login-"))
         try:
             # Verify Rust shell auto-close polling & profile handshake

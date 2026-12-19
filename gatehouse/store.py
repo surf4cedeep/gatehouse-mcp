@@ -18,11 +18,19 @@ import threading
 import time
 from pathlib import Path
 
-from . import audit, keys, paths, policy, private_files
+from . import __version__, audit, keys, paths, policy, private_files
 
 ADMIN = "admin"
 RESERVED = {ADMIN, "owner", "system", "gatehouse"}
 MAX_BACKUPS = 40
+
+
+def version_tuple(text: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in str(text or "").split("-")[0].split(".") if n.isdecimal())
+
+
+# Data folders written before this version have another layout and need the explicit upgrade.
+LAYOUT_SINCE = (0, 2, 0)
 
 
 class StoreError(Exception):
@@ -42,7 +50,7 @@ def _stamp() -> str:
 def _default_config() -> dict:
     return {
         "version": 1,
-        "app_version": "0.2.0",
+        "app_version": __version__,
         "root": None,
         "session_profile": policy.DEFAULT_SESSION_PROFILE,
         "admin": {"key_hash": None},
@@ -78,6 +86,8 @@ class Store:
             return _default_config()
         base = _default_config()
         base.update(data)
+        if version_tuple(base["app_version"]) >= LAYOUT_SINCE:
+            base["app_version"] = __version__  # same layout: nothing to upgrade, just the label
         return base
 
     def reload(self) -> None:
@@ -363,7 +373,7 @@ class Store:
             return k
 
     def rename_label(self, name: str, new_label: str) -> dict:
-        """Item 11: rename displayed name without changing internal identity id."""
+        """Rename displayed name without changing internal identity id."""
         clean = (new_label or "").strip()[:60]
         if not clean:
             raise StoreError("invalid_label", "Informe um nome de exibição válido (GH-ID-01).")
@@ -424,7 +434,7 @@ class Store:
         return self.home / "workspace"
 
     def ensure_default_workspace(self) -> Path:
-        """Item 4: create .gatehouse/workspace automatically so no folder step blocks onboarding."""
+        """Create .gatehouse/workspace automatically so no folder step blocks onboarding."""
         with self.lock:
             cur = self.config.get("root")
             if cur and Path(cur).is_dir():

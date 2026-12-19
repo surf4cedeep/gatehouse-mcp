@@ -16,7 +16,7 @@ class TestVisualRedesign(unittest.TestCase):
         self.login = (UI / "login.html").read_text(encoding="utf-8")
         self.splash = (UI / "splash" / "index.html").read_text(encoding="utf-8")
 
-    def test_parte_a_visual_tokens_glass_pills_and_zero_old_residue(self):
+    def test_visual_tokens_glass_pills_and_zero_old_residue(self):
         # 1. Indigo->cyan gradient wash over deep bluish dark + translucent glass + generous radii + pills
         for tok in (
             "--bg-base:#070812",
@@ -54,7 +54,7 @@ class TestVisualRedesign(unittest.TestCase):
         self.assertIn("#070812", self.splash)
         self.assertIn("border-radius:16px", self.splash)
 
-    def test_parte_b_all_sections_display_titles_and_home_glass_cards(self):
+    def test_all_sections_display_titles_and_home_glass_cards(self):
         # Home: v11 3-layer scene (bg word + luminous orb + foreground glass panels)
         self.assertIn("v11-stage", self.js)
         self.assertIn("v11-panels", self.js)
@@ -73,7 +73,7 @@ class TestVisualRedesign(unittest.TestCase):
         self.assertIn("is-hero", self.js)
 
 
-    def test_parte_c_dropdowns_and_rounded_window(self):
+    def test_dropdowns_and_rounded_window(self):
         self.assertIn('if (ev.key === "Escape")', self.js)
 
         # 8. Dropdowns viewport-aware & targets >= 44px

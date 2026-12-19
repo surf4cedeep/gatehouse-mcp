@@ -483,7 +483,7 @@ fn win_is_maximized(app: AppHandle) -> Result<bool, String> {
         .unwrap_or(false))
 }
 
-/// Item 2: native folder picker owned by the Tauri shell (parented to the main
+/// Native folder picker owned by the Tauri shell (parented to the main
 /// window, single taskbar icon, no ctypes/SHBrowseForFolderW in the core).
 #[tauri::command]
 async fn pick_folder(app: AppHandle, title: Option<String>) -> Result<Option<String>, String> {
@@ -598,7 +598,7 @@ where
     false
 }
 
-/// Items 1 & 2: embedded Tailscale login WebView2 window (async so it never
+/// Embedded Tailscale login WebView2 window (async so it never
 /// deadlocks the Windows WebView2 main thread), loads local loading/fallback
 /// page first then navigates to Tailscale, closes cleanly on X / Alt+F4 and
 /// auto-closes as soon as the node transitions to Running.

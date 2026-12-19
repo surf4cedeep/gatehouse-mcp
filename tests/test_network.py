@@ -50,7 +50,7 @@ class NetworkManagerTests(TempHome):
         soon = (datetime.now(timezone.utc) + timedelta(days=5)).isoformat()
         st2 = network.enrich_tsnet_status({
             "backend_state": "Running",
-            "fqdn": "gatehouse-1.tail88b983.ts.net",
+            "fqdn": "gatehouse-1.tail-demo.ts.net",
             "hostname_wanted": "gatehouse",
             "hostname_actual": "gatehouse-1",
             "has_suffix": True,
@@ -59,8 +59,8 @@ class NetworkManagerTests(TempHome):
             "key_expiry": soon,
         })
         self.assertTrue(st2["running"])
-        self.assertEqual(st2["public_url"], "https://gatehouse-1.tail88b983.ts.net/mcp")
-        self.assertEqual(st2["private_url"], "https://gatehouse-1.tail88b983.ts.net:8443/")
+        self.assertEqual(st2["public_url"], "https://gatehouse-1.tail-demo.ts.net/mcp")
+        self.assertEqual(st2["private_url"], "https://gatehouse-1.tail-demo.ts.net:8443/")
         self.assertIn("gatehouse-1", st2["suffix_note"])
         self.assertIsNotNone(st2["expiry_warning"])
         step_ids = [s["id"] for s in st2["guided_steps"]]

@@ -38,7 +38,7 @@ def _api(base: str, cookie: str, method: str, path: str, body: dict | None = Non
 
 class TestEconomyConsistency(unittest.TestCase):
 
-    def test_item11_economy_bytes_saved_equals_baseline_minus_bytes_out(self):
+    def test_economy_bytes_saved_equals_baseline_minus_bytes_out(self):
         with tempfile.TemporaryDirectory(prefix="gh_econ_") as td:
             home = Path(td)
             ws = home / "workspace"

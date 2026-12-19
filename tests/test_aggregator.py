@@ -1,4 +1,4 @@
-"""Tests for MCP aggregation, OpenViking dual-gate memory (ov__*), stdio
+"""Tests for MCP aggregation, OpenViking memory (ov__*), stdio
 aggregates and SSRF protection."""
 import json
 import shutil
@@ -117,7 +117,7 @@ class AggregatorAndMemoryGateTests(TempHome):
         payload = res.get("structuredContent") if not res["isError"] and "structuredContent" in res else json.loads(res["content"][0]["text"])
         return res["isError"], payload
 
-    def test_dual_gate_pc_and_memory_policies_and_forget_pause(self):
+    def test_pc_and_memory_policies_and_forget_pause(self):
         _, web_key = self.st.create_identity("web-claude", preset="web")
         _, ro_key = self.st.create_identity("leitor", preset="leitura")
         self.st.update_identity("web-claude", memory={"mode": "readwrite", "namespaces": ["viking://user/dono/projetos"]})

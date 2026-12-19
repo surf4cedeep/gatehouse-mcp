@@ -1,6 +1,6 @@
-"""Segurança e honestidade: fechar os bloqueadores (perfil CORE).
+"""Security and honesty of what the app says about itself.
 
-Named tests per item. Item 1 runs end-to-end with the EMBEDDED release key (no
+The updater runs end-to-end with the EMBEDDED release key (no
 key injection): the fixture in tests/fixtures/update_e2e was signed offline
 with the matching private key, is expired on purpose (harmless if replayed) and
 the tests move the updater clock — never the key — to exercise the full flow.
@@ -76,18 +76,18 @@ class TestUpdaterKey(unittest.TestCase):
         self.srv.stop()
         shutil.rmtree(self.td, ignore_errors=True)
 
-    def test_item1_embedded_key_is_valid_prime_order_point(self):
+    def test_embedded_key_is_valid_prime_order_point(self):
         pub = bytes.fromhex(updater.EMBEDDED_PUBLIC_KEY_HEX)
         self.assertTrue(crypto_stdlib.ed25519_public_key_is_valid(pub))
         updater.validate_public_key_hex(updater.EMBEDDED_PUBLIC_KEY_HEX)  # no raise
 
-    def test_item1_rust_shell_embeds_the_same_key(self):
+    def test_rust_shell_embeds_the_same_key(self):
         rs = (ROOT / "src-tauri" / "src" / "update_verify.rs").read_text(encoding="utf-8")
         self.assertIn(f'"{updater.EMBEDDED_PUBLIC_KEY_HEX}"', rs)
         main_rs = (ROOT / "src-tauri" / "src" / "main.rs").read_text(encoding="utf-8")
         self.assertIn("update_verify::verify_staged", main_rs)
 
-    def test_item1_end_to_end_with_embedded_key_signed_passes_tampered_fails(self):
+    def test_end_to_end_with_embedded_key_signed_passes_tampered_fails(self):
         man, pkg = _fixture()
         man = dict(man, url=self.srv.base + "/pkg.bin")  # URL is not signed; integrity is.
         self.srv.raw("/pkg.bin", pkg)
@@ -127,7 +127,7 @@ class TestUpdaterKey(unittest.TestCase):
         finally:
             shutil.rmtree(td2, ignore_errors=True)
 
-    def test_item1_key_outside_prime_subgroup_refused_at_startup_with_guidance(self):
+    def test_key_outside_prime_subgroup_refused_at_startup_with_guidance(self):
         old_invalid = "7c3f8a1e4d92b605c17e2a48f9306d5b81e4a72c9f053b6e8d12a4f7c90e513b"
         # Mixed-order point: valid key + the order-2 torsion point (0, -1).
         P = crypto_stdlib._point_decode(bytes.fromhex(updater.EMBEDDED_PUBLIC_KEY_HEX))
@@ -145,7 +145,7 @@ class TestUpdaterKey(unittest.TestCase):
         with self.assertRaises(updater.UpdaterError):
             dis.check()
 
-    def test_item1_manifest_expires(self):
+    def test_manifest_expires(self):
         man, pkg = _fixture()
         man = dict(man, url=self.srv.base + "/pkg.bin")
         self.srv.raw("/pkg.bin", pkg)
@@ -158,7 +158,7 @@ class TestUpdaterKey(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "GH-UPD-09")
         self.assertIn("Nada foi baixado", ctx.exception.next_step)
 
-    def test_item1_redirect_to_http_is_refused(self):
+    def test_redirect_to_http_is_refused(self):
         man, pkg = _fixture()
         self.srv.json("/real.json", dict(man, url=self.srv.base + "/pkg.bin"))
         self.srv.redirect("/m.json", self.srv.base + "/real.json")
@@ -179,7 +179,7 @@ class TestUpdaterKey(unittest.TestCase):
             upd2.download_and_stage(confirmed=True, target_exe=self.td / "x.exe")
         self.assertEqual(ctx2.exception.code, "GH-UPD-10")
 
-    def test_item1_apply_rechecks_version_and_signature_not_pending_json(self):
+    def test_apply_rechecks_version_and_signature_not_pending_json(self):
         man, pkg = _fixture()
         man = dict(man, url=self.srv.base + "/pkg.bin")
         self.srv.raw("/pkg.bin", pkg)
@@ -211,7 +211,7 @@ class TestUpdaterKey(unittest.TestCase):
         self.assertEqual(ctx2.exception.code, "GH-UPD-04")
         self.assertEqual(target.read_bytes(), b"OLD")
 
-    def test_item1_private_key_never_in_repo(self):
+    def test_private_key_never_in_repo(self):
         import subprocess
         out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout
         self.assertNotIn(".seed", out)
@@ -274,7 +274,7 @@ class TestCsrfOrigin(unittest.TestCase):
     def _count_identities(self):
         return len(self.p.st.identities())
 
-    def test_item2_text_plain_post_from_other_localhost_port_is_refused_403(self):
+    def test_text_plain_post_from_other_localhost_port_is_refused_403(self):
         before = self._count_identities()
         sc, _, body = self.p.req(
             "POST", "/api/identities/create",
@@ -292,7 +292,7 @@ class TestCsrfOrigin(unittest.TestCase):
         self.assertEqual(sc2, 403)
         self.assertEqual(self._count_identities(), before)
 
-    def test_item2_normal_panel_flow_still_works(self):
+    def test_normal_panel_flow_still_works(self):
         hdr = {"Cookie": self.p.cookie, "Origin": self.p.base, "Content-Type": "application/json"}
         sc, _, body = self.p.req("POST", "/api/identities/create", {"name": "web-teste", "preset": "web"}, hdr)
         self.assertEqual(sc, 201, body)
@@ -302,7 +302,7 @@ class TestCsrfOrigin(unittest.TestCase):
         self.assertEqual(sc2, 415)
         self.assertTrue(b2["next_step"])
 
-    def test_item2_csrf_token_per_session_when_browser_sends_no_origin(self):
+    def test_csrf_token_per_session_when_browser_sends_no_origin(self):
         hdr = {"Cookie": self.p.cookie, "Content-Type": "application/json"}
         sc, _, _ = self.p.req("POST", "/api/identities/create", {"name": "sem-origem"}, hdr)
         self.assertEqual(sc, 403)
@@ -317,7 +317,7 @@ class TestCsrfOrigin(unittest.TestCase):
                                dict(hdr, **{"X-Gatehouse-CSRF": "0" * 40}))
         self.assertEqual(sc3, 403)
 
-    def test_item2_host_header_validated_against_dns_rebinding(self):
+    def test_host_header_validated_against_dns_rebinding(self):
         sc, _, body = self.p.req("GET", "/api/state", headers={"Cookie": self.p.cookie, "Host": "evil.example:80"})
         self.assertEqual(sc, 403)
         self.assertEqual(body["error"], "host_rejected")
@@ -330,7 +330,7 @@ class TestCsrfOrigin(unittest.TestCase):
                                 headers={"Cookie": self.p.cookie, "Host": "gatehouse.tail1234.ts.net:8443"})
         self.assertEqual(sc_n, 200)
 
-    def test_item2_session_cookie_is_samesite_strict_and_login_requires_same_origin(self):
+    def test_session_cookie_is_samesite_strict_and_login_requires_same_origin(self):
         sc, hdrs, _ = self.p.req("POST", "/api/auth/login", {"key": self.p.admin_key},
                                  {"Origin": self.p.base, "Content-Type": "application/json"})
         self.assertEqual(sc, 200)
@@ -339,7 +339,7 @@ class TestCsrfOrigin(unittest.TestCase):
                                {"Origin": "http://127.0.0.1:1", "Content-Type": "application/json"})
         self.assertEqual(sc2, 403)
 
-    def test_item2_ui_sends_json_and_csrf_header_on_every_mutation(self):
+    def test_ui_sends_json_and_csrf_header_on_every_mutation(self):
         js = (ROOT / "gatehouse" / "ui" / "app.js").read_text(encoding="utf-8")
         self.assertIn('opt.headers["X-Gatehouse-CSRF"]', js)
         self.assertIn('method!=="GET"', js)
@@ -432,7 +432,7 @@ class TestAggregatesDestructiveByDefault(unittest.TestCase):
     def _ident(self, name):
         return self.st.identities()[name]
 
-    def test_item3_read_only_ai_cannot_delete_memory(self):
+    def test_read_only_ai_cannot_delete_memory(self):
         self.st.create_identity("leitor", preset="leitura")
         ident = self._ident("leitor")
         names = {t["name"] for t in self.agg.list_tools_for("leitor", ident)}
@@ -446,7 +446,7 @@ class TestAggregatesDestructiveByDefault(unittest.TestCase):
             self.assertIn("memory_read_only", json.dumps(payload))
         self.assertEqual([c for c in self.ov.calls if c[0] != "read"], [])
 
-    def test_item3_unannotated_memory_tools_are_destructive_and_pause(self):
+    def test_unannotated_memory_tools_are_destructive_and_pause(self):
         self.st.create_identity("web-claude", preset="web")
         ident = self._ident("web-claude")
         for name in ("rm", "mv", "invoke_mcp_tool", "download", "cancel_watch"):
@@ -464,7 +464,7 @@ class TestAggregatesDestructiveByDefault(unittest.TestCase):
         self.assertEqual(self.aggregator.classify_memory_tool("x", _t("search_and_delete", {"readOnlyHint": True})), "memory_read")
         self.assertEqual(self.aggregator.classify_memory_tool("x", _t("get_info")), "memory_forget")
 
-    def test_item3_new_unannotated_aggregate_is_born_sensitive(self):
+    def test_new_unannotated_aggregate_is_born_sensitive(self):
         other = _FakeMCP([_t("list_things"), _t("lookup", {"readOnlyHint": True})])
         try:
             self.agg.register_http("demo", "Demo", other.url)
@@ -495,7 +495,7 @@ class TestAggregatesDestructiveByDefault(unittest.TestCase):
         finally:
             other.stop()
 
-    def test_item3_namespace_checked_on_every_path_argument_and_missing_refused(self):
+    def test_namespace_checked_on_every_path_argument_and_missing_refused(self):
         self.st.create_identity("web-claude", preset="web")
         self.st.update_identity("web-claude", memory={"mode": "readwrite", "namespaces": ["viking://user/a"]})
         ident = self._ident("web-claude")
@@ -517,7 +517,7 @@ class TestAggregatesDestructiveByDefault(unittest.TestCase):
                                        {"from_uri": "viking://user/a/x", "to_uri": "viking://user/a/y"}, self.handler)
         self.assertTrue(ok2)
 
-    def test_item3_terminal_approval_summary_shows_whole_command(self):
+    def test_terminal_approval_summary_shows_whole_command(self):
         from gatehouse import mcp_server
         cmd = "python -m pytest tests -q && " + "echo " + "x" * 200 + " && dir C:\\Users"
         s = mcp_server._human_summary("run_terminal", {"command": cmd})
@@ -611,7 +611,7 @@ class TestHonestEconomy(unittest.TestCase):
         finally:
             c.close()
 
-    def test_item4_aggregate_cut_is_valid_json_paginated_and_not_economy(self):
+    def test_aggregate_cut_is_valid_json_paginated_and_not_economy(self):
         data, raw, _, _ = self._post("big__dump", {})
         sc = data["result"]["structuredContent"]
         self.assertTrue(sc["truncated"])
@@ -636,7 +636,7 @@ class TestHonestEconomy(unittest.TestCase):
         self.assertEqual((last_call(self.disp)["bytes_saved"], last_call(self.disp)["economy_basis"]),
                          (0, "aggregate_truncated"))
 
-    def test_item4_structured_truncate_never_breaks_json(self):
+    def test_structured_truncate_never_breaks_json(self):
         from gatehouse import envelope
         for body in ({"a": "z" * 20000}, {"l": list(range(5000))},
                      {f"k{i}": "v" * 50 for i in range(800)},
@@ -647,7 +647,7 @@ class TestHonestEconomy(unittest.TestCase):
             json.loads(txt)
             self.assertTrue(cuts)
 
-    def test_item4_bytes_out_is_the_whole_final_response_and_wire_is_real(self):
+    def test_bytes_out_is_the_whole_final_response_and_wire_is_real(self):
         data, raw, wire, req = self._post("read_file", {"path": "nota.txt"})
         self.assertNotIn("economy", data["result"]["structuredContent"])
         rows = []
@@ -666,7 +666,7 @@ class TestHonestEconomy(unittest.TestCase):
         self.assertIn("estimativa", summ["tokens_estimate_basis"])
         self.assertGreater(summ["wire_bytes"], 0)
 
-    def test_item4_benchmark_has_no_constants_and_prints_a_report(self):
+    def test_benchmark_has_no_constants_and_prints_a_report(self):
         from gatehouse import benchmark
         src = (ROOT / "gatehouse" / "benchmark.py").read_text(encoding="utf-8")
         self.assertNotIn("LIVE_BRIDGE_REFERENCE", src)
@@ -706,7 +706,7 @@ class _FilesCase(unittest.TestCase):
 
 
 class TestUndo(_FilesCase):
-    def test_item5_rename_has_snapshot_and_undo_moves_it_back(self):
+    def test_rename_has_snapshot_and_undo_moves_it_back(self):
         (self.ws / "a.txt").write_text("conteudo", encoding="utf-8")
         res = self.ft.rename_file(self.root, "", "a.txt", "sub/b.txt", who="ia")
         self.assertTrue(res["snapshot_id"].startswith("snap_"))
@@ -719,7 +719,7 @@ class TestUndo(_FilesCase):
         self.assertEqual((self.ws / "a.txt").read_text(encoding="utf-8"), "conteudo")
         self.assertFalse((self.ws / "sub" / "b.txt").exists())
 
-    def test_item5_rename_undo_refuses_with_guidance_when_name_is_taken(self):
+    def test_rename_undo_refuses_with_guidance_when_name_is_taken(self):
         (self.ws / "a.txt").write_text("1", encoding="utf-8")
         res = self.ft.rename_file(self.root, "", "a.txt", "b.txt", who="ia")
         (self.ws / "a.txt").write_text("outro", encoding="utf-8")
@@ -730,7 +730,7 @@ class TestUndo(_FilesCase):
         self.assertEqual((self.ws / "a.txt").read_text(encoding="utf-8"), "outro")
         self.assertTrue((self.ws / "b.txt").exists())
 
-    def test_item5_docs_and_ui_say_exactly_what_undo_covers(self):
+    def test_docs_and_ui_say_exactly_what_undo_covers(self):
         for doc, banned, needed in (
             ("README.md", "everything done can be undone", "does not cover terminal commands"),
             ("README.pt-BR.md", "tudo o que foi feito pode ser desfeito", "Não cobre comandos do terminal"),
@@ -744,7 +744,7 @@ class TestUndo(_FilesCase):
 
 
 class TestEditKeepsEncoding(_FilesCase):
-    def test_item6_cp1252_edit_preserves_bytes_outside_the_span(self):
+    def test_cp1252_edit_preserves_bytes_outside_the_span(self):
         before = "Relatório de ação: café, pão e maçã.\r\nLinha dois — ç ã õ é\r\n".encode("cp1252")
         p = self.ws / "legado.txt"
         p.write_bytes(before)
@@ -760,7 +760,7 @@ class TestEditKeepsEncoding(_FilesCase):
         self.assertIn("feijão", read["content"])
         self.assertEqual(read["encoding"], "Windows-1252")
 
-    def test_item6_utf8_bom_is_kept(self):
+    def test_utf8_bom_is_kept(self):
         p = self.ws / "bom.txt"
         p.write_bytes(b"\xef\xbb\xbf" + "olá mundo\n".encode("utf-8"))
         self.ft.edit_file(self.root, "", "bom.txt", "mundo", "gente", who="ia", expected_hash=self._h("bom.txt"))
@@ -768,7 +768,7 @@ class TestEditKeepsEncoding(_FilesCase):
         self.ft.write_file(self.root, "", "bom.txt", " e mais", mode="append", who="ia")
         self.assertEqual(p.read_bytes(), b"\xef\xbb\xbf" + "olá gente\n e mais".encode("utf-8"))
 
-    def test_item6_binary_is_refused_with_cause_and_next_step(self):
+    def test_binary_is_refused_with_cause_and_next_step(self):
         p = self.ws / "imagem.bin"
         blob = bytes(range(256)) * 4
         p.write_bytes(blob)
@@ -781,7 +781,7 @@ class TestEditKeepsEncoding(_FilesCase):
             self.assertTrue(cm.exception.next_step)
         self.assertEqual(p.read_bytes(), blob)
 
-    def test_item6_character_outside_the_encoding_is_refused_not_replaced(self):
+    def test_character_outside_the_encoding_is_refused_not_replaced(self):
         p = self.ws / "legado.txt"
         original = "preço: 10\n".encode("cp1252")
         p.write_bytes(original)
@@ -791,7 +791,7 @@ class TestEditKeepsEncoding(_FilesCase):
         self.assertTrue(cm.exception.next_step)
         self.assertEqual(p.read_bytes(), original)
 
-    def test_item6_no_lossy_decoding_in_the_write_path(self):
+    def test_no_lossy_decoding_in_the_write_path(self):
         import inspect
         for fn in (self.ft_mod.FileTools.write_file, self.ft_mod.FileTools.edit_file,
                    self.ft_mod.atomic_write_bytes):
@@ -823,7 +823,7 @@ class TestTerminalGuard(unittest.TestCase):
         self.assertEqual(cm.exception.code, "guard_protected", cmd)
         self.assertTrue(cm.exception.next_step)
 
-    def test_item10_guard_short_path_variable_and_concatenation(self):
+    def test_guard_short_path_variable_and_concatenation(self):
         home = str(self.home)
         short = self.tt._win_path_api("GetShortPathNameW", home)
         if short and short.lower() != home.lower():
@@ -844,7 +844,7 @@ class TestTerminalGuard(unittest.TestCase):
         # a normal command inside the approved folder still passes
         self.tt.check_command("Get-ChildItem .", root=str(self.root), protected_dirs=[self.home])
 
-    def test_item10_guard_is_declared_a_filter_not_a_sandbox(self):
+    def test_guard_is_declared_a_filter_not_a_sandbox(self):
         self.assertIn("não é um sandbox", self.tt.GUARD_DISCLAIMER)
         self.assertIn("FILTER, never a sandbox", self.tt.check_command.__doc__)
 
@@ -875,7 +875,7 @@ class TestApprovals(unittest.TestCase):
             threading.Event().wait(0.01)
         return th, out
 
-    def test_item10_card_is_informed_and_bound_to_the_exact_args_hash(self):
+    def test_card_is_informed_and_bound_to_the_exact_args_hash(self):
         th, out = self._ask(args={"path": "a.txt", "note": "x" * 50})
         p = self.q.pending()[0]
         d = p["details"]
@@ -895,7 +895,7 @@ class TestApprovals(unittest.TestCase):
         th.join(5)
         self.assertEqual(out["res"][0], True)
 
-    def test_item10_expired_approval_is_refused_in_decide(self):
+    def test_expired_approval_is_refused_in_decide(self):
         th, out = self._ask(timeout=30.0)
         p = self.q.pending()[0]
         with self.assertRaises(self.ap.ApprovalRefused) as cm:
@@ -904,7 +904,7 @@ class TestApprovals(unittest.TestCase):
         th.join(5)
         self.assertEqual(out["res"][0], False)
 
-    def test_item10_race_between_expiry_and_approval_never_runs_late(self):
+    def test_race_between_expiry_and_approval_never_runs_late(self):
         """The owner clicks right at the deadline, many times: the caller is only ever
         told 'approved' if decide() accepted BEFORE expires_at."""
         for _ in range(25):
@@ -921,7 +921,7 @@ class TestApprovals(unittest.TestCase):
             th.join(5)
             self.assertEqual(out["res"][0], accepted)
 
-    def test_item10_dispatcher_executes_the_frozen_args_it_showed(self):
+    def test_dispatcher_executes_the_frozen_args_it_showed(self):
         from gatehouse import mcp_server
         self.assertEqual(mcp_server.ROLLBACK_TOOLS, frozenset({"write_file", "edit_file", "rename_file", "delete_file"}))
         src = Path(mcp_server.__file__).read_text(encoding="utf-8")
@@ -930,7 +930,7 @@ class TestApprovals(unittest.TestCase):
 
 
 class TestSessionBudget(unittest.TestCase):
-    def test_item10_budget_reservation_is_atomic_under_concurrency(self):
+    def test_budget_reservation_is_atomic_under_concurrency(self):
         from gatehouse import envelope
         g = envelope.SessionGuard(default_byte_budget=100 * 1024)
         barrier = threading.Barrier(24)
@@ -957,7 +957,7 @@ class TestSessionBudget(unittest.TestCase):
 
 
 class TestAuditWithoutSecrets(unittest.TestCase):
-    def test_item10_urls_lose_userinfo_and_query_in_audit_and_terminal_log(self):
+    def test_urls_lose_userinfo_and_query_in_audit_and_terminal_log(self):
         from gatehouse import audit, terminal_tools
         td = Path(tempfile.mkdtemp(prefix="gh-aud-"))
         try:
@@ -986,7 +986,7 @@ class TestAuditWithoutSecrets(unittest.TestCase):
 
 
 class TestOAuthStrict(unittest.TestCase):
-    def test_item10_pkce_s256_for_all_clients_and_exact_redirect(self):
+    def test_pkce_s256_for_all_clients_and_exact_redirect(self):
         from gatehouse import oauth
         src = Path(oauth.__file__).read_text(encoding="utf-8")
         self.assertNotIn("rp.path.startswith", src)
@@ -995,7 +995,7 @@ class TestOAuthStrict(unittest.TestCase):
 
 
 class TestHonestCI(unittest.TestCase):
-    def test_item7_ci_runs_three_suites_on_core_and_badge_is_dynamic(self):
+    def test_ci_runs_three_suites_on_core_and_badge_is_dynamic(self):
         wf = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         for step in ("go test", "unittest discover", "cargo test", "build/ci_budgets.py"):
             self.assertIn(step, wf)
@@ -1006,7 +1006,7 @@ class TestHonestCI(unittest.TestCase):
 
 
 class TestLaunchDocs(unittest.TestCase):
-    def test_item8_launch_docs_exist_and_say_the_right_things(self):
+    def test_launch_docs_exist_and_say_the_right_things(self):
         for f in ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CHANGELOG.md",
                   ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE/bug_report.md",
                   ".github/ISSUE_TEMPLATE/feature_request.md", ".github/ISSUE_TEMPLATE/config.yml"):

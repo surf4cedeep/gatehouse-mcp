@@ -28,7 +28,7 @@ def _mcp(base: str, key: str, method: str, params: dict, req_id: int = 1) -> dic
 
 class TestEconomyPhase2(unittest.TestCase):
 
-    def test_parte_a_slim_catalog_under_50_pct_and_discovery_battery(self):
+    def test_slim_catalog_under_50_pct_and_discovery_battery(self):
         with tempfile.TemporaryDirectory(prefix="gh_cat_") as td:
             st = store.Store(Path(td))
             st.create_identity("web-claude", preset="web", kind="key", label="Claude")
@@ -67,7 +67,7 @@ class TestEconomyPhase2(unittest.TestCase):
             acc = hits / len(tasks)
             self.assertGreaterEqual(acc, 0.90, f"Discovery accuracy {acc:.2%} < 90%")
 
-    def test_parte_b_semantic_search_fallback_and_20_query_ab(self):
+    def test_semantic_search_fallback_and_20_query_ab(self):
         with tempfile.TemporaryDirectory(prefix="gh_sem_") as td:
             idx = economy.CodeIndex(Path(td))
             root = ROOT / "gatehouse"
@@ -107,7 +107,7 @@ class TestEconomyPhase2(unittest.TestCase):
                     hits += 1
             self.assertGreaterEqual(hits / len(queries), 0.95)
 
-    def test_parte_c_quorum_shared_outline_cache_dep_graph_and_invalidation(self):
+    def test_quorum_shared_outline_cache_dep_graph_and_invalidation(self):
         with tempfile.TemporaryDirectory(prefix="gh_quorum_") as td:
             home = Path(td)
             ws = home / "workspace"
@@ -145,7 +145,7 @@ class TestEconomyPhase2(unittest.TestCase):
             finally:
                 srv.stop()
 
-    def test_parte_d_phase1_9983b_benchmark_and_budget_enforcement(self):
+    def test_9983b_benchmark_and_budget_enforcement(self):
         with tempfile.TemporaryDirectory(prefix="gh_bench_") as td:
             home = Path(td)
             ws = home / "workspace"

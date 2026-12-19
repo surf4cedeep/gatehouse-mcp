@@ -27,7 +27,7 @@ def _mcp(base: str, key: str, method: str, params: dict, req_id: int = 1) -> dic
 
 
 class TestEconomyFixes(unittest.TestCase):
-    def test_a1_tools_list_changed_capability_and_sse_broadcast(self):
+    def test_tools_list_changed_capability_and_sse_broadcast(self):
         with tempfile.TemporaryDirectory(prefix="gh_lc_") as td:
             home = Path(td)
             st = store.Store(home)
@@ -67,7 +67,7 @@ class TestEconomyFixes(unittest.TestCase):
             finally:
                 srv.stop()
 
-    def test_a2_a3_a4_partial_read_saved_tokens_in_and_honest_session_dedup(self):
+    def test_partial_read_saved_tokens_in_and_honest_session_dedup(self):
         with tempfile.TemporaryDirectory(prefix="gh_ec_") as td:
             home = Path(td)
             ws = home / "workspace"

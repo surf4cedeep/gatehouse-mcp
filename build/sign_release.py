@@ -4,8 +4,8 @@ Reads the private Ed25519 seed from a file that is never committed (default:
 .secrets/gatehouse-release-ed25519.seed, git-ignored) and writes the signed
 manifest JSON for GitHub Releases.
 
-    python build/sign_release.py --exe teste-zero/Gatehouse.exe --version 1.0.1 \
-        --url https://github.com/surf4cedeep/gatehouse-mcp/releases/download/v1.0.1/Gatehouse.exe \
+    python build/sign_release.py --exe teste-zero/Gatehouse.exe --version X.Y.Z \
+        --url https://github.com/surf4cedeep/gatehouse-mcp/releases/download/vX.Y.Z/Gatehouse.exe \
         --out teste-zero/gatehouse-manifest.json
 
 The seed file holds 64 hex characters (32 bytes). Keep a copy offline; whoever

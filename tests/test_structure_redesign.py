@@ -15,7 +15,7 @@ class TestStructureRedesign(unittest.TestCase):
         self.css = (UI / "app.css").read_text(encoding="utf-8")
         self.js = (UI / "app.js").read_text(encoding="utf-8")
 
-    def test_parte_a_no_rail_no_sidebar_and_3_item_topnav(self):
+    def test_no_rail_no_sidebar_and_3_item_topnav(self):
         # 2. Zero left icon rail and zero fixed AI sidebar (no duplication)
         self.assertNotIn('class="rail"', self.html)
         self.assertNotIn('class="sidebar"', self.html)
@@ -33,7 +33,7 @@ class TestStructureRedesign(unittest.TestCase):
             self.assertIn(f'"{sub}"', self.js)
         self.assertIn("data-settings-tab=", self.js)
 
-    def test_parte_b_v11_three_layer_composition_and_invisible_economy(self):
+    def test_v11_three_layer_composition_and_invisible_economy(self):
         # 1 & 3. Home and scenes have true 3-layer v11 composition:
         # Layer 1: giant translucent outline word; Layer 2: luminous central orb+keyhole;
         # Layer 3: foreground glass panels at staggered heights (.is-lifted)
@@ -64,7 +64,7 @@ class TestStructureRedesign(unittest.TestCase):
         self.assertNotIn("chat-bubble", self.js)
         self.assertNotIn("chat-bubble", self.css)
 
-    def test_parte_c_complete_function_inventory_gzip_budget_and_guarantees(self):
+    def test_complete_function_inventory_gzip_budget_and_guarantees(self):
         # Gzip shell budget strictly <= 40,960 B for the panel
         from gatehouse import ui_budget
         shell_gz = ui_budget.ui_gzip_breakdown()["total_gzip"]

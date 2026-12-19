@@ -32,7 +32,7 @@ class TestEnglish(unittest.TestCase):
     def setUpClass(cls):
         cls.d = i18n_scan.load_dict()
 
-    def test_item9_translation_key_scan_every_key_has_en_and_pt(self):
+    def test_translation_key_scan_every_key_has_en_and_pt(self):
         miss = i18n_scan.missing(self.d)
         self.assertEqual(miss, {}, f"Texto em português sem inglês em i18n-en.json: {miss}")
         shell = i18n_scan.shell_missing()
@@ -50,14 +50,14 @@ class TestEnglish(unittest.TestCase):
         for k in ("Aprovar", "Desfazer", "Pasta aprovada", "Nenhuma alteração foi feita.", "Conectar minha rede"):
             self.assertIn(k, keys)
 
-    def test_item9_missing_key_fails_the_scan(self):
+    def test_missing_key_fails_the_scan(self):
         broken = {"exact": {k: v for k, v in self.d["exact"].items() if k != "Pasta aprovada"},
                   "tpl": self.d["tpl"], "same": self.d["same"]}
         miss = i18n_scan.missing(broken)
         self.assertIn("Pasta aprovada", sum(miss.values(), []))
 
-    def test_item9_tool_names_and_error_codes_do_not_change(self):
-        tools = {spec["name"] for _scope, spec in mcp_server.BUILTIN_TOOLS}
+    def test_tool_names_and_error_codes_do_not_change(self):
+        tools = {tool["name"] for _scope, tool in mcp_server.BUILTIN_TOOLS}
         for pt, en in list(self.d["exact"].items()) + [tuple(x) for x in self.d["tpl"]]:
             for code in re.findall(r"GH-[A-Z]+-\d+", pt):
                 self.assertIn(code, en, f"código {code} mudou na tradução de {pt!r}")
@@ -65,7 +65,7 @@ class TestEnglish(unittest.TestCase):
                 if re.search(rf"\b{re.escape(name)}\b", pt):
                     self.assertIn(name, en, f"ferramenta {name} mudou na tradução de {pt!r}")
 
-    def test_item9_every_page_loads_the_translator(self):
+    def test_every_page_loads_the_translator(self):
         for page in ("index.html", "login.html", "ts-login.html"):
             html = (UI / page).read_text(encoding="utf-8")
             self.assertIn('<script src="/ui/i18n.js"></script>', html, page)
@@ -75,7 +75,7 @@ class TestEnglish(unittest.TestCase):
         # the translator counts in the shell budget it ships with
         self.assertIn("i18n.js", ui_budget.ui_gzip_breakdown()["files"])
 
-    def test_item9_language_follows_system_on_first_open_and_manual_choice_persists(self):
+    def test_language_follows_system_on_first_open_and_manual_choice_persists(self):
         api = (ROOT / "gatehouse" / "web_api.py").read_text(encoding="utf-8")
         self.assertRegex(api, r'"lang":\s*""')  # nothing saved = follow the system
         app = (UI / "app.js").read_text(encoding="utf-8")
@@ -89,7 +89,7 @@ class TestEnglish(unittest.TestCase):
         caps = json.loads((ROOT / "src-tauri" / "capabilities" / "default.json").read_text(encoding="utf-8"))
         self.assertIn("allow-set-ui-lang", caps["permissions"])
 
-    def test_item9_english_captures_of_every_section(self):
+    def test_english_captures_of_every_section(self):
         if os.environ.get("GH_I18N_CAPTURE") != "1":
             self.skipTest("set GH_I18N_CAPTURE=1 to run the English captures (CI runs them in their own step)")
         if not any(Path(p).exists() for p in (

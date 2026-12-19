@@ -1,6 +1,6 @@
 """Owner sessions: 30-day sliding sessions + one-time local bootstrap token.
 
-Rules (spec 4.8):
+Rules:
   * Owner logs in with the admin key (via Store.verify_admin, which auto-resyncs
     from chaves.txt if config.json diverged).
   * Sessions last 30 days and slide forward on activity.

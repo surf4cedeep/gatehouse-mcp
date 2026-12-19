@@ -1,6 +1,6 @@
 """Network transport manager: embedded tsnet sidecar (default) + external Tailscale.
 
-Rules (spec 3 & 4.9):
+Rules:
   * Embedded tsnet ('tsnet') is the explicit default, persisted on first run.
   * Sidecar binary SHA256 is verified before execution; launched strictly via
     procs.spawn_hidden (lives inside the app's kill-on-close Job Object).
@@ -262,7 +262,7 @@ class NetworkManager:
         self._ensure_default_transport()
 
     def _ensure_default_transport(self) -> None:
-        # Spec 4.9 / lesson from parallel build: persist 'tsnet' explicitly on first run
+        # Write the default down on first run, so the choice is visible and never changes by itself
         with self.store.lock:
             net = self.store.config.get("network")
             if not isinstance(net, dict) or net.get("transport") not in VALID_TRANSPORTS:

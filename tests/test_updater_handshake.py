@@ -1,4 +1,4 @@
-"""Tests (Item 7): paired shell/core version handshake & atomic updater."""
+"""Tests: paired shell/core version handshake & atomic updater."""
 from __future__ import annotations
 
 import hashlib

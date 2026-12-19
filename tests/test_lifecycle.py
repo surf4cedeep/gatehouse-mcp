@@ -61,8 +61,8 @@ class NothingStartsAlone(unittest.TestCase):
     def test_no_edge_app_launcher_in_source(self):
         for path in py_sources():
             src = path.read_text(encoding="utf-8").lower()
-            self.assertNotIn("--app=", src, f"Edge --app prohibited (decision #2): {path.name}")
-            self.assertNotIn("msedge.exe", src, f"Edge launcher prohibited (decision #2): {path.name}")
+            self.assertNotIn("--app=", src, f"Edge --app prohibited: {path.name}")
+            self.assertNotIn("msedge.exe", src, f"Edge launcher prohibited: {path.name}")
 
 
 class LegacyCleanup(TempHome):

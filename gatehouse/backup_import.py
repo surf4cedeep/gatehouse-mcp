@@ -1,5 +1,5 @@
 """Idempotent import from previous installs/backups + full backup with manifest
-and executable restore guide (spec 4.11)."""
+and executable restore guide."""
 from __future__ import annotations
 
 import copy
@@ -10,7 +10,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import audit, keys, oauth, private_files, store
+from . import __version__, audit, keys, oauth, private_files, store
 
 
 def _sha256_or_none(path: Path) -> str | None:
@@ -215,14 +215,14 @@ def detect_legacy_home(target_home: Path, candidates: list[Path]) -> dict | None
     if state.get("legacy_home_checked"):
         return None
     target_res = target_home.resolve()
-    # Item 7 (Phase B): also detect if target_home itself came from a previous Gatehouse version
+    # Also detect if target_home itself came from a previous Gatehouse version
     cur_cfg_p = target_res / "config.json"
     if cur_cfg_p.is_file():
         try:
             cur_cfg = json.loads(cur_cfg_p.read_text(encoding="utf-8"))
             cur_ver = str(cur_cfg.get("app_version") or "")
             n_ais = len(cur_cfg.get("identities") or {})
-            if n_ais > 0 and cur_ver != "0.2.0":
+            if n_ais > 0 and store.version_tuple(cur_ver) < store.LAYOUT_SINCE:
                 n_oa = 0
                 if (target_res / "oauth.json").is_file():
                     n_oa = len(json.loads((target_res / "oauth.json").read_text(encoding="utf-8")).get("clients") or {})
@@ -312,7 +312,7 @@ def migrate_legacy_home(target_home: Path, candidates: list[Path],
             bak_root.mkdir(parents=True, exist_ok=True)
             bak_info = create_full_backup(target_home, bak_root)
             with st.lock:
-                st.config["app_version"] = "0.2.0"
+                st.config["app_version"] = __version__
                 st.save()
             state["legacy_home_checked"] = True
             state["upgraded_from_version"] = det.get("from_version")

@@ -1,4 +1,4 @@
-"""Regression & load tests (Items 1 through 9)."""
+"""Regression and load tests."""
 from __future__ import annotations
 
 import json
@@ -10,6 +10,7 @@ import urllib.request
 from pathlib import Path
 
 from gatehouse import (
+    __version__,
     aggregator,
     app,
     approvals,
@@ -45,7 +46,7 @@ class Tests(TempHome):
         port = srv.start()
         return st, sm, oa, aq, disp, router, srv, f"http://127.0.0.1:{port}"
 
-    def test_item1_and_5_viewport_dropdowns_and_real_command_bar(self):
+    def test_viewport_dropdowns_and_real_command_bar(self):
         css = (ROOT / "gatehouse" / "ui" / "app.css").read_text(encoding="utf-8")
         js = (ROOT / "gatehouse" / "ui" / "app.js").read_text(encoding="utf-8")
         html = (ROOT / "gatehouse" / "ui" / "index.html").read_text(encoding="utf-8")
@@ -57,7 +58,7 @@ class Tests(TempHome):
         # Command bar must NOT filter sidebar
         self.assertIn("const q = sbQuery;", js)
 
-    def test_item2_gemini_rfc7591_dynamic_redirect_resource_and_diag_log(self):
+    def test_gemini_rfc7591_dynamic_redirect_resource_and_diag_log(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot()
         try:
             dcr_body = {
@@ -126,7 +127,7 @@ class Tests(TempHome):
         finally:
             srv.stop()
 
-    def test_item3_and_4_contido_burst_fast_deny_load_and_restart_recovery(self):
+    def test_contido_burst_fast_deny_load_and_restart_recovery(self):
         st, sm, oa, aq, disp, router, srv, base = self._boot()
         try:
             _, k1 = st.create_identity("ia-contida", preset="web", kind="key")
@@ -209,7 +210,7 @@ class Tests(TempHome):
         finally:
             gh.stop()
 
-    def test_item6_approval_none_runs_destructive_with_snapshot_and_sensitive_restores_pause(self):
+    def test_approval_none_runs_destructive_with_snapshot_and_sensitive_restores_pause(self):
         st = store.Store(self.home)
         st.create_identity("ia-none", preset="web", kind="key")
         # Default for new AI is NEVER 'none'
@@ -230,7 +231,7 @@ class Tests(TempHome):
         st.update_identity("ia-none", approval="sensitive")
         self.assertEqual(st.decide("ia-none", "delete_file").verdict, policy.PAUSE)
 
-    def test_item7_phase_b_explicit_upgrade_detects_old_version_and_backs_up(self):
+    def test_phase_b_explicit_upgrade_detects_old_version_and_backs_up(self):
         st = store.Store(self.home)
         st.create_identity("antiga-ia", preset="web", kind="key")
         # Simulate .gatehouse inherited from version 0.1.0
@@ -246,9 +247,23 @@ class Tests(TempHome):
         rep = backup_import.migrate_legacy_home(self.home, [], st, None)
         self.assertIsNotNone(rep)
         self.assertTrue(Path(rep["backup_path"]).is_dir())
-        self.assertEqual(st.config["app_version"], "0.2.0")
+        self.assertEqual(st.config["app_version"], __version__)
 
-    def test_item8_honest_latency_excludes_human_approval_wait(self):
+    def test_config_version_is_the_app_version_and_an_update_is_not_a_migration(self):
+        st = store.Store(self.home)
+        self.assertEqual(st.config["app_version"], __version__)
+        st.create_identity("ia", preset="web", kind="key")
+        path = self.home / "config.json"
+        for written_by in ("0.2.0", "0.9.9", __version__, "99.0.0"):
+            cfg = json.loads(path.read_text(encoding="utf-8"))
+            cfg["app_version"] = written_by
+            path.write_text(json.dumps(cfg), encoding="utf-8")
+            self.assertIsNone(backup_import.detect_legacy_home(self.home, []), written_by)
+            self.assertEqual(store.Store(self.home).config["app_version"], __version__)
+        src = Path(store.__file__).read_text(encoding="utf-8") + Path(backup_import.__file__).read_text(encoding="utf-8")
+        self.assertNotIn('"0.2.0"', src)
+
+    def test_honest_latency_excludes_human_approval_wait(self):
         log = web_api.ActivityLog()
         log.push("claude", "delete_file", "apagar a.txt", "approved", duration_ms=4, wait_ms=12000)
         m = log.metrics_24h()

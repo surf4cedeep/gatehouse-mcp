@@ -130,8 +130,8 @@ class TestCoreComplete(unittest.TestCase):
     def tearDown(self) -> None:
         shutil.rmtree(self.td, ignore_errors=True)
 
-    # ------------------------------------------------------------ Wave 1: Parte A & A6
-    def test_wave1_parte_a_percepcao_amigavel_e_auditoria_vocabulario(self):
+    # ------------------------------------------------------------ Friendly perception and vocabulary
+    def test_percepcao_amigavel_e_auditoria_vocabulario(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         keys_by_ai = {}
@@ -154,7 +154,7 @@ class TestCoreComplete(unittest.TestCase):
                     self.assertIn("normal e esperado", instr.lower())
                     self.assertIn("proteg", instr.lower())
 
-                    # Audit vocabulary across tools/list (A6: zero forbidden privilege words)
+                    # Audit vocabulary across tools/list (zero forbidden privilege words)
                     _, _, tl, _, _ = _rpc_conn(conn, k, "tools/list", {}, req_id=2, session_id=sid)
                     tl_blob = json.dumps(tl["result"]["tools"], ensure_ascii=False).lower()
                     for bad in envelope.FORBIDDEN_MCP_VOCAB:
@@ -167,7 +167,7 @@ class TestCoreComplete(unittest.TestCase):
                     self.assertIn("welcome", sc1)
                     self.assertNotIn("allow_outside_root", sc1)
                     self.assertEqual(sc1["workspace_scope"], "workspace_only")
-                    # Non-duplication check (Item 22). The text names the tools, limits and
+                    # Non-duplication check. The text names the tools, limits and
                     # skills, because some clients show the model nothing else; still half at most.
                     txt1 = cfg1["result"]["content"][0]["text"]
                     self.assertLess(len(txt1), len(json.dumps(sc1, ensure_ascii=False)) * 0.5)
@@ -190,13 +190,13 @@ class TestCoreComplete(unittest.TestCase):
                         "arguments": {"path": fname, "old_text": "ola", "new_text": f"ola_{nm}", "expected_hash": h_cr},
                     }, req_id=6, session_id=sid)
                     self.assertFalse(ed["result"]["isError"])
-                    # No imperative commands in output (Item 4)
+                    # No imperative commands in output
                     out_blob = json.dumps(ed["result"], ensure_ascii=False)
                     self.assertNotIn("OBRIGATÓRIO", out_blob)
                 finally:
                     conn.close()
 
-            # Collaborative denial naming exact owner switch (Item 3 & A6)
+            # Collaborative denial naming exact owner switch
             conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
             try:
                 _, _, deny_r, _, _ = _rpc_conn(conn, keys_by_ai["web-claude"], "tools/call",
@@ -210,8 +210,8 @@ class TestCoreComplete(unittest.TestCase):
         finally:
             srv.stop()
 
-    # ------------------------------------------------------------ Wave 1: Keep-alive, gzip, resumption, tools cache
-    def test_wave1_keep_alive_gzip_session_resumption_and_tools_etag(self):
+    # ------------------------------------------------------------ Keep-alive, gzip, resumption, tools cache
+    def test_keep_alive_gzip_session_resumption_and_tools_etag(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         _, k = st.create_identity("web-claude", preset="web", kind="key")
@@ -242,7 +242,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertTrue(tl2["result"]["unchanged"])
                 self.assertLess(wire3, 180)
 
-                # Transparent resumption with an unknown/expired session id (Item 21)
+                # Transparent resumption with an unknown/expired session id
                 sc4, h4, ping_r, _, _ = _rpc_conn(conn, k, "ping", {}, req_id=4, session_id="ghs_expired_old_sid")
                 self.assertEqual(sc4, 200)
                 self.assertEqual(h4.get("Mcp-Session-Id"), "ghs_expired_old_sid")
@@ -252,8 +252,8 @@ class TestCoreComplete(unittest.TestCase):
         finally:
             srv.stop()
 
-    # ------------------------------------------------------------ Wave 1: Freshness guard, auto-verify, useful errors
-    def test_wave1_freshness_guard_auto_verify_and_useful_ai_errors(self):
+    # ------------------------------------------------------------ Freshness guard, auto-verify, useful errors
+    def test_freshness_guard_auto_verify_and_useful_ai_errors(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         _, k = st.create_identity("web-claude", preset="web", kind="key")
@@ -270,7 +270,7 @@ class TestCoreComplete(unittest.TestCase):
                 # File changes externally on disk
                 f.write_text("line1 = 1\nline2 = 999\nline3 = 3\n", encoding="utf-8")
 
-                # Edit with stale expected_hash -> REFUSED with delta, file intact (Item 28)
+                # Edit with stale expected_hash -> REFUSED with delta, file intact
                 _, _, stale_ed, _, _ = _rpc_conn(conn, k, "tools/call", {
                     "name": "edit_file",
                     "arguments": {"path": "modulo.py", "old_text": "line3 = 3", "new_text": "line3 = 33", "expected_hash": old_hash},
@@ -284,7 +284,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertTrue(ep["next_step"])
                 self.assertIn("line3 = 3", f.read_text(encoding="utf-8"))
 
-                # Fresh edit -> succeeds with auto-verification numbered lines (Item 29)
+                # Fresh edit -> succeeds with auto-verification numbered lines
                 _, _, ok_ed, _, _ = _rpc_conn(conn, k, "tools/call", {
                     "name": "edit_file",
                     "arguments": {"path": "modulo.py", "old_text": "line3 = 3", "new_text": "line3 = 33", "expected_hash": ep["current_hash"]},
@@ -292,7 +292,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertFalse(ok_ed["result"]["isError"])
                 self.assertIn("line3 = 33", f.read_text(encoding="utf-8"))
 
-                # Useful AI error on ambiguous target includes file + line + next_step, zero traceback (Item 31)
+                # Useful AI error on ambiguous target includes file + line + next_step, zero traceback
                 f.write_text("dup = 1\ndup = 1\n", encoding="utf-8")
                 _, _, amb, _, _ = _rpc_conn(conn, k, "tools/call", {
                     "name": "edit_file",
@@ -310,8 +310,8 @@ class TestCoreComplete(unittest.TestCase):
         finally:
             srv.stop()
 
-    # ------------------------------------------------------------ Wave 2: Read deltas & Benchmark >= 90%
-    def test_wave2_read_deltas_and_reproducible_benchmark_gate_90(self):
+    # ------------------------------------------------------------ Read deltas & Benchmark >= 90%
+    def test_read_deltas_and_reproducible_benchmark_gate_90(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         st.config["conditional_reread"] = True
@@ -366,7 +366,7 @@ class TestCoreComplete(unittest.TestCase):
                         "raw_bytes", "baseline_raw_bytes", "baseline_latency_ms"):
                 self.assertIn(col, f)
             self.assertGreater(f["direct"]["raw_total"], 0)
-        # Honest physical-floor flows present with real cause (A1 & A9)
+        # Honest physical-floor flows present with real cause
         self.assertIn("criar_arquivo_500b", by_flow)
         self.assertTrue(by_flow["criar_arquivo_500b"]["cause"])
         self.assertIn("skill_progressiva_vs_monolitica", by_flow)
@@ -374,8 +374,8 @@ class TestCoreComplete(unittest.TestCase):
                            by_flow["skill_progressiva_vs_monolitica"]["progressive_core_bytes"])
         self.assertIsNotNone(benchmark.load_cached_benchmark(self.td))
 
-    # ------------------------------------------------------------ Wave 3: General MCP aggregation
-    def test_wave3_general_mcp_aggregation_ov_plus_stdio_health_ssrf_and_death(self):
+    # ------------------------------------------------------------ General MCP aggregation
+    def test_general_mcp_aggregation_ov_plus_stdio_health_ssrf_and_death(self):
         ov = _MockOV()
         st = store.Store(self.td)
         st.set_root(str(self.ws))
@@ -412,7 +412,7 @@ class TestCoreComplete(unittest.TestCase):
                 names = {t["name"] for t in tl["result"]["tools"]}
                 self.assertTrue({"read_file", "ov__search", "demo__read_item", "demo__delete_item", "demo__big_dump"}.issubset(names))
 
-                # Full schema available on demand via tool_describe (Item 32)
+                # Full schema available on demand via tool_describe
                 _, _, desc, _, _ = _rpc_conn(conn, k_cl, "tools/call", {"name": "tool_describe", "arguments": {"name": "demo__read_item"}}, req_id=2)
                 self.assertIn('"id"', desc["result"]["content"][0]["text"].split("inputSchema: ")[1])
 
@@ -432,7 +432,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertEqual(len(approvals_seen), 1)
                 self.assertFalse(approvals_seen[0][3]["rollback_supported"])
 
-                # 3. Oversized aggregate response summarized + secrets redacted + chunk readable + delta hit (Item 33 & A5)
+                # 3. Oversized aggregate response summarized + secrets redacted + chunk readable + delta hit
                 _, _, r_big, _, _ = _rpc_conn(conn, k_cl, "tools/call", {"name": "demo__big_dump", "arguments": {"q": "all"}}, req_id=6)
                 sc_big = r_big["result"]["structuredContent"]
                 self.assertTrue(sc_big["summarized"])
@@ -449,7 +449,7 @@ class TestCoreComplete(unittest.TestCase):
                 }, req_id=8)
                 self.assertTrue(r_big2["result"]["structuredContent"]["unchanged"])
 
-                # 4. Kill stdio aggregate mid-session -> graceful error, tools removed, session survives (Item 10)
+                # 4. Kill stdio aggregate mid-session -> graceful error, tools removed, session survives
                 cl_proc = agg._stdio_clients["demo"]
                 cl_proc._proc.kill()
                 cl_proc._proc.wait(timeout=5)
@@ -466,7 +466,7 @@ class TestCoreComplete(unittest.TestCase):
             finally:
                 conn.close()
 
-            # 5. SSRF Tailscale range check (A4)
+            # 5. SSRF Tailscale range check
             with self.assertRaises(aggregator.AggregateError):
                 aggregator.validate_aggregate_url("http://100.64.1.2:8080/mcp", allow_tailnet=False)
             self.assertEqual(
@@ -474,7 +474,7 @@ class TestCoreComplete(unittest.TestCase):
                 "http://100.64.1.2:8080/mcp",
             )
 
-            # 6. Tampered definition on disk auto-disables until re-approved (A5)
+            # 6. Tampered definition on disk auto-disables until re-approved
             agg.register_stdio("pin", "Pin Test", [sys.executable, "-u", "-c", _DEMO_STDIO_MCP])
             raw_agg = json.loads((self.td / "aggregates.json").read_text(encoding="utf-8"))
             raw_agg["servers"]["pin"]["command"] = [sys.executable, "-u", "-c", "print('tampered')"]
@@ -490,8 +490,8 @@ class TestCoreComplete(unittest.TestCase):
             srv.stop()
             ov.stop()
 
-    # ------------------------------------------------------------ Wave 4: Skills + Backup A4/Item 18
-    def test_wave4_skills_progressive_pinning_permissions_scripts_and_backup(self):
+    # ------------------------------------------------------------ Skills and their backup
+    def test_skills_progressive_pinning_permissions_scripts_and_backup(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         (self.ws / "alvo.py").write_text("def ok():\n    return 1\n", encoding="utf-8")
@@ -551,7 +551,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertFalse(ok_sc["result"]["isError"])
                 self.assertIn('"files_checked":1', ok_sc["result"]["content"][0]["text"])
 
-                # A5: Disk modification disables skill until re-approved
+                # Disk modification disables skill until re-approved
                 sk_file = self.td / "skills" / "revisao-de-codigo" / "SKILL.md"
                 sk_file.write_text(sk_file.read_text(encoding="utf-8") + "\n# alterado\n", encoding="utf-8")
                 _, _, mod_err, _, _ = _rpc_conn(conn, k_web, "tools/call", {"name": "skill_load", "arguments": {"name": "revisao-de-codigo"}}, req_id=7)
@@ -565,7 +565,7 @@ class TestCoreComplete(unittest.TestCase):
         finally:
             srv.stop()
 
-        # Backup & restore of skills + A4 password guard on stdio aggregates
+        # Backup & restore of skills + password guard on stdio aggregates
         agg = aggregator.Aggregator(st)
         agg.register_stdio("mystdio", "Stdio Backup Test", [sys.executable, "-u", "-c", _DEMO_STDIO_MCP])
         bkp_nopw = backup_archive.create_backup(self.td, password="")
@@ -590,8 +590,8 @@ class TestCoreComplete(unittest.TestCase):
         finally:
             shutil.rmtree(dst_pw, ignore_errors=True)
 
-    # ------------------------------------------------------------ Wave 4: SSE job verdict + route direct/DERP
-    def test_wave4_sse_job_test_verdict_approval_push_and_direct_vs_derp(self):
+    # ------------------------------------------------------------ SSE job verdict + route direct/DERP
+    def test_sse_job_test_verdict_approval_push_and_direct_vs_derp(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         _, k_dev = st.create_identity("local-dev", preset="dev", kind="key")
@@ -659,7 +659,7 @@ class TestCoreComplete(unittest.TestCase):
         finally:
             srv.stop()
 
-        # Item 26 & A8: direct vs relay (DERP) route guidance
+        # direct vs relay (DERP) route guidance
         st_dir = network.enrich_tsnet_status({"backend_state": "Running", "route_kind": "direct"})
         self.assertEqual(st_dir["route_kind"], "direct")
         self.assertIn("direta", st_dir["route_guidance"].lower())
@@ -668,8 +668,8 @@ class TestCoreComplete(unittest.TestCase):
         self.assertIn("UDP 41641", st_rel["route_guidance"])
         self.assertIn("GRU", st_rel["route_guidance"])
 
-    # ------------------------------------------------------------ Parte H: Unified Envelope
-    def test_parte_h_unified_envelope_budget_breaker_and_inspector(self):
+    # ------------------------------------------------------------ Unified Envelope
+    def test_unified_envelope_budget_breaker_and_inspector(self):
         st = store.Store(self.td)
         st.set_root(str(self.ws))
         (self.ws / "segredo.txt").write_text("token = sk-proj-999988887777666655554444\n", encoding="utf-8")
@@ -688,7 +688,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertGreaterEqual(len(disp.wire_inspector.recent()), 1)
                 self.assertTrue(any(f["flow"] == "read_file" for f in disp.economy.by_flow()))
 
-                # 2. Anti-loop circuit breaker (Item 37): 5 identical substantive calls trip GH-ENV-03
+                # 2. Anti-loop circuit breaker: 5 identical substantive calls trip GH-ENV-03
                 tripped = None
                 for i in range(6):
                     _, _, rr, _, _ = _rpc_conn(conn, k, "tools/call", {"name": "read_file", "arguments": {"path": "segredo.txt"}}, req_id=10 + i)
@@ -699,7 +699,7 @@ class TestCoreComplete(unittest.TestCase):
                 self.assertEqual(tripped["code"], "GH-ENV-03")
                 self.assertEqual(tripped["error"], "loop_circuit_breaker")
 
-                # 3. Session byte budget cap (Item 37 & A7): tiny session_max_bytes trips GH-ENV-02
+                # 3. Session byte budget cap: tiny session_max_bytes trips GH-ENV-02
                 st.update_identity("web-claude", session_max_bytes=50)
                 _, _, sb_r, _, _ = _rpc_conn(conn, k, "tools/call", {"name": "list_directory", "arguments": {}}, req_id=20)
                 self.assertTrue(sb_r["result"]["isError"])

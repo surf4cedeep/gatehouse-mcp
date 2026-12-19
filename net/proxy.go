@@ -30,7 +30,7 @@ func NewUpstreamHolder(u *url.URL) *UpstreamHolder {
 func (h *UpstreamHolder) Get() *url.URL  { return h.cur.Load() }
 func (h *UpstreamHolder) Set(u *url.URL) { h.cur.Store(u) }
 
-// IsPublicAllowed enforces the strict public-port allowlist (spec 3 & 4.9):
+// IsPublicAllowed enforces the strict public-port allowlist:
 // ONLY /mcp, /.well-known/oauth-*, and public /oauth/* endpoints are exposed
 // on the Funnel :443 listener. Everything else (the app UI, /api/*, /health)
 // returns 404 by construction.

@@ -1,4 +1,4 @@
-"""Tests (Item 8): multi-resolution vector-rendered Windows ICO."""
+"""Tests: multi-resolution vector-rendered Windows ICO."""
 from __future__ import annotations
 
 import struct

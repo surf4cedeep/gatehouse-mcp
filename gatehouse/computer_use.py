@@ -136,6 +136,33 @@ def perceptual_hash_rgb(width: int, height: int, rgb: bytes) -> str:
     return f"{bits:016x}"
 
 
+def _crop_rgb(width: int, rgb: bytes, x0: int, y0: int, w: int, h: int) -> bytes:
+    stride = width * 3
+    return b"".join(rgb[y * stride + x0 * 3:y * stride + (x0 + w) * 3] for y in range(y0, y0 + h))
+
+
+def _b64_len(n: int) -> int:
+    return (n + 2) // 3 * 4
+
+
+def package_frame(sw: int, sh: int, screen: bytes, area: tuple[int, int, int, int], *,
+                  max_width: int | None = None, crop: str = "full", frame_hash: str | None = None) -> dict:
+    """What goes to the AI, and how much smaller it is than the PNG of the whole screen.
+    `bytes_saved` is measured: both pictures are really encoded, with the same encoder."""
+    x0, y0, w, h = area
+    whole = (x0, y0, w, h) == (0, 0, sw, sh)
+    raw = screen if whole else _crop_rgb(sw, screen, x0, y0, w, h)
+    dw, dh, scaled = _downscale_rgb(w, h, raw, int(max_width) if max_width else 0)
+    fhash = perceptual_hash_rgb(dw, dh, scaled)
+    out = {"width": dw, "height": dh, "crop": crop, "frame_hash": fhash}
+    if frame_hash and frame_hash == fhash:
+        return {"unchanged": True, **out, "bytes_saved": _b64_len(len(_encode_png_rgb(sw, sh, screen)))}
+    b64 = base64.b64encode(_encode_png_rgb(dw, dh, scaled)).decode("ascii")
+    full = len(b64) if whole and (dw, dh) == (sw, sh) else _b64_len(len(_encode_png_rgb(sw, sh, screen)))
+    return {**out, "unchanged": False, "mime": "image/png", "data_base64": b64,
+            "bytes_saved": max(0, full - len(b64))}
+
+
 def screenshot(*, max_width: int | None = None, crop: str = "full",
                frame_hash: str | None = None) -> dict:
     if not IS_WINDOWS:
@@ -151,69 +178,43 @@ def screenshot(*, max_width: int | None = None, crop: str = "full",
         fg = user32.GetForegroundWindow()
         rc = wintypes.RECT()
         if fg and user32.GetWindowRect(fg, ctypes.byref(rc)):
-            x0 = max(0, rc.left)
-            y0 = max(0, rc.top)
-            x1 = min(sw, rc.right)
-            y1 = min(sh, rc.bottom)
-            if (x1 - x0) >= 64 and (y1 - y0) >= 64:
-                w, h = x1 - x0, y1 - y0
+            left, top = max(0, rc.left), max(0, rc.top)
+            right, bottom = min(sw, rc.right), min(sh, rc.bottom)
+            if right - left >= 64 and bottom - top >= 64:
+                x0, y0, w, h = left, top, right - left, bottom - top
 
     hdc = user32.GetDC(0)
     memdc = gdi32.CreateCompatibleDC(hdc)
-    bmp = gdi32.CreateCompatibleBitmap(hdc, w, h)
+    bmp = gdi32.CreateCompatibleBitmap(hdc, sw, sh)
     old = gdi32.SelectObject(memdc, bmp)
     try:
-        gdi32.BitBlt(memdc, 0, 0, w, h, hdc, x0, y0, SRCCOPY)
+        gdi32.BitBlt(memdc, 0, 0, sw, sh, hdc, 0, 0, SRCCOPY)
         bmi = _BITMAPINFOHEADER()
         bmi.biSize = ctypes.sizeof(_BITMAPINFOHEADER)
-        bmi.biWidth = w
-        bmi.biHeight = -h  # top-down
+        bmi.biWidth = sw
+        bmi.biHeight = -sh  # top-down
         bmi.biPlanes = 1
         bmi.biBitCount = 24
         bmi.biCompression = BI_RGB
-        row_bytes = ((w * 3 + 3) & ~3)
-        buf = ctypes.create_string_buffer(row_bytes * h)
-        gdi32.GetDIBits(memdc, bmp, 0, h, buf, ctypes.byref(bmi), DIB_RGB_COLORS)
-        rgb = bytearray(w * h * 3)
+        row_bytes = ((sw * 3 + 3) & ~3)
+        buf = ctypes.create_string_buffer(row_bytes * sh)
+        gdi32.GetDIBits(memdc, bmp, 0, sh, buf, ctypes.byref(bmi), DIB_RGB_COLORS)
+        rgb = bytearray(sw * sh * 3)
         raw = buf.raw
-        for y in range(h):
+        for y in range(sh):
             src = y * row_bytes
-            dst = y * w * 3
-            row = raw[src:src + w * 3]
-            rgb[dst:dst + w * 3:3] = row[2::3]
-            rgb[dst + 1:dst + w * 3:3] = row[1::3]
-            rgb[dst + 2:dst + w * 3:3] = row[0::3]
-        raw_bytes = bytes(rgb)
-        dw, dh, scaled_rgb = _downscale_rgb(w, h, raw_bytes, int(max_width) if max_width else 0)
-        fhash = perceptual_hash_rgb(dw, dh, scaled_rgb)
-        est_full_b64 = int(sw * sh * 0.25)  # conservative baseline vs native PNG b64
-        if frame_hash and frame_hash == fhash:
-            return {
-                "unchanged": True,
-                "frame_hash": fhash,
-                "width": dw,
-                "height": dh,
-                "crop": crop,
-                "bytes_saved": est_full_b64,
-            }
-        png = _encode_png_rgb(dw, dh, scaled_rgb)
-        b64 = base64.b64encode(png).decode("ascii")
-        saved = max(0, est_full_b64 - len(b64)) if (max_width or crop == "active_window") else 0
-        return {
-            "width": dw,
-            "height": dh,
-            "crop": crop,
-            "frame_hash": fhash,
-            "unchanged": False,
-            "mime": "image/png",
-            "data_base64": b64,
-            "bytes_saved": saved,
-        }
+            dst = y * sw * 3
+            row = raw[src:src + sw * 3]
+            rgb[dst:dst + sw * 3:3] = row[2::3]
+            rgb[dst + 1:dst + sw * 3:3] = row[1::3]
+            rgb[dst + 2:dst + sw * 3:3] = row[0::3]
+        screen = bytes(rgb)
     finally:
         gdi32.SelectObject(memdc, old)
         gdi32.DeleteObject(bmp)
         gdi32.DeleteDC(memdc)
         user32.ReleaseDC(0, hdc)
+    return package_frame(sw, sh, screen, (x0, y0, w, h), max_width=max_width, crop=crop, frame_hash=frame_hash)
 
 
 def mouse_move(x: int, y: int) -> dict:

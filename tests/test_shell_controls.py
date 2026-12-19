@@ -1,4 +1,4 @@
-"""Tests (Item 2): single-instance shell + native Tauri folder picker."""
+"""Tests: single-instance shell + native Tauri folder picker."""
 from __future__ import annotations
 
 import unittest

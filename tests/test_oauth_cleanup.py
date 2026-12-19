@@ -42,7 +42,7 @@ class TestOAuthCleanup(unittest.TestCase):
         self.assertIn("ver revogados", js)
         self.assertIn("Limpar revogados", js)
 
-    def test_item7_oauth_clients_active_first_purge_and_30d_auto_cleanup(self):
+    def test_oauth_clients_active_first_purge_and_30d_auto_cleanup(self):
         with tempfile.TemporaryDirectory(prefix="gh_oa_") as td:
             home = Path(td)
             st = store.Store(home)

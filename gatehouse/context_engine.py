@@ -212,17 +212,17 @@ def validate_plan(steps: Any, *, on_snapshot: bool = False) -> list[dict]:
             name = step.get("op") if isinstance(step, dict) else step
             raise _err("GH-CTX-01", f"Operação fora da lista fechada: {str(name)[:40]}.",
                        f"Operações aceitas: {allowed}.")
-        spec = OPS[step["op"]]
+        params = OPS[step["op"]]
         for key, val in step.items():
             if key == "op":
                 continue
-            if key not in spec or not isinstance(val, spec[key][0]) or (spec[key][0] is int and isinstance(val, bool)):
+            if key not in params or not isinstance(val, params[key][0]) or (params[key][0] is int and isinstance(val, bool)):
                 raise _err("GH-CTX-01", f"Parâmetro inválido em '{step['op']}': {key}.",
-                           f"Parâmetros de '{step['op']}': {', '.join(spec)}.")
-        for key, (_typ, required) in spec.items():
+                           f"Parâmetros de '{step['op']}': {', '.join(params)}.")
+        for key, (_typ, required) in params.items():
             if required and key not in step and not (on_snapshot and key == "path"):
                 raise _err("GH-CTX-01", f"Falta '{key}' na operação '{step['op']}'.",
-                           f"Parâmetros de '{step['op']}': {', '.join(spec)}.")
+                           f"Parâmetros de '{step['op']}': {', '.join(params)}.")
     return steps
 
 
