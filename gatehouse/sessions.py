@@ -14,13 +14,12 @@ from __future__ import annotations
 
 import hmac
 import json
-import os
 import secrets
 import threading
 import time
 from pathlib import Path
 
-from . import audit, keys, paths
+from . import audit, keys, paths, private_files
 
 SESSION_TTL = 30 * 86400  # 30 days sliding
 ONETIME_TTL = 120         # 2 minutes
@@ -46,6 +45,7 @@ class SessionManager:
     def _load(self) -> None:
         if not self.path.exists():
             return
+        private_files.protect(self.path)  # written by an older version, or restored by hand
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except ValueError:
@@ -55,9 +55,7 @@ class SessionManager:
             self._sessions = {k: v for k, v in data.items() if isinstance(v, dict) and v.get("token_hash")}
 
     def _save(self) -> None:
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self._sessions, indent=2, ensure_ascii=False), encoding="utf-8")
-        os.replace(tmp, self.path)
+        private_files.write_text(self.path, json.dumps(self._sessions, indent=2, ensure_ascii=False))
 
     def _prune(self, now: float) -> bool:
         expired = [sid for sid, s in self._sessions.items() if now >= float(s.get("expires_at", 0))]

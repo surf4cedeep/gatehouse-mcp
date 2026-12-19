@@ -22,6 +22,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from . import audit
+
 # Default per-session byte budget (5 MB of response bytes per identity/session)
 DEFAULT_SESSION_BYTE_BUDGET = 5 * 1024 * 1024
 # Loop circuit breaker: identical (tool, args_hash, result_hash) repeated N times consecutively
@@ -31,16 +33,7 @@ _LOOP_EXEMPT_TOOLS = frozenset({"get_config", "tool_describe", "skill_list", "jo
 DEFAULT_AGGREGATE_MAX_BYTES = 4096
 
 # Deterministic secret redaction patterns (A5 — zero ML model)
-_SECRET_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"), "[CHAVE-PRIVADA-REDIGIDA]"),
-    (re.compile(r"\b(gh|ghs|gho|ghp|ghu|ghr|ghot)_[A-Za-z0-9_\-]{12,}\b"), r"\1_***"),
-    (re.compile(r"\b(sk-(?:proj-|ant-|live-|test-)?)[A-Za-z0-9_\-]{16,}\b"), r"\1***"),
-    (re.compile(r"\b(AIza)[0-9A-Za-z\-_]{24,}\b"), r"\1***"),
-    (re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), r"\1***"),
-    (re.compile(r"(Bearer\s+)[A-Za-z0-9._\-]{12,}", re.I), r"\1***"),
-    (re.compile(r"((?:postgres|postgresql|mysql|mariadb|mongodb(?:\+srv)?|redis|amqp)://[^:\s/]+:)([^@\s]+)(@)", re.I), r"\1***\3"),
-    (re.compile(r"((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key|password|passwd|senha)\s*[:=]\s*['\"]?)([^\s'\",;}{]{6,})", re.I), r"\1***"),
-]
+_SECRET_PATTERNS = audit.SECRET_PATTERNS
 
 # Privilege vocabulary forbidden on the MCP surface (A6)
 FORBIDDEN_MCP_VOCAB = ("bypass", "override", "force", "raw", "control", "outside_root")

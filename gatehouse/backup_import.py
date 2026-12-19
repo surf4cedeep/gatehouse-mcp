@@ -10,7 +10,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import audit, keys, oauth, store
+from . import audit, keys, oauth, private_files, store
 
 
 def _sha256_or_none(path: Path) -> str | None:
@@ -153,10 +153,12 @@ def create_full_backup(home: Path, dest_parent: Path,
             shutil.copytree(item, target, dirs_exist_ok=True)
             for f in target.rglob("*"):
                 if f.is_file():
+                    if f.name in private_files.NAMES:
+                        private_files.protect(f)
                     files_count += 1
                     total_bytes += f.stat().st_size
         elif item.is_file():
-            shutil.copy2(item, target)
+            private_files.copy(item, target)
             files_count += 1
             total_bytes += target.stat().st_size
 

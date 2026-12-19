@@ -27,7 +27,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from . import __version__, audit, crypto_stdlib, keys
+from . import __version__, audit, crypto_stdlib, keys, private_files
 
 FORMAT_VERSION = 2
 DEFAULT_RETENTION = 5
@@ -522,6 +522,9 @@ def _apply_extracted(
             if rel in decrypted_secrets:
                 dest = home / rel
                 stmp = home / f"{rel}.restore.tmp"
+                stmp.touch()
+                if rel in private_files.NAMES:
+                    private_files.protect(stmp)
                 stmp.write_text(decrypted_secrets[rel], encoding="utf-8")
                 os.replace(stmp, dest)
     else:

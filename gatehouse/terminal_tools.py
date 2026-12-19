@@ -165,7 +165,7 @@ def parse_test_summary(stdout: str, stderr: str, exit_code: int) -> dict:
 
 
 def redact_text(text: str) -> str:
-    out = audit.sanitize_urls(text or "")
+    out = audit.mask_secrets(audit.sanitize_urls(text or ""))
     for pat, repl in _SECRET_REDACT:
         out = pat.sub(repl, out)
     return out

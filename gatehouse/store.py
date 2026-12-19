@@ -18,7 +18,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import audit, keys, paths, policy
+from . import audit, keys, paths, policy, private_files
 
 ADMIN = "admin"
 RESERVED = {ADMIN, "owner", "system", "gatehouse"}
@@ -100,7 +100,7 @@ class Store:
         target.mkdir(parents=True, exist_ok=True)
         for p in (self.config_path, self.keys_path):
             if p.exists():
-                shutil.copy2(p, target / p.name)
+                private_files.copy(p, target / p.name)
         olds = sorted(self.backup_dir.iterdir())
         for old in olds[:-MAX_BACKUPS]:
             shutil.rmtree(old, ignore_errors=True)
@@ -121,6 +121,10 @@ class Store:
     # ------------------------------------------------------------ anti-desync
     def startup_sync(self) -> list[str]:
         with self.lock:
+            # Also covers a file from an older version or replaced by a text editor.
+            if self.keys_path.exists() and not private_files.protect(self.keys_path):
+                audit.record("private_file_not_restricted", result="error", file=self._audit_file(),
+                             path=self.keys_path.name, reason="o disco não aceita permissões por usuário")
             file_keys = keys.read_keys_file(self.keys_path)
             created = False
             if ADMIN not in file_keys:

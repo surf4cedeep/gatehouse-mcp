@@ -108,8 +108,8 @@ def ed25519_public_key_is_valid(public_key: bytes) -> bool:
     pt = _point_decode(bytes(public_key))
     if pt is None:
         return False
-    if _point_eq(_point_mul(8, pt), _NEUTRAL):
-        return False  # small-order (weak) key
+    if _small_order(pt):
+        return False  # weak key
     return _point_eq(_point_mul(_L, pt), _NEUTRAL)
 
 
@@ -143,12 +143,19 @@ def ed25519_sign(seed: bytes, message: bytes) -> bytes:
     return R + s.to_bytes(32, "little")
 
 
+def _small_order(pt: tuple[int, int, int, int]) -> bool:
+    return _point_eq(_point_mul(8, pt), _NEUTRAL)
+
+
 def ed25519_verify(public_key: bytes, message: bytes, signature: bytes) -> bool:
+    """Strict check, the same answer as `verify_strict` in the Rust shell: besides the
+    equation, a small-order key (A) or R is refused, because with it one signature can be
+    made to fit many messages."""
     if len(public_key) != 32 or len(signature) != 64:
         return False
     A = _point_decode(public_key)
     R = _point_decode(signature[:32])
-    if A is None or R is None:
+    if A is None or R is None or _small_order(A) or _small_order(R):
         return False
     s = int.from_bytes(signature[32:], "little")
     if s >= _L:
@@ -235,18 +242,24 @@ def chacha20_poly1305_decrypt(key: bytes, nonce: bytes, ciphertext: bytes, tag: 
 
 
 PBKDF2_ITERATIONS = 200_000
+PBKDF2_MIN_NEW = 200_000   # nothing is written below this
+PBKDF2_MIN_READ = 10_000   # a backup made by an older version still opens
+PBKDF2_MAX_READ = 2_000_000
 
 
-def encrypt_secret_blob(plaintext: bytes, password: str, aad: bytes = b"gatehouse-backup-v2") -> dict:
+def encrypt_secret_blob(plaintext: bytes, password: str, aad: bytes = b"gatehouse-backup-v2",
+                        *, iterations: int = PBKDF2_ITERATIONS) -> dict:
     if not password:
         raise ValueError("password_required")
+    if iterations < PBKDF2_MIN_NEW:
+        raise ValueError("kdf_iterations_too_low")
     salt = secrets.token_bytes(16)
     nonce = secrets.token_bytes(12)
-    key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS, dklen=32)
+    key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations, dklen=32)
     ct, tag = chacha20_poly1305_encrypt(key, nonce, plaintext, aad=aad)
     return {
         "kdf": "pbkdf2-hmac-sha256",
-        "iterations": PBKDF2_ITERATIONS,
+        "iterations": iterations,
         "cipher": "chacha20-poly1305",
         "salt_hex": salt.hex(),
         "nonce_hex": nonce.hex(),
@@ -266,7 +279,7 @@ def decrypt_secret_blob(blob: dict, password: str, aad: bytes = b"gatehouse-back
         ct = bytes.fromhex(blob["ciphertext_hex"])
     except (KeyError, ValueError, TypeError) as exc:
         raise ValueError("corrupted_secret_blob") from exc
-    if iters < 10_000 or iters > 2_000_000:
+    if not PBKDF2_MIN_READ <= iters <= PBKDF2_MAX_READ:
         raise ValueError("invalid_kdf_iterations")
     key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iters, dklen=32)
     return chacha20_poly1305_decrypt(key, nonce, ct, tag, aad=aad)

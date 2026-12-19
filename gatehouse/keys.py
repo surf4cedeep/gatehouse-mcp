@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import os
 import re
 import secrets
 from pathlib import Path
+
+from . import private_files
 
 PREFIX = "gh_"
 HASH_PREFIX = "sha256$"
@@ -55,6 +56,4 @@ def read_keys_file(path: Path) -> dict[str, str]:
 
 def write_keys_file(path: Path, keys: dict[str, str]) -> None:
     body = HEADER + "".join(f"{n}={k}\n" for n, k in keys.items())
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(body, encoding="utf-8")
-    os.replace(tmp, path)
+    private_files.write_text(path, body)

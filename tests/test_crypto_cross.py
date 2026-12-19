@@ -96,7 +96,7 @@ class TestCryptoCross(unittest.TestCase):
         payload = updater.canonical_signing_payload(m["version"], m["sha256"], m["size"], m["profile"], m["expires"])
         pub = bytes.fromhex(v["public_key"])
         self.assertTrue(cs.ed25519_verify(pub, payload, bytes.fromhex(m["signature"])))
-        for bad in ("signed_by_other_key", "malleated_s_plus_l"):
+        for bad in ("signed_by_other_key", "malleated_s_plus_l", "small_order_r"):
             self.assertFalse(cs.ed25519_verify(pub, payload, bytes.fromhex(v[bad])), bad)
         for key in ("key_outside_prime_subgroup", "key_small_order"):
             self.assertFalse(cs.ed25519_public_key_is_valid(bytes.fromhex(v[key])), key)

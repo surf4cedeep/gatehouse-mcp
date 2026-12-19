@@ -1,8 +1,9 @@
 """Append-only audit log (JSON Lines).
 
 Never records file contents nor secrets: any field whose name looks like a
-secret is dropped, long string values are truncated, and URLs lose their
-userinfo (user:password@) and query string (?token=…) before being written.
+secret is dropped, token shapes found in free text are masked, long string values
+are truncated, and URLs lose their userinfo (user:password@) and query string
+(?token=…) before being written.
 
 Declared retention: the audit log keeps at most AUDIT_MAX_BYTES (10 MB) in the
 current file plus ONE previous file (audit.1.jsonl); older entries are deleted.
@@ -20,11 +21,34 @@ from pathlib import Path
 from . import paths
 
 _LOCK = threading.Lock()
-_SECRET_FIELD = re.compile(r"(key|token|secret|password|senha|chave|content|conteudo|value|valor)", re.I)
+_SECRET_FIELD = re.compile(
+    r"key|token|secret|passw|passphrase|senha|chave|content|conteudo|value|valor|"
+    r"authorization|cookie|bearer|credential|private|jwt", re.I)
+# Short names only count as a whole word: "path", "passed" and "compat" are not secrets.
+_SECRET_WORD = re.compile(r"(?<![a-z])(?:pat|dsn|pass)(?![a-z])")
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _ECONOMY_SAFE_FIELDS = {"tokens_saved_est", "tokens_out_est", "tokens_in_est"}
 MAX_STR = 300
 AUDIT_MAX_BYTES = 10 * 1024 * 1024
 TERMINAL_MAX_BYTES = 2 * 1024 * 1024
+
+SECRET_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"), "[CHAVE-PRIVADA-REDIGIDA]"),
+    (re.compile(r"\b(gh|ghs|gho|ghp|ghu|ghr|ghot)_[A-Za-z0-9_\-]{12,}\b"), r"\1_***"),
+    (re.compile(r"\b(sk-(?:proj-|ant-|live-|test-)?)[A-Za-z0-9_\-]{16,}\b"), r"\1***"),
+    (re.compile(r"\b(AIza)[0-9A-Za-z\-_]{24,}\b"), r"\1***"),
+    (re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), r"\1***"),
+    (re.compile(r"(Bearer\s+)[A-Za-z0-9._\-]{12,}", re.I), r"\1***"),
+    (re.compile(r"((?:postgres|postgresql|mysql|mariadb|mongodb(?:\+srv)?|redis|amqp)://[^:\s/]+:)([^@\s]+)(@)", re.I), r"\1***\3"),
+    (re.compile(r"((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key|password|passwd|senha)\s*[:=]\s*['\"]?)([^\s'\",;}{]{6,})", re.I), r"\1***"),
+]
+# What the log also masks in free text: it stays on disk, so it errs on the side of masking.
+_AUDIT_PATTERNS = [
+    (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*"), "[CHAVE-PRIVADA-REDIGIDA]"),
+    (re.compile(r"\b(eyJ)[A-Za-z0-9_\-]{6,}\.[A-Za-z0-9_\-]{6,}(?:\.[A-Za-z0-9_\-]*)?"), r"\1***"),
+    (re.compile(r"\b(github_pat_|glpat-|xox[a-z]-|npm_|hf_)[A-Za-z0-9_\-]{10,}"), r"\1***"),
+    (re.compile(r"\b(Basic\s+)[A-Za-z0-9+/]{12,}={0,2}", re.I), r"\1***"),
+]
 
 # scheme://[userinfo@]host[/path][?query][#fragment]
 _URL = re.compile(r"(?i)\b([a-z][a-z0-9+.\-]{1,15}://)(?:[^\s/@?#\"'<>]*@)?([^\s/?#\"'<>]+)([^\s?#\"'<>]*)(\?[^\s#\"'<>]*)?(#[^\s\"'<>]*)?")
@@ -44,6 +68,23 @@ def sanitize_urls(text: str) -> str:
     return _URL.sub(_one, text)
 
 
+def mask_secrets(text: str) -> str:
+    """Mask token shapes (sk-…, ghp_…, JWT, Bearer, password=…) wherever they appear."""
+    for pat, repl in SECRET_PATTERNS + _AUDIT_PATTERNS:
+        text = pat.sub(repl, text)
+    return text
+
+
+def _secret_name(name: str) -> bool:
+    return bool(_SECRET_FIELD.search(name) or _SECRET_WORD.search(_CAMEL.sub("_", name).lower()))
+
+
+def _text(value: str) -> str:
+    # Cut before masking so a huge text costs nothing, and after it so the cut never splits a token.
+    value = mask_secrets(sanitize_urls(value[:MAX_STR * 20]))
+    return value if len(value) <= MAX_STR else value[:MAX_STR] + "…"
+
+
 def rotate_if_big(target: Path, max_bytes: int) -> None:
     """Size-based retention: current file + one previous (<name>.1<suffix>)."""
     try:
@@ -60,19 +101,18 @@ def _clean(obj, depth: int = 0):
         return "…"
     if isinstance(obj, dict):
         return {k: _clean(v, depth + 1) for k, v in obj.items()
-                if str(k) in _ECONOMY_SAFE_FIELDS or not _SECRET_FIELD.search(str(k))}
+                if str(k) in _ECONOMY_SAFE_FIELDS or not _secret_name(str(k))}
     if isinstance(obj, (list, tuple)):
         return [_clean(v, depth + 1) for v in list(obj)[:50]]
     if isinstance(obj, str):
-        obj = sanitize_urls(obj)
-        return obj if len(obj) <= MAX_STR else obj[:MAX_STR] + "…"
+        return _text(obj)
     if isinstance(obj, (int, float, bool)) or obj is None:
         return obj
-    return str(obj)[:MAX_STR]
+    return _text(str(obj))
 
 
 def record(event: str, *, who: str = "system", result: str = "ok", file: Path | None = None, **details) -> dict:
-    entry = {"ts": round(time.time(), 3), "event": event, "who": who, "result": result}
+    entry = {"ts": round(time.time(), 3), "event": event, "who": _text(str(who)), "result": result}
     if details:
         entry["details"] = _clean(details)
     target = file or paths.audit_file()
