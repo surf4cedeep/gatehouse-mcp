@@ -17,8 +17,8 @@ GRACE_SECONDS = 20.0   # time a client gets to refresh by itself after a change
 IDLE_SECONDS = 120.0   # a tool looked up and still not used after this is worth a hint
 
 CLIENTS = {
-    "claude": ("Claude", "https://claude.ai/settings/connectors", "Configurações → Conectores → Gatehouse"),
-    "chatgpt": ("ChatGPT", "https://chatgpt.com/#settings/Connectors", "Configurações → Conectores → Gatehouse"),
+    "claude": ("Claude", "https://claude.ai/customize/connectors", "Personalizar → Conectores → Gatehouse"),
+    "chatgpt": ("ChatGPT", "https://chatgpt.com/plugins", "Plugins → Gatehouse"),
     "gemini": ("Gemini", "https://gemini.google.com/", "Configurações → Apps conectados → Gatehouse"),
 }
 
@@ -162,8 +162,10 @@ class CatalogWatch:
         else:
             title = f"{label} pode estar com uma ferramenta desligada"
             text = f"{label} consultou, mas não usou: {shown}. Se disser que não consegue, o interruptor do lado de lá está desligado."
-        steps = ["Abra Configurações → Apps conectados → Gatehouse." if kind == "gemini"
-                 else "Abra Configurações → Conectores → Gatehouse."]
+        steps = [{"claude": "Abra Personalizar → Conectores → Gatehouse.",
+                  "chatgpt": "Abra Plugins → Gatehouse.",
+                  "gemini": "Abra Configurações → Apps conectados → Gatehouse."}.get(
+                      kind, "Abra as configurações de conectores do seu aplicativo e escolha Gatehouse.")]
         steps.append("Clique em Atualizar, se houver, e ligue as ferramentas citadas acima.")
         steps.append("Volte à conversa e peça de novo. Se continuar igual, comece uma conversa nova.")
         return {"reason": reason, "client": kind, "client_label": label, "title": title, "text": text,

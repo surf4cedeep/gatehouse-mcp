@@ -22,7 +22,8 @@
 
 O Gatehouse deixa as IAs que você já usa no navegador — Claude, ChatGPT, Gemini — trabalharem nos seus arquivos, com você no comando. Cada IA tem permissões próprias. Ação destrutiva espera a sua decisão. E o que elas alteram pelo Gatehouse pode ser desfeito.
 
-Um único arquivo, um único endereço HTTPS, nenhum custo fixo. O núcleo é gratuito e completo.
+Um único arquivo, um único endereço HTTPS, nenhum custo fixo do Gatehouse. (O plano da sua IA é com ela: o ChatGPT pode pedir um plano pago, como o Plus, para adicionar um servidor MCP personalizado.) O núcleo é gratuito e completo.
+
 Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo dia e cansei de ficar colando código entre eles e meu editor. Eu queria eles trabalhando nos meus arquivos de verdade — mas nas minhas regras: cada IA vê só o que eu permito, qualquer ação destrutiva espera meu clique, e eu posso desfazer o que elas alteram. Uso no meu próprio PC todo dia; os números abaixo foram medidos nele, inclusive os em que o Gatehouse perde.
 
 — Bruno, Surface Group
@@ -30,7 +31,7 @@ Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo d
 
 ![Início do Gatehouse](docs/img/inicio_frame.png)
 
-![Fluxo de aprovação: a IA pede, você decide, o desfazer restaura o arquivo](docs/img/aprovacao.gif)
+![Fluxo de aprovação: a IA pede para apagar um arquivo e o Gatehouse espera a decisão](docs/img/aprovacao.gif)
 
 *O contador do Início compara com reenviar arquivos inteiros toda vez; contra um servidor MCP competente a mediana medida das sessões é −27,3%. As duas bases estão no [PROVA.md](PROVA.md).*
 
@@ -96,15 +97,23 @@ Onde o Gatehouse perde, também está medido: cada conversa paga cerca de 1.200 
 ![Economia medida e Inspetor de Fio](docs/img/economia_frame.png)
 
 ## Instalar e primeiro uso
+**O que você precisa antes**
+
+- **Windows 10 ou 11, 64 bits, com o Microsoft Edge WebView2.** O Windows 11 já traz, e quase todo Windows 10 atualizado também.
+- **Para IAs web, uma conta Tailscale** (a gratuita basta). O Gatehouse a usa para dar ao seu PC um endereço HTTPS próprio; não é preciso instalar a Tailscale. Espere dois ajustes nessa conta, feitos uma vez só: **certificados HTTPS** e **Funnel**. O Gatehouse diz qual falta e abre a página certa. Programas locais não precisam de nada disso.
+- **Uma conta de IA que aceite servidores MCP personalizados.** Depende do plano e do país; cada [guia](#integrações) diz o que é exigido.
+
+**Passo a passo**
+
 1. **Baixe** o `Gatehouse.exe` da [versão mais recente](https://github.com/surf4cedeep/gatehouse-mcp/releases/latest). É um arquivo só: sem instalador, sem permissão de administrador. As notas da versão trazem um SHA-256, se você quiser conferir que o arquivo é o original.
 2. **Abra.** Se o SmartScreen do Windows avisar, escolha *Mais informações → Executar assim mesmo* (o app ainda não é assinado pela Microsoft). Na primeira abertura o Gatehouse cria sua casa em `%USERPROFILE%\.gatehouse` e abre uma configuração em 3 passos:
    - **Boas-vindas** → *Começar*.
    - **Rede** → *Entrar na minha rede* abre o login da sua rede privada (Tailscale) dentro do app e fecha sozinho ao terminar; a tela passa a mostrar o seu endereço HTTPS. *Usar só neste PC* pula esta etapa (só IAs locais).
    - **Verificação** → um autoteste lista cada conferência; a que falhar mostra o próprio botão de correção. Depois, *Ir para o Início*.
 3. **Conecte a primeira IA.** Clique em **Adicionar IA**, copie o endereço HTTPS e cole na sua IA como servidor MCP remoto (conector personalizado) — Claude, ChatGPT ou Gemini. Quando a IA entrar, o Gatehouse mostra *Nova IA web quer se conectar*: aprove e essa IA aparece na lateral com as próprias permissões.
-4. **Escolha a pasta aprovada** em *Configurações → Preferências → Pasta aprovada* e o que essa IA pode fazer (ler, editar, terminal) na página dela. Ações destrutivas pausam esperando a sua decisão no Início.
+4. **Escolha a pasta aprovada** em *Configurações → Preferências → Pasta aprovada* e o que essa IA pode fazer (ler, editar, terminal) na página dela. Ações destrutivas pausam esperando a sua decisão no Início, por até 120 segundos.
 
-Fechar a janela encerra todos os processos do Gatehouse. Nada inicia com o Windows.
+Fechar a janela encerra todos os processos do Gatehouse, a não ser que você tenha ligado *Minimizar para a bandeja*; aí quem encerra é o *Sair* da bandeja. Nada inicia com o Windows.
 
 ## Integrações
 Guias de configuração para cada integração:
@@ -118,9 +127,9 @@ Guias de configuração para cada integração:
   </tr>
   <tr>
     <td align="center"><img src="docs/img/icons/mcp.svg" width="34" height="34"><br><a href="docs/guias/mcp-generico.md"><strong>Qualquer MCP</strong></a><br>stdio · HTTP</td>
-    <td align="center"><strong>Programas locais</strong><br>Chave manual · MCP</td>
-    <td align="center"><strong>Skills</strong><br>Carregamento progressivo</td>
-    <td align="center"><strong>Sua memória</strong><br>Agregada, governada</td>
+    <td align="center"><a href="docs/guias/programas-locais.md"><strong>Programas locais</strong></a><br>Chave manual · MCP</td>
+    <td align="center"><a href="docs/guias/skills.md"><strong>Skills</strong></a><br>Carregamento progressivo</td>
+    <td align="center"><a href="docs/guias/openviking.md"><strong>Sua memória</strong></a><br>Agregada, governada</td>
   </tr>
 </table>
 
@@ -131,7 +140,7 @@ As IAs web conectam uma vez, no endereço único do Gatehouse. A memória (OpenV
 - **Nada liga sozinho.** Sem o app aberto, nenhum processo do Gatehouse existe: sem serviço, sem tarefa agendada, sem entrada de inicialização. Fechar encerra tudo — ou, se você ligar a opção, minimiza para a bandeja e o *Sair* da bandeja encerra tudo.
 - **Modos de aprovação explícitos.** Ações destrutivas pausam esperando sua decisão por padrão. O modo "Nenhuma" por IA é uma escolha deliberada sua e também pula essas pausas — as cópias de desfazer e a auditoria continuam, e a elevação continua pausando. Ele nunca é o padrão de uma IA nova. Edições fluem com cópias de desfazer; apagar e sobrescrever pausam.
 - **Sem modelo embutido.** Aprovações e resumos são determinísticos. Busca semântica, quando você quiser, vem da sua memória externa — nunca de um modelo escondido.
-- **Atualização assinada e backup restaurável.** Os manifestos de atualização são assinados (Ed25519) e verificados por hash, com reversão automática se uma nova versão não passar no autoteste. A v1.0.0 sai sem manifesto de atualização — a atualização dentro do app liga na primeira versão construída em CI. Backup versionado com segredos cifrados por senha (ChaCha20-Poly1305).
+- **Atualização assinada e backup restaurável.** Os manifestos de atualização são assinados (Ed25519) e verificados por hash, com reversão automática se uma nova versão não passar no autoteste. A v1.0.0 sai sem manifesto de atualização — a atualização dentro do app liga na primeira versão construída em CI. Backup versionado: com senha, chaves e conexões entram cifradas (ChaCha20-Poly1305); sem senha, elas ficam de fora, e depois de restaurar você reconecta as IAs.
 
 ![Rede e rota](docs/img/rede_frame.png)
 
@@ -140,7 +149,7 @@ Tudo o que atravessa o Gatehouse passa pelo mesmo envelope — arquivos, memóri
 
 1. **Conexão que fica.** Sessões persistentes com retomada transparente: nada de reabrir túnel a cada chamada.
 2. **Referência em vez de repetição.** Cada leitura tem revisão e identificador: a IA consulta o trecho que precisa, sem reler o todo.
-3. **Eventos, não espera.** Trabalhos longos e aprovações avisam quando terminam, sem a IA ficar perguntando.
+3. **Eventos para quem escuta.** Trabalhos longos e aprovações avisam quando terminam, e isso ajuda os clientes que escutam o aviso. Os clientes web de hoje, em geral, não escutam: eles consultam um trabalho longo com `job_status`.
 4. **Orçamento e freio.** Cada sessão tem orçamento de bytes e um disjuntor contra loops — a economia é infraestrutura invisível, sempre ligada.
 
 E a superfície que a IA enxerga é acolhedora por desenho: descrições simples, recusas que indicam exatamente qual interruptor você pode ligar, e nenhum vocabulário de contorno.
@@ -150,18 +159,21 @@ E a superfície que a IA enxerga é acolhedora por desenho: descrições simples
 ## Quando algo dá errado
 
 - **O SmartScreen do Windows avisa na primeira abertura.** O app ainda não é assinado pela Microsoft. Escolha *Mais informações → Executar assim mesmo* e, se quiser ter certeza de que o arquivo é o original, confira o SHA-256 das notas da versão.
+- **O app não abre.** Confira que o Windows é 10 ou 11, 64 bits, e instale o [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) da Microsoft, que desenha a janela. Se ainda não abrir, olhe a bandeja: pode já haver uma instância rodando. Se não for isso, abra uma [issue](https://github.com/surf4cedeep/gatehouse-mcp/issues) com a versão do seu Windows e o que aparece na tela.
 - **A IA diz que uma ferramenta sumiu depois de você mudar permissões.** Os clientes web fixam a lista de ferramentas por conversa. Comece uma conversa nova naquela IA — sem desconectar e reconectar o conector. O Gatehouse também mostra a correção exata na página da IA.
 - **A primeira conexão pede configuração na Tailscale.** IAs web precisam de certificados HTTPS e do Funnel liberado na sua conta Tailscale, um ajuste único de conta. A etapa de verificação do Gatehouse nomeia o que falta e linka a página exata da Tailscale.
-- **A IA não consegue usar o terminal.** O terminal começa desligado para IAs novas. Ligue o interruptor *Terminal* na página da IA no Gatehouse; no ChatGPT, ative também o `run_terminal` na lista de ferramentas do próprio conector.
-- **Uma chamada parece travada.** Provavelmente está esperando a sua decisão: ações destrutivas pausam no Início, e o ícone da barra de tarefas pisca enquanto houver pendência. Aprove ou negue ali e a IA continua.
+- **A IA não consegue usar o terminal.** O terminal começa desligado para IAs novas. Ligue o interruptor *Terminal* na página da IA no Gatehouse; no ChatGPT, confira também se o `run_terminal` está ligado na lista de ferramentas do próprio plugin.
+- **Uma chamada parece travada.** Provavelmente está esperando a sua decisão: ações destrutivas pausam no Início, e o ícone da barra de tarefas pisca enquanto houver pendência. Aprove ou negue ali e a IA continua. Depois de 120 segundos sem decisão o pedido é recusado e nada roda; peça de novo à IA.
 - **As ferramentas de memória recusam gravar.** No preset Web padrão a memória lê e grava, e esquecer continua pausando para a sua aprovação. Se uma gravação for recusada, confira o modo de memória na página da IA.
 
 ## Privacidade
 
-O Gatehouse roda no seu PC e não envia telemetria. Seus arquivos, chaves e o registro de auditoria ficam em `.gatehouse`, na sua máquina; o único tráfego é a conexão MCP entre as suas IAs e o seu PC. As IAs web chegam por Tailscale Funnel: um endereço HTTPS público que serve apenas as rotas MCP e de login, sempre atrás do seu login no Gatehouse e das permissões por IA; o painel, seus arquivos e todo o resto nunca ficam expostos. Detalhes e modelo de ameaças: [SECURITY.md](SECURITY.md).
+O Gatehouse roda no seu PC e não envia telemetria. Seus arquivos, chaves e o registro de auditoria ficam em `.gatehouse`, na sua máquina; o que sai ou entra é a conexão MCP entre as suas IAs e o seu PC, a conexão Tailscale que a transporta, os servidores MCP remotos que você registrar e a checagem de atualização. O que uma IA lê vai para o provedor dela, sob os termos dele. As IAs web chegam por Tailscale Funnel: um endereço HTTPS público que serve apenas as rotas MCP e de login, sempre atrás do seu login no Gatehouse e das permissões por IA; o painel, seus arquivos e todo o resto nunca ficam expostos. Detalhes e modelo de ameaças: [SECURITY.md](SECURITY.md).
 
 ## Estado
 Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo sob Apache-2.0; o Premium (suporte e conveniência) chega depois, sem travar nada essencial — é suporte, não código fechado.
+
+Ainda sem prova, e nomeado aqui até ter: o primeiro uso num PC que não seja o meu, e o painel no celular pelo QR code.
 
 ![Configurações](docs/img/configuracoes_frame.png)
 
@@ -170,7 +182,7 @@ Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo s
 
 Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura. Binários construídos localmente nunca são. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão, assim que a aplicação for aprovada. Até lá as versões saem sem assinatura e o SHA-256 nas notas da versão é a conferência de integridade.
 
-Assinatura de código gratuita fornecida por [SignPath.io](https://about.signpath.io), certificado por [SignPath Foundation](https://signpath.org).
+Quando aprovada: a assinatura de código gratuita será fornecida pelo [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org).
 
 ---
 

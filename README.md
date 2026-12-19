@@ -22,7 +22,8 @@
 
 Gatehouse lets the AIs you already use in the browser — Claude, ChatGPT, Gemini — work on your files, with you in command. Each AI gets its own permissions. Destructive actions wait for your click. And what they change through Gatehouse can be undone.
 
-One file, one HTTPS address, no fixed costs. The core is free and complete.
+One file, one HTTPS address, no fixed cost from Gatehouse. (Your AI's plan is yours: ChatGPT may ask for a paid one, such as Plus, to add a custom MCP server.) The core is free and complete.
+
 I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every day and I was tired of copy-pasting code between them and my editor. I wanted them working on my real files — but on my terms: each AI sees only what I allow, anything destructive waits for my click, and I can undo what they change. I use it on my own PC daily; the numbers below are measured on it, including the ones where Gatehouse loses.
 
 — Bruno, Surface Group
@@ -30,7 +31,7 @@ I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every 
 
 ![Gatehouse home](docs/img/home_en_frame.png)
 
-![Approval flow: the AI asks, you decide, undo restores the file](docs/img/aprovacao.gif)
+![Approval flow: the AI asks to delete a file and Gatehouse waits for the decision](docs/img/aprovacao.gif)
 
 *The Home counter compares against re-sending whole files every time; against a competent MCP server the measured session median is −27.3%. Both baselines are in [PROVA.md](PROVA.md).*
 
@@ -96,15 +97,23 @@ Where Gatehouse loses is measured too: every conversation pays about 1,200 token
 ![Measured economy and Wire Inspector](docs/img/economy_en_frame.png)
 
 ## Install and first use
+**What you need first**
+
+- **Windows 10 or 11, 64-bit, with Microsoft Edge WebView2.** Windows 11 already has it, and so does nearly every updated Windows 10.
+- **For web AIs, a Tailscale account** (the free one is enough). Gatehouse uses it to give your PC a private HTTPS address; you do not need to install Tailscale. Expect two one-time settings in that account: **HTTPS certificates** and **Funnel**. Gatehouse tells you which one is missing and opens the right page. Local programs need none of this.
+- **An AI account that accepts custom MCP servers.** It depends on the plan and the country; each [guide](#integrations) says what is required.
+
+**Step by step**
+
 1. **Download** `Gatehouse.exe` from the [latest release](https://github.com/surf4cedeep/gatehouse-mcp/releases/latest). It is a single file: no installer, no admin rights. The release notes print a SHA-256 if you want to check the file is the original.
 2. **Open it.** If Windows SmartScreen warns you, choose *More info → Run anyway* (the app is not signed by Microsoft yet). On the first open Gatehouse creates its home in `%USERPROFILE%\.gatehouse` and opens a 3-step setup:
    - **Welcome** → *Start*.
    - **Network** → *Sign in to my network* opens your own private network login (Tailscale) inside the app and closes by itself when done; the screen then shows your HTTPS address. *Use only on this PC* skips this (local AIs only).
    - **Verification** → a self-test lists each check; a failed one shows its own fix button. Then *Go to Home*.
 3. **Connect your first AI.** Click **Add AI**, copy the HTTPS address and paste it in your AI as a remote MCP server (custom connector) — Claude, ChatGPT or Gemini. When the AI signs in, Gatehouse shows *New web AI wants to connect*: approve it and that AI appears in the sidebar with its own permissions.
-4. **Choose the approved folder** in *Settings → Preferences → Approved folder* and what this AI may do (read, edit, terminal) on its page. Destructive actions pause for your decision on the Home screen.
+4. **Choose the approved folder** in *Settings → Preferences → Approved folder* and what this AI may do (read, edit, terminal) on its page. Destructive actions pause for your decision on the Home screen, for up to 120 seconds.
 
-Closing the window ends every Gatehouse process. Nothing starts with Windows.
+Closing the window ends every Gatehouse process, unless you turned on *Minimize to tray*; then the tray's *Quit* is what ends it. Nothing starts with Windows.
 
 ## Integrations
 Setup guides for each integration:
@@ -118,9 +127,9 @@ Setup guides for each integration:
   </tr>
   <tr>
     <td align="center"><img src="docs/img/icons/mcp.svg" width="34" height="34"><br><a href="docs/guias/mcp-generico.en.md"><strong>Any MCP server</strong></a><br>stdio · HTTP</td>
-    <td align="center"><strong>Local programs</strong><br>Manual key · MCP</td>
-    <td align="center"><strong>Skills</strong><br>Progressive loading</td>
-    <td align="center"><strong>Your memory</strong><br>Aggregated, governed</td>
+    <td align="center"><a href="docs/guias/programas-locais.en.md"><strong>Local programs</strong></a><br>Manual key · MCP</td>
+    <td align="center"><a href="docs/guias/skills.en.md"><strong>Skills</strong></a><br>Progressive loading</td>
+    <td align="center"><a href="docs/guias/openviking.en.md"><strong>Your memory</strong></a><br>Aggregated, governed</td>
   </tr>
 </table>
 
@@ -131,7 +140,7 @@ The web AIs connect once, at the single Gatehouse address. Memory (OpenViking) a
 - **Nothing starts by itself.** With the app closed, no Gatehouse process exists: no service, no scheduled task, no startup entry. Closing ends everything — or, if you enable it, minimizes to the tray, and the tray's *Quit* ends everything.
 - **Approval modes are explicit.** Destructive actions pause for your decision by default. The per-AI "None" mode is your deliberate choice and also skips those pauses — snapshots and the audit log keep running, and elevation still pauses. It is never the default for a new AI. Edits flow with undo snapshots; deletes and overwrites pause.
 - **No embedded model.** Approvals and summaries are deterministic. Semantic search, when you want it, comes from your external memory — never from a hidden model.
-- **Signed updates and restorable backup.** Update manifests are signed (Ed25519) and hash-verified, with automatic rollback if a new version fails its self-test. v1.0.0 ships without an update manifest — in-app updates turn on with the first CI-built release. Versioned backup with password-encrypted secrets (ChaCha20-Poly1305).
+- **Signed updates and restorable backup.** Update manifests are signed (Ed25519) and hash-verified, with automatic rollback if a new version fails its self-test. v1.0.0 ships without an update manifest — in-app updates turn on with the first CI-built release. Versioned backup: with a password, keys and connections go in encrypted (ChaCha20-Poly1305); without one, they are left out, and after restoring you reconnect your AIs.
 
 ![Network and route](docs/img/network_en_frame.png)
 
@@ -140,7 +149,7 @@ Everything that crosses Gatehouse goes through the same envelope — files, memo
 
 1. **A connection that stays.** Persistent sessions with transparent resume: no tunnel rebuilt on every call.
 2. **Reference instead of repetition.** Every read has a revision and a handle: the AI queries the part it needs without reading the whole again.
-3. **Events, not waiting.** Long jobs and approvals notify when done, instead of the AI asking over and over.
+3. **Events for those who listen.** Long jobs and approvals send a notification when they finish, which helps clients that listen to them. Today's web clients mostly do not: they check a long job with `job_status`.
 4. **Budget and brake.** Every session has a byte budget and a loop circuit breaker — economy is invisible infrastructure, always on.
 
 What the AI sees is welcoming on purpose: plain descriptions, refusals that name the exact switch you can turn on, and no bypass vocabulary.
@@ -150,25 +159,28 @@ What the AI sees is welcoming on purpose: plain descriptions, refusals that name
 ## When something goes wrong
 
 - **Windows SmartScreen warns on first open.** The app is not signed by Microsoft yet. Choose *More info → Run anyway*, and check the SHA-256 in the release notes if you want to be sure the file is the original.
+- **The app does not open.** Check that Windows is 10 or 11, 64-bit, and install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) from Microsoft, which draws the window. If it still does not open, look in the tray: an instance may already be running. Otherwise open an [issue](https://github.com/surf4cedeep/gatehouse-mcp/issues) with your Windows version and what appears on the screen.
 - **The AI says a tool is missing after you changed permissions.** Web clients fix their tool list per conversation. Start a new conversation in that AI — no need to disconnect and reconnect the connector. Gatehouse also shows the exact fix on that AI's page.
 - **First connection asks for Tailscale setup.** Web AIs need HTTPS certificates and Funnel allowed on your Tailscale account, a one-time account setting. Gatehouse's verification step names what is missing and links the exact Tailscale page.
-- **The AI cannot use the terminal.** Terminal starts off for new AIs. Turn on the *Terminal* switch on that AI's page in Gatehouse; in ChatGPT, also enable `run_terminal` in the connector's own tool list.
-- **A call seems stuck.** It is probably waiting for your decision: destructive actions pause on the Home screen, and the taskbar icon flashes while one is pending. Approve or deny there and the AI continues.
+- **The AI cannot use the terminal.** Terminal starts off for new AIs. Turn on the *Terminal* switch on that AI's page in Gatehouse; in ChatGPT, also check that `run_terminal` is on in the plugin's own tool list.
+- **A call seems stuck.** It is probably waiting for your decision: destructive actions pause on the Home screen, and the taskbar icon flashes while one is pending. Approve or deny there and the AI continues. After 120 seconds without a decision the request is refused and nothing runs; ask the AI again.
 - **Memory tools refuse to write.** In the default Web preset memory can read and write, and forgetting still pauses for your approval. If a write is refused, check the memory mode on the AI's page.
 
 ## Privacy
 
-Gatehouse runs on your PC and sends no telemetry. Your files, keys and audit log stay in `.gatehouse` on your machine; the only traffic is the MCP connection between your AIs and your PC. Web AIs reach it through Tailscale Funnel: a public HTTPS address that serves only the MCP and sign-in routes, always behind your Gatehouse login and per-AI permissions; the panel, your files and everything else are never exposed. Details and the threat model: [SECURITY.md](SECURITY.md).
+Gatehouse runs on your PC and sends no telemetry. Your files, keys and audit log stay in `.gatehouse` on your machine; what leaves or enters is the MCP connection between your AIs and your PC, the Tailscale connection that carries it, the remote MCP servers you register and the update check. What an AI reads goes to that AI's provider, under its terms. Web AIs reach it through Tailscale Funnel: a public HTTPS address that serves only the MCP and sign-in routes, always behind your Gatehouse login and per-AI permissions; the panel, your files and everything else are never exposed. Details and the threat model: [SECURITY.md](SECURITY.md).
 
 ## Status
 Version 1.0.0 in launch preparation. The core is free and complete under Apache-2.0; Premium (support and convenience) comes later, without locking anything essential — it is support, not closed code.
+
+Still to be proven, and named here until they are: the first use on a PC that is not mine, and the panel on a phone through the QR code.
 
 ![Settings](docs/img/settings_en_frame.png)
 
 ## Code signing policy (planned)
 Only artifacts built by GitHub Actions from a tagged release of this repository go for signing. Binaries built locally never do. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release, once the application is approved. Until then releases are unsigned and the SHA-256 in the release notes is the integrity check.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Once approved: free code signing will be provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ---
 

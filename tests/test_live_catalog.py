@@ -238,6 +238,8 @@ class GuidedFixTest(unittest.TestCase):
     def test_the_model_is_taught_to_guide_the_owner(self):
         self.assertIn("ligue run_terminal nas configurações do conector", mcp_server.FRIENDLY_INSTRUCTIONS)
         self.assertIn("Apps conectados", self.w.notice_for_model("web-gemini"))
+        self.assertIn("Personalizar → Conectores", self.w.notice_for_model("web-claude"))
+        self.assertIn("Plugins → Gatehouse", self.w.notice_for_model("web-gpt"))
 
 
 class OwnerAlertTest(unittest.TestCase):

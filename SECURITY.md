@@ -37,7 +37,7 @@ Undo snapshots sit unencrypted inside `.gatehouse`, protected like the files the
 |---|---|
 | Compromised download host or CDN serves a malicious binary | Size and SHA-256 must match the signed manifest, whose Ed25519 signature must verify; otherwise nothing is installed and the owner sees a guided error. |
 | Attacker replays an old, vulnerable but validly signed release | Downgrade refused (version must be greater); the manifest carries an expiry and an expired notice is rejected (`GH-UPD-09`). |
-| Redirect to another host during download | Redirects are refused (`GH-UPD-10`). |
+| Redirect to another address during download | Only HTTPS → HTTPS redirects are followed (release downloads on GitHub need them); any other is refused (`GH-UPD-10`). What arrives still has to match the signed size and SHA-256. |
 | Staged file swapped between download and apply (TOCTOU) | The Rust shell re-verifies signature, size, hash and downgrade on the staged file **immediately before** replacing the executable; failure marks the update `rejected`. |
 | Broken update bricks the app | First boot after an update runs a self-test; on failure the previous executable is restored automatically with a plain-language notice. |
 | Embedded key replaced by an invalid/weak point | Invalid key disables the updater with a guided error (`GH-UPD-08`); nothing is installed. |
@@ -49,34 +49,38 @@ Updates are never applied silently: the owner sees the new version and confirms.
 
 | Threat | Defense |
 |---|---|
-| Cross-site request forgery from a page open in the owner's browser | `Origin`/`Referer` must be same-origin; every state-changing request needs the per-session HMAC token in `X-Gatehouse-CSRF` and `Content-Type: application/json`; the session cookie is `HttpOnly; SameSite=Strict`. |
+| Cross-site request forgery from a page open in the owner's browser | A state-changing request whose `Origin` or `Referer` is another site is refused. When the browser sends neither, the per-session HMAC token in `X-Gatehouse-CSRF` is required instead. Every one also needs `Content-Type: application/json`. The session cookie is `HttpOnly; SameSite=Strict`, and `Secure` on the private HTTPS address. |
 | DNS rebinding (an attacker domain resolving to 127.0.0.1) | The `Host` header must be one of the panel's own names (localhost / the node's tailnet name); anything else is refused. |
 | Panel reached from the internet | The public port answers 404 for every panel and API route, in two independent layers. |
-| Approval card shows one thing and something else runs | The card shows identity, server, tool, **full arguments** and real reversibility; approving requires the exact SHA-256 of those arguments; what executes is the frozen copy the owner saw; changed arguments need a new approval. |
+| Approval card shows one thing and something else runs | The card shows identity, server, tool, **full arguments** and real reversibility; long arguments come in parts and Approve opens only after the last one; approving requires the exact SHA-256 of those arguments; what executes is the frozen copy the owner saw; changed arguments need a new approval. |
 | Late approval of an expired request | `decide()` refuses approvals after `expires_at`; the waiting call is denied (race-tested). |
 | Undo restores over a concurrent AI write | Restore takes the same per-file lock as writes; writes are transactional (temp file + atomic replace). |
 
 ### 3. MCP and OAuth
 
-- OAuth 2.1 with **PKCE S256 mandatory for every client** (confidential ones included) and **exact** `redirect_uri` comparison (no prefix matching). Access tokens live 1 h; refresh tokens rotate; codes live 5 min.
-- Tools aggregated from other MCP servers without annotations are treated as **destructive** and pause for approval.
+- OAuth 2.1 with **PKCE S256 mandatory for every client** (confidential ones included) and **exact** `redirect_uri` comparison (no prefix matching). Access tokens live 1 h; refresh tokens rotate and are issued only when `offline_access` was asked for; codes live 5 min. A token without the `mcp` scope opens nothing, and a request whose `resource` is another address is refused.
+- A reconnection keeps an AI's permissions only through a client already linked to it. A new client that claims the same name and address waits for the owner's choice.
+- The public door has limits: connections that open and say nothing are closed, there is a ceiling of simultaneous requests, up to 3 pending sign-ins per client, and a registration nobody approved expires after 24 h.
+- An MCP session belongs to the AI that opened it: another AI can neither take it over nor close it.
+- Tools aggregated from other MCP servers without annotations are treated as **destructive** and pause for approval. Annotations are what the server says about itself: Gatehouse **trusts** a `readOnlyHint` and cannot check it. Register only servers you trust, or mark the tool as sensitive so it always pauses.
 - Writes that depend on a previous read require `expected_hash`; a stale file is never overwritten.
 - Per-session byte budget is reserved atomically before execution.
 - The Go proxy never repeats a non-idempotent request after an ambiguous failure (connection lost after the request was sent): it returns `GH-SRV-502` and lets the owner/AI check first.
 
 ### 4. Data at rest / Dados em repouso
 
-- Keys in plaintext only in `chaves.txt` inside the Gatehouse home; configuration stores hashes. `chaves.txt` and `sessions.json` are readable only by the Windows user who owns them (on a disk without per-user permissions, such as FAT, this is not possible and the log says so).
+- Keys in plaintext only in `chaves.txt` inside the Gatehouse home; configuration stores hashes. `chaves.txt`, `sessions.json`, `oauth.json` and `aggregates.json` are readable only by the Windows user who owns them, and so is every file of a full backup folder (on a disk without per-user permissions, such as FAT, this is not possible and the log says so).
 - Audit, terminal history and backups never contain file contents or secret-named fields; known token shapes in free text are masked before writing; URLs are stored without `user:password@` and without query strings.
 - **Retention:** audit log up to 10 MB plus one previous file; terminal history up to 2 MB plus one previous file. All of it stays on this PC.
-- Backups encrypt secrets with a password (ChaCha20-Poly1305).
+- A backup with a password carries keys and connections encrypted (ChaCha20-Poly1305). Without a password it leaves them out. Log entries written by older versions are masked again in the copy.
 
 ---
 
 ## Declared limits / Limites declarados
 
-- The terminal guard is a **filter of known patterns, never a sandbox**. It canonicalises the command (environment variables, string concatenation, escapes, 8.3 short paths) before checking, resolves wildcards against the internal paths, and refuses encoded commands and delete/move/overwrite outside the approved folder. Internal paths are blocked by pattern checks. The terminal runs with the permissions of the Windows user, and approving each call is the main barrier. Terminal is off by default for web AIs.
+- The terminal guard is a **filter of known patterns, never a sandbox**. It refuses: (1) any operation, reading included, on a path that resolves inside Gatehouse's internal folder, following junctions, symbolic links, wildcards, `cd` and 8.3 short names; (2) delete, move, copy or write outside the approved folder; (3) formatting or partitioning disks; (4) commands the owner cannot read on the card: encoded, or put together only when they run. It does **not** look inside the programs a command starts: a Python script or a build tool can reach whatever the Windows user can. The terminal runs with the permissions of the Windows user, and approving each call is the main barrier. Terminal is off by default for web AIs.
 - Undo covers only files changed by Gatehouse's file tools (create, edit, rename, delete). Terminal commands, aggregated MCP servers and anything outside this PC cannot be undone by Gatehouse.
+- `edit_file` can replace the whole content of a file and, as an edit, it **flows without pausing**: an undo copy is kept first. `write_file` over an existing file and `delete_file` pause. To pause every edit, set the AI's approval mode to *Always*.
 - Screen control (computer use) is off by default.
 - Elevation only through the real Windows UAC prompt; never bypassed.
 - Nothing starts by itself: no service, scheduled task or startup entry. Closing the app ends the core, the network sidecar and the watchdog.
