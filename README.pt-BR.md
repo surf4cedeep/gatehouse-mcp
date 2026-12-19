@@ -177,7 +177,7 @@ E a superfície que a IA enxerga é acolhedora por desenho: descrições simples
 O Gatehouse roda no seu PC e não envia telemetria. Seus arquivos, chaves e o registro de auditoria ficam em `.gatehouse`, na sua máquina; o que sai ou entra é a conexão MCP entre as suas IAs e o seu PC, a conexão Tailscale que a transporta, os servidores MCP remotos que você registrar e a checagem de atualização. O que uma IA lê vai para o provedor dela, sob os termos dele. As IAs web chegam por Tailscale Funnel: um endereço HTTPS público que serve apenas as rotas MCP e de login, sempre atrás do seu login no Gatehouse e das permissões por IA; o painel, seus arquivos e todo o resto nunca ficam expostos. Detalhes e modelo de ameaças: [SECURITY.md](SECURITY.md).
 
 ## Estado
-Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo sob Apache-2.0; o Premium (suporte e conveniência) chega depois, sem travar nada essencial — é suporte, não código fechado.
+Versão 1.0.0 disponível. O núcleo é gratuito e completo sob Apache-2.0; o Premium (suporte e conveniência) chega depois, sem travar nada essencial — é suporte, não código fechado.
 
 Ainda sem prova, e nomeado aqui até ter: o primeiro uso num PC que não seja o meu, e o painel no celular pelo QR code.
 

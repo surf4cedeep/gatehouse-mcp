@@ -177,7 +177,7 @@ What the AI sees is welcoming on purpose: plain descriptions, refusals that name
 Gatehouse runs on your PC and sends no telemetry. Your files, keys and audit log stay in `.gatehouse` on your machine; what leaves or enters is the MCP connection between your AIs and your PC, the Tailscale connection that carries it, the remote MCP servers you register and the update check. What an AI reads goes to that AI's provider, under its terms. Web AIs reach it through Tailscale Funnel: a public HTTPS address that serves only the MCP and sign-in routes, always behind your Gatehouse login and per-AI permissions; the panel, your files and everything else are never exposed. Details and the threat model: [SECURITY.md](SECURITY.md).
 
 ## Status
-Version 1.0.0 in launch preparation. The core is free and complete under Apache-2.0; Premium (support and convenience) comes later, without locking anything essential — it is support, not closed code.
+Version 1.0.0 is available. The core is free and complete under Apache-2.0; Premium (support and convenience) comes later, without locking anything essential — it is support, not closed code.
 
 Still to be proven, and named here until they are: the first use on a PC that is not mine, and the panel on a phone through the QR code.
 
