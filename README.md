@@ -32,6 +32,8 @@ I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every 
 
 ![Approval flow: the AI asks, you decide, undo restores the file](docs/img/aprovacao.gif)
 
+*The Home counter compares against re-sending whole files every time; against a competent MCP server the measured session median is −27.3%. Both baselines are in [PROVA.md](PROVA.md).*
+
 *The approval flow, recorded on a real PC: ChatGPT asks to delete a file, Gatehouse pauses for the decision, and undo brings the file back.*
 
 ## Contents
@@ -83,9 +85,9 @@ Reproducible benchmark in this repository: `python -m gatehouse.benchmark`. It s
 | Worst case: aggregated MCP, files under 5 KB | −13.6% | −9.2% |
 | All sessions | **79.6%** | −27.3% |
 
-Against a competent server Gatehouse saves tokens only on large outputs; what it adds elsewhere is permissions, approvals, undo and one address for every AI, and that costs tokens. These are scripted sessions. Real ones were also run: 45 tasks (log analysis, debugging, long multi-turn edits) against ChatGPT, Gemini and Claude on the web on 2026-12-18, each checked against a hidden answer key. 44 of 45 completed correctly; the failures — including one model that edited files without being asked — and the defects the sessions exposed are named in [PROVA.md](PROVA.md).
+Against a competent server Gatehouse saves tokens only on large outputs; what it adds elsewhere is permissions, approvals, undo and one address for every AI, and that costs tokens. These are scripted sessions. Real ones were also run: 45 tasks (log analysis, debugging, long multi-turn edits) against ChatGPT, Gemini and Claude on the web on 2026-12-18, each checked against a hidden answer key. 44 of 45 completed correctly, counting retries; every failed attempt — including one model that edited files without being asked — and the defects the sessions exposed are named in [PROVA.md](PROVA.md). One benchmark session in fifty also had an edit that did not land, cause unconfirmed and not reproduced in 472 further sessions; it is named there too. The failures — including one model that edited files without being asked — and the defects the sessions exposed are named in [PROVA.md](PROVA.md).
 
-Where Gatehouse loses is measured too: every conversation pays about 1,200 tokens of catalog and instructions and each response about 48 of metadata, so creating a file, editing a small file and listing a small folder still cost more than on the direct server. Responses cut for size never count as economy.
+Where Gatehouse loses is measured too: every conversation pays about 1,200 tokens of catalog and instructions and each response about 48 of metadata (22–51 depending on the tool), so creating a file, editing a small file and listing a small folder still cost more than on the direct server. Responses cut for size never count as economy.
 
 ![Measured economy and Wire Inspector](docs/img/economy_en_frame.png)
 
@@ -123,7 +125,7 @@ The web AIs connect once, at the single Gatehouse address. Memory (OpenViking) a
 ## How it works
 - **A single file.** `Gatehouse.exe` (Windows) with core and network embedded. On first open it creates its home in `.gatehouse`, brings up its own node with HTTPS and shows the single address to connect your AIs.
 - **Nothing starts by itself.** With the app closed, no Gatehouse process exists: no service, no scheduled task, no startup entry. Closing ends everything — or, if you enable it, minimizes to the tray, and the tray's *Quit* ends everything.
-- **Approval modes are explicit.** Destructive actions pause for your decision by default. The per-AI "None" mode is your deliberate choice and also skips those pauses (snapshots and the audit log keep running; elevation still pauses); it is never the default for a new AI.
+- **Approval modes are explicit.** Destructive actions pause for your decision by default. The per-AI "None" mode is your deliberate choice and also skips those pauses (snapshots and the audit log keep running; elevation still pauses); it is never the default for a new AI. Edits flow with undo snapshots; deletes and overwrites pause.
 - **No embedded model.** Approvals and summaries are deterministic. Semantic search, when you want it, comes from your external memory — never from a hidden model.
 - **Signed updates and restorable backup.** Update manifests are signed (Ed25519) and hash-verified, with automatic rollback if a new version fails its self-test; v1.0.0 ships without an update manifest — in-app updates turn on with the first CI-built release. Versioned backup with password-encrypted secrets (ChaCha20-Poly1305).
 
@@ -145,9 +147,10 @@ And the surface the AI sees is welcoming by design: plain, legitimate descriptio
 
 - **Windows SmartScreen warns on first open.** The app is not signed by Microsoft yet. Choose *More info → Run anyway*, and check the SHA-256 in the release notes if you want to be sure the file is the original.
 - **The AI says a tool is missing after you changed permissions.** Web clients fix their tool list per conversation. Start a new conversation in that AI — no need to disconnect and reconnect the connector. Gatehouse also shows the exact fix on that AI's page.
+- **First connection asks for Tailscale setup.** Web AIs need HTTPS certificates and Funnel allowed on your Tailscale account, a one-time account setting. Gatehouse's verification step names what is missing and links the exact Tailscale page.
 - **The AI cannot use the terminal.** Terminal starts off for new AIs. Turn on the *Terminal* switch on that AI's page in Gatehouse; in ChatGPT, also enable `run_terminal` in the connector's own tool list.
 - **A call seems stuck.** It is probably waiting for your decision: destructive actions pause on the Home screen, and the taskbar icon flashes while one is pending. Approve or deny there and the AI continues.
-- **Memory tools refuse to write.** Memory starts read-only. On the AI's page, switch memory to *Read and write*; destructive memory actions still pause for your approval.
+- **Memory tools refuse to write.** In the default Web preset memory can read and write, and forgetting still pauses for your approval. If a write is refused, check the memory mode on the AI's page.
 
 ## Privacy
 
@@ -158,8 +161,8 @@ Version 1.0.0 in launch preparation. The core is free and complete under Apache-
 
 ![Settings](docs/img/settings_en_frame.png)
 
-## Code signing policy
-Only artifacts built by GitHub Actions from a tagged release of this public repository are submitted for signing; locally built binaries are never signed. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release.
+## Code signing policy (planned)
+Only artifacts built by GitHub Actions from a tagged release of this public repository are submitted for signing; locally built binaries are never signed. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release, once the application is approved. Until then releases are unsigned and the SHA-256 in the release notes is the integrity check.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 

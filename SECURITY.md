@@ -10,6 +10,8 @@ Supported version: the latest `1.x` release. / Versão suportada: a última vers
 
 ---
 
+Undo snapshots are stored unencrypted inside `.gatehouse` on your disk, with the same protection as the files they copy; they never leave the machine.
+
 ## Threat model / Modelo de ameaça
 
 ### Assets / O que protegemos
