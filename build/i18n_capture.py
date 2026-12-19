@@ -10,7 +10,8 @@ Checks, in order:
 3. every section (Home, AIs, one AI, Settings and all its tabs, with a pending approval
    card on screen) in English at 960x640, 1200x820, 971x980 and 1600x900;
 4. the login pages in English;
-5. a manual change persists (PT then EN again, read back from /api/state).
+5. a manual change persists (PT then EN again, read back from /api/state);
+6. the content policy refuses nothing of the panel and refuses an injected script.
 
 Output: teste-zero/i18n-en/*.png and report.json. Exit 1 with cause + next step when any
 Portuguese text is left or a check fails.
@@ -114,7 +115,7 @@ def pt_residue(texts: list[str]) -> list[str]:
 
 class CDP:
     def __init__(self, ws):
-        self.ws, self.n = ws, 0
+        self.ws, self.n, self.refused = ws, 0, []
 
     async def call(self, method, **params):
         self.n += 1
@@ -122,6 +123,9 @@ class CDP:
         await self.ws.send(json.dumps({"id": my, "method": method, "params": params}))
         while True:
             msg = json.loads(await self.ws.recv())
+            entry = (msg.get("params") or {}).get("entry") or {}
+            if entry.get("level") == "error" and "Content Security Policy" in entry.get("text", ""):
+                self.refused.append(entry["text"])
             if msg.get("id") == my:
                 if "error" in msg:
                     raise RuntimeError(f"{method}: {msg['error']}")
@@ -203,6 +207,7 @@ async def main_async(base: str, boot: str, report: dict) -> None:
         c = CDP(ws)
         await c.call("Page.enable")
         await c.call("Runtime.enable")
+        await c.call("Log.enable")
         await c.call("Emulation.setDeviceMetricsOverride", width=1200, height=820, deviceScaleFactor=1, mobile=False)
         await c.goto(boot, settle=1.5)
 
@@ -260,6 +265,18 @@ async def main_async(base: str, boot: str, report: dict) -> None:
         report["manual_switch"] = {"after_pt": pt_lang, "after_en": en_lang, "saved": saved}
         if pt_lang != "pt-BR" or en_lang != "en" or saved != "en":
             report["failures"].append(f"Troca manual não persistiu: {report['manual_switch']}")
+
+        # 6. the page policy refuses what does not belong and nothing of the panel's own
+        report["policy_refused_own"] = list(c.refused)
+        if c.refused:
+            report["failures"].append(f"A política de conteúdo recusou algo do próprio painel: {c.refused[:3]}")
+        report["injected_script_ran"] = await c.js(
+            "(async()=>{const s=document.createElement('script');s.textContent='window.__x=1';document.body.append(s);"
+            "const i=document.createElement('div');i.innerHTML='<img src=/nao-existe onerror=window.__x=2>';document.body.append(i);"
+            "const o=await fetch('https://example.invalid/').then(()=>1,()=>0);"
+            "await new Promise(r=>setTimeout(r,500));return (window.__x||0)+o;})()", True)
+        if report["injected_script_ran"] != 0 or len(c.refused) < 3:
+            report["failures"].append("A política de conteúdo deixou passar script injetado ou outro endereço.")
 
 
 def main() -> int:

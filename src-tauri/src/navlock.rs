@@ -9,6 +9,10 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
+/// The one port of the panel. The shell starts the core on it, the window only opens it,
+/// and `capabilities/default.json` gives the window commands to this address alone.
+pub const PANEL_PORT: u16 = 1934;
+
 static PANEL_UP: AtomicBool = AtomicBool::new(false);
 
 /// From here on the splash is behind us: the main window may not return to it.
@@ -21,13 +25,18 @@ pub fn allow(label: &str, url: &url::Url, panel_up: bool) -> bool {
     if label != "main" {
         return true;
     }
-    if url.host_str() == Some("127.0.0.1") {
+    if is_panel(url) {
         let p = url.path();
         // the CSV of the registry is a download: it never becomes a page
         let csv = p == "/api/audit" && url.query() == Some("format=csv");
         return p == "/" || p == "/login" || p.starts_with("/ui/") || p == "/api/auth/bootstrap" || csv;
     }
     !panel_up && (url.host_str() == Some("tauri.localhost") || matches!(url.scheme(), "tauri" | "about"))
+}
+
+/// The panel's own address: another program listening on this PC is not the panel.
+pub fn is_panel(url: &url::Url) -> bool {
+    url.scheme() == "http" && url.host_str() == Some("127.0.0.1") && url.port() == Some(PANEL_PORT)
 }
 
 /// Opens the panel in place of the page on screen, without a history entry. `replace=1` asks
@@ -86,10 +95,28 @@ mod tests {
         }
         for page in ["http://127.0.0.1:1934/api/state", "http://127.0.0.1:1934/oauth/authorize",
                      "http://127.0.0.1:1934/api/audit?format=json",
+                     "http://127.0.0.1:8080/", "http://127.0.0.1/", "https://127.0.0.1:1934/", "http://localhost:1934/",
                      "https://example.com/", "file:///C:/x.html", "data:text/html,x"] {
             assert!(!ok("main", page, true), "{page}");
         }
         assert!(ok("tailscale-login", "https://login.tailscale.com/a/b", true), "the sign-in window browses freely");
+    }
+
+    #[test]
+    fn window_commands_are_given_to_the_panel_address_only() {
+        use std::str::FromStr;
+        use tauri::utils::url::UrlPattern;
+        let caps: serde_json::Value = serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
+        let urls = caps["remote"]["urls"].as_array().unwrap();
+        assert_eq!(urls.len(), 1);
+        let pattern = UrlPattern::from_str(urls[0].as_str().unwrap()).unwrap();
+        let given = |u: &str| pattern.test(&url::Url::parse(u).unwrap());
+        for page in ["/", "/login", "/?n=1#home", "/ui/ts-login.html?url=x"] {
+            assert!(given(&format!("http://127.0.0.1:{PANEL_PORT}{page}")), "{page}");
+        }
+        for other in ["http://127.0.0.1:8080/", "http://127.0.0.1/", "http://localhost:1934/", "https://example.com/"] {
+            assert!(!given(other), "{other}");
+        }
     }
 
     #[test]

@@ -41,7 +41,7 @@ class TauriAclAndButtonAuditTests(TempHome):
             self.assertIn(allow_perm, perms, f"Command {cmd} missing ACL permission {allow_perm} in default.json")
 
         remote_urls = (caps.get("remote") or {}).get("urls", [])
-        self.assertIn("http://127.0.0.1:*/*", remote_urls)
+        self.assertEqual(remote_urls, ["http://127.0.0.1:1934/*"])
 
     def test_default_workspace_allows_write_and_list_while_protecting_config_and_keys(self):
         st = store.Store(self.home)

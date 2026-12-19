@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import csv
 import gzip
+import hashlib
 import io
 import json
 import mimetypes
@@ -50,6 +51,21 @@ SESSION_COOKIE = "gh_session"
 CSRF_HEADER = "X-Gatehouse-CSRF"
 LOCAL_HOSTNAMES = frozenset({"127.0.0.1", "localhost", "::1"})
 MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+_INLINE_SCRIPT = re.compile(rb"<script>(.*?)</script>", re.S)
+
+
+def page_policy(html: bytes) -> dict[str, str]:
+    """Content-Security-Policy of a panel page: only the panel's own files, no other origin.
+    The few inline scripts are named by hash, so an injected one does not run. Inline styles
+    stay allowed (the panel draws with them); `ipc:` is how the app window receives commands."""
+    hashes = "".join(f" 'sha256-{base64.b64encode(hashlib.sha256(s).digest()).decode()}'"
+                     for s in _INLINE_SCRIPT.findall(html))
+    return {"Content-Security-Policy": (
+        f"default-src 'none'; script-src 'self'{hashes}; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+        "font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; form-action 'self'; "
+        "base-uri 'none'; frame-ancestors 'none'")}
 
 
 def _hostname_of(host_header: str) -> str:
@@ -290,14 +306,14 @@ class WebAppRouter:
                 ctype = "application/javascript; charset=utf-8"
             elif full.suffix == ".html":
                 ctype = "text/html; charset=utf-8"
-            cached = (raw, gz, ctype or "application/octet-stream")
+            cached = (raw, gz, ctype or "application/octet-stream", page_policy(raw) if full.suffix == ".html" else {})
             self._static_cache[safe] = cached
-        raw, gz, ctype = cached
+        raw, gz, ctype, extra = cached
         ae = (handler.headers.get("Accept-Encoding") or "").lower()
         if "gzip" in ae and len(gz) < len(raw):
-            handler._send_bytes(200, gz, ctype, {"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+            handler._send_bytes(200, gz, ctype, {"Content-Encoding": "gzip", "Vary": "Accept-Encoding", **extra})
         else:
-            handler._send_bytes(200, raw, ctype)
+            handler._send_bytes(200, raw, ctype, extra)
 
     def _session(self, handler) -> dict | None:
         tok = _parse_cookie(handler.headers.get("Cookie"), SESSION_COOKIE)
@@ -446,8 +462,9 @@ class WebAppRouter:
                 # The window enters from its opening page, which is another site to the browser:
                 # on a redirect the Strict cookie would stay behind and the panel would ask for
                 # the key. The last step leaves from here, and no page is left to go back to.
-                handler._send_bytes(200, b'<!doctype html><title>Gatehouse</title><body style="background:#070812">'
-                                         b'<script>location.replace("/")</script>', "text/html; charset=utf-8", hdrs)
+                page = (b'<!doctype html><title>Gatehouse</title><body style="background:#070812">'
+                        b'<script>location.replace("/")</script>')
+                handler._send_bytes(200, page, "text/html; charset=utf-8", {**hdrs, **page_policy(page)})
                 return True
             hdrs["Location"] = "/"
             handler._send_bytes(302, b"", "text/plain", hdrs)

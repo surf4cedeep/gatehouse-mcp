@@ -107,6 +107,7 @@ fn fill(en: &str, vals: &[String]) -> String {
 
 const PAIRS: &[(&str, &str)] = &[
     ("Parado", "Stopped"),
+    ("o núcleo abriu na porta {}, que não é a do painel", "the core opened on port {}, which is not the panel's"),
     ("Ligado · 1 pendente", "On · 1 pending"),
     ("Ligado · {} pendentes", "On · {} pending"),
     ("Edição incompatível entre casca ({}) e núcleo ({}). Use o pacote correspondente à sua edição.", "Incompatible edition between shell ({}) and core ({}). Use the package for your edition."),

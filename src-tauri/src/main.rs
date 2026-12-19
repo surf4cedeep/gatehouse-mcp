@@ -297,7 +297,7 @@ fn start_core() -> Result<(Child, u16, String), String> {
         std::env::set_var("GATEHOUSE_SHELL_EXE", exe);
     }
     let core_exe = runtime::ensure_core_binary(&home)?;
-    let mut child = job::spawn_hidden(&core_exe, &["--core-mode", "--port", "1934"])
+    let mut child = job::spawn_hidden(&core_exe, &["--core-mode", "--port", &navlock::PANEL_PORT.to_string()])
         .map_err(|e| format!("falha ao iniciar núcleo: {e}"))?;
     let stdout = child
         .stdout
@@ -319,6 +319,11 @@ fn start_core() -> Result<(Child, u16, String), String> {
         let _ = child.kill();
         let _ = child.wait();
         return Err(err);
+    }
+    if ann.port != navlock::PANEL_PORT {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(format!("o núcleo abriu na porta {}, que não é a do painel", ann.port));
     }
     Ok((child, ann.port, ann.bootstrap_url))
 }
@@ -652,7 +657,7 @@ fn main() {
     let initial_tray = read_close_to_tray(&gatehouse_home());
     let state = Arc::new(CoreState {
         child: Mutex::new(None),
-        port: Mutex::new(1934),
+        port: Mutex::new(navlock::PANEL_PORT),
         bootstrap_url: Mutex::new(String::new()),
         close_to_tray: AtomicBool::new(initial_tray),
         was_focused: AtomicBool::new(false),
@@ -766,7 +771,7 @@ fn main() {
                                 navlock::panel_is_up();
                                 let _ = win.eval(navlock::replace_js(u.as_str()));
                                 std::thread::sleep(Duration::from_millis(600));
-                                if win.url().ok().and_then(|c| c.host_str().map(str::to_string)).as_deref() != Some("127.0.0.1") {
+                                if !win.url().is_ok_and(|c| navlock::is_panel(&c)) {
                                     let _ = win.navigate(u);
                                 }
                                 apply_gatehouse_titlebar(&win);

@@ -12,7 +12,7 @@ fn main() {
     }
 
     // Register every app command in the Tauri v2 ACL manifest so remote local UI
-    // (http://127.0.0.1:*/*) can invoke them via explicit capability permissions.
+    // (http://127.0.0.1:1934/*) can invoke them via explicit capability permissions.
     let attrs = tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "set_ui_lang",

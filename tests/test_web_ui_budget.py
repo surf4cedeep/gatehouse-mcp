@@ -1,7 +1,10 @@
 """Tests for internal Web API, gzip size budgets, /api/state p95 <= 50ms,
 three-port 404 isolation and Gatehouse UI tokens."""
+import base64
 import gzip
+import hashlib
 import json
+import re
 import shutil
 import tempfile
 import threading
@@ -96,6 +99,28 @@ class WebApiAndBudgetTests(TempHome):
             self.assertEqual(st_xff, 404, f"external XFF {p} must be 404")
         st_priv, _, _ = self._req("GET", "/api/state", headers={"X-Gatehouse-Port": "private"})
         self.assertEqual(st_priv, 200)
+
+    def test_every_panel_page_has_a_closed_content_policy(self):
+        boot = f"/api/auth/bootstrap?token={self.sm.issue_onetime_token()}&replace=1"
+        for path in ("/", "/login", "/ui/ts-login.html", boot):
+            st, hdrs, html = self._req("GET", path)
+            self.assertEqual(st, 200, path)
+            rules = {d.split()[0]: d.split()[1:] for d in hdrs["Content-Security-Policy"].split("; ")}
+            self.assertEqual(rules["default-src"], ["'none'"], path)
+            self.assertNotIn("'unsafe-inline'", rules["script-src"], path)
+            self.assertNotIn("'unsafe-eval'", rules["script-src"], path)
+            self.assertFalse([v for d in rules.values() for v in d if v in ("*", "https:", "http:", "data:")], path)
+            self.assertIn("http://ipc.localhost", rules["connect-src"], "a janela do app fala por aqui")
+            for body in re.findall(rb"<script>(.*?)</script>", html, re.S):
+                digest = base64.b64encode(hashlib.sha256(body).digest()).decode()
+                self.assertIn(f"'sha256-{digest}'", rules["script-src"], path)
+            # nothing in the page that the policy would refuse
+            self.assertIsNone(re.search(rb"<[^>]+\son\w+=", html), path)
+        js = (web_api.UI_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"<[a-z][^>`]*\son(?:click|error|load|input|change)=", js))
+        conf = json.loads((Path(__file__).parent.parent / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))
+        self.assertIn("default-src 'none'", conf["app"]["security"]["csp"])
+        self.assertNotIn("script-src", conf["app"]["security"]["csp"], "a abertura não tem script")
 
     def test_panel_reads_every_part_of_a_long_approval(self):
         args = {"path": "a.txt", "content": "linha\n" * 60_000}  # > 256 KiB
