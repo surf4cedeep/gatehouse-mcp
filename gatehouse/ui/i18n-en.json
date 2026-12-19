@@ -1,0 +1,1681 @@
+{
+"exact":{
+"(esta)":"(this one)",
+"+ Nova skill":"+ New skill",
+"+ Registrar MCP":"+ Register MCP",
+", mas clientes web podem usar o favicon de":", but web clients may use the favicon from",
+"0 = sem teto":"0 = no cap",
+"1. Conecte sua rede":"1. Connect your network",
+"1. Pasta aprovada":"1. Approved folder",
+"2. Rede conectada":"2. Network connected",
+"2. Verificação final":"2. Final check",
+"3. Primeira IA":"3. First AI",
+"7 dias":"7 days",
+"A aprovação não corresponde aos argumentos deste pedido; nada foi executado.":"The approval does not match this request's arguments; nothing was run.",
+"A assinatura não confere com o arquivo baixado.":"The signature does not match the downloaded file.",
+"A assinatura oficial da atualização é inválida.":"The update's official signature is invalid.",
+"A atualização encontrada não informa a edição compatível.":"The update found does not state a compatible edition.",
+"A atualização encontrada não tem assinatura oficial válida.":"The update found has no valid official signature.",
+"A atualização preparada não passou na verificação final e não foi instalada":"The prepared update failed the final check and was not installed",
+"A atualização só acontece com a sua confirmação.":"Updates only happen with your confirmation.",
+"A chave que confere as atualizações oficiais está inválida nesta cópia do Gatehouse.":"The key that checks official updates is invalid in this copy of Gatehouse.",
+"A pasta aprovada não pode conter os dados do Gatehouse.":"The approved folder cannot contain Gatehouse's data.",
+"A página do Tailscale demorou para responder. Tente novamente ou abra o link abaixo no seu navegador — esta janela fecha sozinha assim que você conectar.":"The Tailscale page took too long to respond. Try again or open the link below in your browser — this window closes by itself as soon as you connect.",
+"A rede está parada. Conecte a rede para gerar seu endereço HTTPS único.":"The network is stopped. Connect the network to get your unique HTTPS address.",
+"A renomeação não foi desfeita por completo (GH-SNP-02).":"The rename was not fully undone (GH-SNP-02).",
+"A restauração precisa da sua confirmação antes de substituir os dados atuais.":"Restoring needs your confirmation before replacing the current data.",
+"A senha informada não abre este backup.":"The password entered does not open this backup.",
+"A verificação de segurança antes de aplicar falhou.":"The safety check before applying failed.",
+"A versão preparada não é mais nova que a instalada.":"The prepared version is not newer than the installed one.",
+"Abra a janela do aplicativo Gatehouse para aprovar ou negar. Nenhuma senha é digitada aqui.":"Open the Gatehouse app window to approve or deny. No password is typed here.",
+"Abra o painel pelo próprio app (ou por http://127.0.0.1) e tente de novo.":"Open the panel from the app itself (or at http://127.0.0.1) and try again.",
+"Abrindo no navegador…":"Opening in the browser…",
+"Abrir Clientes OAuth":"Open OAuth clients",
+"Abrir Configurações":"Open Settings",
+"Abrir Controle":"Open Control",
+"Abrir Economia":"Open Economy",
+"Abrir Gatehouse":"Open Gatehouse",
+"Abrir Guia":"Open Guide",
+"Abrir IAs":"Open AIs",
+"Abrir Início":"Open Home",
+"Abrir Memória & MCPs":"Open Memory & MCPs",
+"Abrir Rede":"Open Network",
+"Abrir Skills":"Open Skills",
+"Abrir console":"Open console",
+"Abrir no navegador":"Open in the browser",
+"Abrir pasta":"Open folder",
+"Acesso revogado":"Access revoked",
+"Adicionar IA":"Add AI",
+"Adicionar cliente manual":"Add manual client",
+"Adicione o bloco inicial com 'name:' e 'description:' entre linhas '---'.":"Add the opening block with 'name:' and 'description:' between '---' lines.",
+"Agora não":"Not now",
+"Aguardando login do Tailscale":"Waiting for the Tailscale sign-in",
+"Aguardando sua decisão…":"Waiting for your decision…",
+"Aguarde um instante. Esta janela fecha sozinha assim que você concluir o login.":"One moment. This window closes by itself as soon as you finish signing in.",
+"Ainda aguardando login. Tente novamente ou use só neste PC.":"Still waiting for sign-in. Try again or use only on this PC.",
+"Alterado — reaprovar":"Changed — approve again",
+"Alterar":"Change",
+"Alto":"High",
+"Ao fechar a janela":"When closing the window",
+"Ao fechar: encerrar o Gatehouse":"On close: quit Gatehouse",
+"Ao fechar: minimizar para a bandeja":"On close: minimize to the tray",
+"Apenas response_type=code é suportado.":"Only response_type=code is supported.",
+"Aplica a todas as IAs":"Applies to every AI",
+"Aplicado na hora":"Applied immediately",
+"App fechado na internet (404). Na sua rede privada":"App closed to the internet (404). On your private network",
+"App fechado para a internet pública":"App closed to the public internet",
+"App local":"Local app",
+"Aprovado":"Approved",
+"Aprovar":"Approve",
+"Aprovar no Gatehouse":"Approve in Gatehouse",
+"Aprovação atualizada":"Approval updated",
+"Aprovação humana":"Human approval",
+"Aprovação: Nenhuma":"Approval: None",
+"Argumentos completos":"Full arguments",
+"Arquivo do snapshot não encontrado em disco (GH-SNP-01). Nada foi alterado.":"Snapshot file not found on disk (GH-SNP-01). Nothing was changed.",
+"Arquivo preparado para atualização não foi encontrado.":"The file prepared for the update was not found.",
+"Arquivo restaurado e confirmado em disco":"File restored and confirmed on disk",
+"Arquivos + terminal":"Files + terminal",
+"As outras ferramentas continuam funcionando. O dono pode verificar o MCP em Configurações.":"The other tools keep working. The owner can check the MCP in Settings.",
+"Ativa":"Active",
+"Ativar aprovação \"Nenhuma\"?":"Turn on \"None\" approval?",
+"Ativar certificados HTTPS na tailnet":"Turn on HTTPS certificates in the tailnet",
+"Atividade 24h":"Activity 24h",
+"Atualizar":"Update",
+"Atualização e backup":"Updates and backup",
+"Atualização pronta. Reinicie o Gatehouse.":"Update ready. Restart Gatehouse.",
+"Atualize a lista de ações que podem ser desfeitas e escolha de novo.":"Refresh the list of actions that can be undone and choose again.",
+"Atualize a tela e confira os argumentos mostrados antes de aprovar.":"Refresh the screen and check the arguments shown before approving.",
+"Atualize a tela; se a IA ainda precisar, ela fará um novo pedido.":"Refresh the screen; if the AI still needs it, it will make a new request.",
+"Atualize o Gatehouse ou escolha um backup compatível. Nada foi alterado.":"Update Gatehouse or choose a compatible backup. Nothing was changed.",
+"Atualize o painel (feche e abra o app) e tente de novo.":"Refresh the panel (close and reopen the app) and try again.",
+"Atualizou o Gatehouse?":"Did you update Gatehouse?",
+"Autoteste":"Self-test",
+"Aviso dispensado":"Notice dismissed",
+"Ações":"Actions",
+"Backup criado com chaves e conexões protegidas pela sua senha.":"Backup created with keys and connections protected by your password.",
+"Backup criado e dados migrados":"Backup created and data migrated",
+"Backup criado sem chaves nem conexões salvas — ao restaurar, você precisará reconectar as IAs.":"Backup created without keys or saved connections — when restoring, you will need to reconnect the AIs.",
+"Backup criado.":"Backup created.",
+"Backup do Gatehouse":"Gatehouse backup",
+"Backup incompleto: faltam informações essenciais de configuração.":"Incomplete backup: essential configuration information is missing.",
+"Backup restaurado e verificado com sucesso.":"Backup restored and verified successfully.",
+"Backup restaurado e verificado. Como ele foi salvo sem senha, reconecte suas IAs para voltar a usá-las.":"Backup restored and verified. Since it was saved without a password, reconnect your AIs to use them again.",
+"Backup restaurado.":"Backup restored.",
+"Backup sem chaves — reconecte as IAs depois.":"Backup without keys — reconnect the AIs afterwards.",
+"Barra de comando":"Command bar",
+"Benchmark concluído: algum fluxo ficou abaixo do piso — veja a tabela":"Benchmark finished: some flow fell below its floor — see the table",
+"Benchmark concluído: todos os pisos atingidos":"Benchmark finished: every floor met",
+"Binário de rede (gatehouse-net.exe) não encontrado.":"Network binary (gatehouse-net.exe) not found.",
+"Bloqueia edições":"Blocks edits",
+"Boas-vindas":"Welcome",
+"Buscar ação, IA ou registro…":"Search action, AI or record…",
+"Bytes poupados":"Bytes saved",
+"CONFIGURAÇÕES":"SETTINGS",
+"Cabeçalho '---' do SKILL.md não foi fechado.":"The SKILL.md '---' header was not closed.",
+"Cabeçalho Basic inválido.":"Invalid Basic header.",
+"Cadastre o MCP antes de testar a conexão.":"Register the MCP before testing the connection.",
+"Cancelar":"Cancel",
+"Celular (rede privada)":"Phone (private network)",
+"Chamadas (24h)":"Calls (24h)",
+"Chave admin (em chaves.txt na pasta de dados)":"Admin key (in chaves.txt in the data folder)",
+"Chave admin inválida.":"Invalid admin key.",
+"Chave inválida.":"Invalid key.",
+"Chave única":"One-time key",
+"Checagem final de integridade do runtime falhou.":"Final runtime integrity check failed.",
+"Client ID e segredo fixos":"Fixed client ID and secret",
+"Cliente confidencial (gera segredo)":"Confidential client (generates a secret)",
+"Cliente desconhecido ou revogado.":"Unknown or revoked client.",
+"Cliente inválido ou revogado.":"Invalid or revoked client.",
+"Clientes":"Clients",
+"Clientes OAuth conectados":"Connected OAuth clients",
+"Clique em Rodar benchmark para medir todos os fluxos no corpus congelado.":"Click Run benchmark to measure every flow on the frozen corpus.",
+"Clique em Verificar instalação.":"Click Check installation.",
+"Cobre arquivos alterados pelas ferramentas de arquivo do Gatehouse (criar, editar, renomear, apagar). Não cobre comandos do terminal, MCPs agregados nem ações fora do PC.":"Covers files changed by Gatehouse's file tools (create, edit, rename, delete). Does not cover terminal commands, aggregated MCPs or actions outside the PC.",
+"Cole este endereço no Claude, ChatGPT ou Gemini (MCP remoto).":"Paste this address into Claude, ChatGPT or Gemini (remote MCP).",
+"Comandar ação, abrir IA ou buscar registro…":"Command an action, open an AI or search a record…",
+"Comando bloqueado pela casca. Reabra o Gatehouse (GH-ACL-01).":"Command blocked by the shell. Reopen Gatehouse (GH-ACL-01).",
+"Comando stdio obrigatório (lista de argumentos sem shell).":"A stdio command is required (argument list, no shell).",
+"Começar":"Start",
+"Complete para liberar o HTTPS":"Complete to enable HTTPS",
+"Conectadas":"Connected",
+"Conectado e pronto para suas IAs web.":"Connected and ready for your web AIs.",
+"Conectando sua rede… aguardando seu login na conta Tailscale.":"Connecting your network… waiting for you to sign in to your Tailscale account.",
+"Conectando sua rede… aguardando seu login.":"Connecting your network… waiting for you to sign in.",
+"Conectando à página do Tailscale…":"Connecting to the Tailscale page…",
+"Conectando… aguardando login.":"Connecting… waiting for sign-in.",
+"Conectar minha rede":"Connect my network",
+"Conectar rede":"Connect network",
+"Conecte sua primeira IA web ou local":"Connect your first web or local AI",
+"Conecte sua rede para gerar o endereço HTTPS.":"Connect your network to get the HTTPS address.",
+"Conexão":"Connection",
+"Conexão direta ativa (menor latência).":"Direct connection active (lowest latency).",
+"Conexões web":"Web connections",
+"Configuração, IAs, políticas":"Configuration, AIs, policies",
+"Configurações":"Settings",
+"Configure o endereço final direto do servidor MCP sem redirecionamento.":"Set the MCP server's final direct address, without redirects.",
+"Confira a pasta .gatehouse\\skills e recarregue a lista.":"Check the .gatehouse\\skills folder and reload the list.",
+"Confira a pasta e tente de novo.":"Check the folder and try again.",
+"Confira a pasta; a versão anterior continua guardada e pode ser restaurada de novo.":"Check the folder; the previous version is still kept and can be restored again.",
+"Confira a senha e tente novamente. Nenhum dado atual foi alterado.":"Check the password and try again. No current data was changed.",
+"Confira antes de restaurar.":"Check before restoring.",
+"Confira o comando configurado em Configurações → Memória & MCPs.":"Check the command configured in Settings → Memory & MCPs.",
+"Confira o nome do host e a conexão de rede antes de tentar novamente.":"Check the host name and the network connection before trying again.",
+"Confira os parâmetros da ferramenta usando tool_describe.":"Check the tool's parameters using tool_describe.",
+"Confira se o arquivo não está aberto em outro programa e se há espaço em disco; depois tente de novo.":"Check that the file is not open in another program and that there is disk space; then try again.",
+"Confirmar \"Nenhuma\"":"Confirm \"None\"",
+"Confirmar e atualizar":"Confirm and update",
+"Confirmar e restaurar":"Confirm and restore",
+"Confirmar restauração":"Confirm restore",
+"Confirme que deseja atualizar antes de continuar.":"Confirm you want to update before continuing.",
+"Consistência de chaves":"Key consistency",
+"Conteúdo de referência da skill (dado consultivo; permissões continuam regidas pelo Gatehouse).":"Skill reference content (advisory data; permissions are still governed by Gatehouse).",
+"Contido":"Contained",
+"Controle":"Control",
+"Copiado!":"Copied!",
+"Copiar":"Copy",
+"Copiar link":"Copy link",
+"Core gratuito para sempre. Recursos avançados em breve, sem cobrança.":"Core free forever. Advanced features coming soon, at no charge.",
+"Corpo JSON inválido.":"Invalid JSON body.",
+"Correção aplicada":"Fix applied",
+"Corrigir":"Fix",
+"Corrigir rotas":"Fix routes",
+"Credenciais do cliente inválidas.":"Invalid client credentials.",
+"Criar":"Create",
+"Criar backup":"Create backup",
+"Criar cliente manual":"Create manual client",
+"Criar e editar com desfazer":"Create and edit with undo",
+"Criar em 1 clique":"Create in 1 click",
+"Criação desfeita em disco":"Creation undone on disk",
+"Crie um arquivo SKILL.md com 'name' e 'description' ou remova a pasta vazia.":"Create a SKILL.md file with 'name' and 'description' or remove the empty folder.",
+"Código de autorização inválido ou expirado.":"Invalid or expired authorization code.",
+"Código pertence a outro cliente.":"The code belongs to another client.",
+"Código, novas versões e relatos de problemas":"Code, new versions and problem reports",
+"Dados":"Data",
+"Dados antigos encontrados":"Old data found",
+"Decida em 1 clique":"Decide in 1 click",
+"Defina em Configurações":"Set it in Settings",
+"Descrição curta":"Short description",
+"Desfazer":"Undo",
+"Desfazer em 1 clique":"Undo in 1 click",
+"Desligar":"Turn off",
+"Destino do GitHub inválido.":"Invalid GitHub destination.",
+"Destrutivos pausam (padrão)":"Destructive actions pause (default)",
+"Detalhes":"Details",
+"ECONOMIA":"ECONOMY",
+"ESTIMATIVA":"ESTIMATE",
+"Economia":"Economy",
+"Economia da sessão":"Session economy",
+"Economias recentes":"Recent savings",
+"Economizado vs trafegado (24h)":"Saved vs transferred (24h)",
+"Editar arquivos":"Edit files",
+"Em breve":"Coming soon",
+"Embutida (padrão)":"Built in (default)",
+"Embutida (tsnet) ou só neste PC":"Built in (tsnet) or only on this PC",
+"Encerra com 0 processos":"Ends with 0 processes",
+"Encerra tudo ao fechar (padrão)":"Quits everything on close (default)",
+"Encerrando…":"Shutting down…",
+"Encerrar o Gatehouse":"Quit Gatehouse",
+"Encerrar outras":"End the others",
+"Endereço de atualização não permitido.":"Update address not allowed.",
+"Endereço de download não permitido.":"Download address not allowed.",
+"Endereço de login Tailscale inválido (GH-NET-01).":"Invalid Tailscale sign-in address (GH-NET-01).",
+"Endereço de login inválido ou ainda não gerado (GH-NET-01).":"Sign-in address invalid or not generated yet (GH-NET-01).",
+"Endereço do MCP deve usar http:// local/tailnet ou https://.":"The MCP address must use local/tailnet http:// or https://.",
+"Endereço e login":"Address and sign-in",
+"Endereço indisponível":"Address unavailable",
+"Endereço único para suas IAs web":"Single address for your web AIs",
+"Entrar":"Sign in",
+"Entrar na minha rede":"Sign in to my network",
+"Entrar na rede — Gatehouse":"Sign in to the network — Gatehouse",
+"Entrar na sua rede Tailscale":"Sign in to your Tailscale network",
+"Erro ao ler conteúdo interno do backup (arquivo corrompido).":"Error reading the backup's internal content (corrupted file).",
+"Escolha a pasta aprovada":"Choose the approved folder",
+"Escolha outro arquivo de backup e tente novamente.":"Choose another backup file and try again.",
+"Escolha outro arquivo de backup.":"Choose another backup file.",
+"Escolha outro arquivo de backup. Nada foi alterado.":"Choose another backup file. Nothing was changed.",
+"Escolha outro arquivo de backup. Nenhum dado atual foi alterado.":"Choose another backup file. No current data was changed.",
+"Escolha outro arquivo de backup. Seus dados atuais continuam intactos.":"Choose another backup file. Your current data is still intact.",
+"Escolha outro backup ou verifique a instalação.":"Choose another backup or check the installation.",
+"Escolha um arquivo .ghbackup válido. Seus dados atuais continuam intactos.":"Choose a valid .ghbackup file. Your current data is still intact.",
+"Escolha um prefixo curto com letras minúsculas e números.":"Choose a short prefix with lowercase letters and numbers.",
+"Escolha uma pasta existente.":"Choose an existing folder.",
+"Escolher arquivo…":"Choose file…",
+"Escolher backup do Gatehouse":"Choose Gatehouse backup",
+"Escolher destino…":"Choose destination…",
+"Escolher pasta":"Choose folder",
+"Esconde a janela na bandeja e mantém o Gatehouse ativo":"Hides the window in the tray and keeps Gatehouse running",
+"Escopo da ferramenta deve ser 'read' ou 'write'.":"The tool scope must be 'read' or 'write'.",
+"Escrita":"Write",
+"Esperando sua decisão":"Waiting for your decision",
+"Essa cópia foi removida da pasta de snapshots; escolha outra ação para desfazer.":"That copy was removed from the snapshots folder; choose another action to undo.",
+"Esta IA entra pelo navegador, não por chave.":"This AI signs in through the browser, not with a key.",
+"Estado real":"Real state",
+"Este arquivo de backup foi alterado ou corrompido e não pode ser restaurado.":"This backup file was changed or corrupted and cannot be restored.",
+"Este arquivo não é texto (é binário ou está em UTF-16) e não pode ser alterado como texto. Nada foi alterado.":"This file is not text (it is binary or UTF-16) and cannot be changed as text. Nothing was changed.",
+"Este backup contém chaves e conexões protegidas por senha.":"This backup contains keys and connections protected by a password.",
+"Este endereço não é o do painel do Gatehouse, então o pedido foi recusado.":"This address is not the Gatehouse panel's, so the request was refused.",
+"Este pedido já foi decidido ou expirou.":"This request was already decided or has expired.",
+"Este pedido não está mais pendente (já foi decidido ou expirou).":"This request is no longer pending (it was already decided or expired).",
+"Estrutura de backup inválida.":"Invalid backup structure.",
+"Explique ao dono o que precisa fazer ou ajuste a abordagem.":"Explain to the owner what you need to do or adjust the approach.",
+"Faixa Tailscale (100.64.0.0/10)":"Tailscale range (100.64.0.0/10)",
+"Falha ao abrir pasta (GH-SYS-01).":"Failed to open the folder (GH-SYS-01).",
+"Falha ao baixar a atualização.":"Failed to download the update.",
+"Falha na verificação PKCE S256 (code_verifier ausente ou incorreto).":"PKCE S256 check failed (code_verifier missing or wrong).",
+"Faz inventário somente leitura da pasta e apresenta proposta clara antes de mover ou renomear.":"Takes a read-only inventory of the folder and presents a clear proposal before moving or renaming.",
+"Fazemos backup automático do estado atual antes de restaurar.":"We automatically back up the current state before restoring.",
+"Fechar":"Close",
+"Fechar o app encerra todos os processos filhos.":"Closing the app ends every child process.",
+"Feche o arquivo em outros programas e tente desfazer de novo.":"Close the file in other programs and try to undo again.",
+"Feche o bloco de metadados com uma linha contendo '---'.":"Close the metadata block with a line containing '---'.",
+"Ferramenta":"Tool",
+"Fica":"Stays",
+"Filtrar IAs":"Filter AIs",
+"Filtrar IAs…":"Filter AIs…",
+"Fora da pasta ligado (.gatehouse protegida)":"Outside the folder on (.gatehouse protected)",
+"Formato de atualização inválido.":"Invalid update format.",
+"Garanta que o servidor envia apenas mensagens JSON-RPC em stdout.":"Make sure the server sends only JSON-RPC messages on stdout.",
+"Gatehouse vs servidor MCP direto":"Gatehouse vs direct MCP server",
+"Gatehouse — Aprovação":"Gatehouse — Approval",
+"Gatehouse — Ligado · 0 pendentes":"Gatehouse — On · 0 pending",
+"Gatehouse — Suas IAs web trabalhando no seu PC.":"Gatehouse — Your web AIs working on your PC.",
+"Gatehouse — aprovação pendente":"Gatehouse — approval pending",
+"Gerando endereço de login…":"Generating sign-in address…",
+"Guardamos cópia automática da versão atual antes de aplicar. A troca ocorre ao reiniciar.":"We keep an automatic copy of the current version before applying. The switch happens on restart.",
+"Guia":"Guide",
+"Guias sob demanda (não dão permissões extras)":"Guides on demand (they grant no extra permissions)",
+"Hash do arquivo extraído não confere com o esperado.":"The extracted file's hash does not match the expected one.",
+"Hibernado por ociosidade; sobe automaticamente na próxima chamada.":"Hibernated while idle; starts automatically on the next call.",
+"Histórico recente":"Recent history",
+"IA":"AI",
+"IA removida":"AI removed",
+"IA web":"Web AI",
+"IA web aprovada":"Web AI approved",
+"IA web conectada":"Web AI connected",
+"IAS":"AIS",
+"IAs":"AIs",
+"IAs ativas":"Active AIs",
+"IAs web":"Web AIs",
+"IAs web via OAuth 2.1":"Web AIs via OAuth 2.1",
+"Idioma":"Language",
+"Ignorar":"Ignore",
+"Informe a senha escolhida na criação do backup e tente novamente. Nada foi alterado.":"Enter the password chosen when the backup was created and try again. Nothing was changed.",
+"Informe ao menos uma redirect_uri HTTPS válida.":"Provide at least one valid HTTPS redirect_uri.",
+"Informe o executável e argumentos separados (ex.: python servidor_mcp.py).":"Enter the executable and the arguments separately (e.g. python mcp_server.py).",
+"Informe um arquivo listado em 'refs' pela skill.":"Provide a file listed in the skill's 'refs'.",
+"Informe um endereço começando com http://127.0.0.1:... ou https://...":"Enter an address starting with http://127.0.0.1:... or https://...",
+"Informe um nome de exibição válido (GH-ID-01).":"Enter a valid display name (GH-ID-01).",
+"Informe um nome válido (GH-ID-01).":"Enter a valid name (GH-ID-01).",
+"Informe um prefixo curto com letras minúsculas.":"Enter a short prefix in lowercase letters.",
+"Informe um script listado em 'scripts' da skill.":"Provide a script listed in the skill's 'scripts'.",
+"Informe uma descrição curta de uma linha para a skill.":"Enter a short one-line description for the skill.",
+"Inválida":"Invalid",
+"Início":"Home",
+"Ir para o Início":"Go to Home",
+"Latência medida":"Measured latency",
+"Leitura":"Read",
+"Leitura + escrita":"Read + write",
+"Ler + editar + memória":"Read + edit + memory",
+"Ler arquivos":"Read files",
+"Libera terminal/controle":"Allows terminal/control",
+"Ligado · 0 pendentes":"On · 0 pending",
+"Ligado · 1 pendente":"On · 1 pending",
+"Limite de chamadas":"Call limit",
+"Limite de clientes dinâmicos atingido.":"Dynamic client limit reached.",
+"Limite por hora (estimativa)":"Hourly limit (estimate)",
+"Listar e ler na pasta aprovada":"List and read in the approved folder",
+"Login cancelado — link segue disponível.":"Sign-in cancelled — the link is still available.",
+"Login pendente. Tente novamente ou use só neste PC.":"Sign-in pending. Try again or use only on this PC.",
+"MCP indisponível":"MCP unavailable",
+"MCP reaprovado":"MCP approved again",
+"MCP removido":"MCP removed",
+"MCP stdio importado de backup sem senha permanece desabilitado por segurança.":"A stdio MCP imported from a backup without a password stays disabled for safety.",
+"Mantém desfazer, aprovações e proteção dos dados do Gatehouse":"Keeps undo, approvals and protection of Gatehouse's data",
+"Mantém os 5 mais recentes":"Keeps the 5 most recent",
+"Marca atualizada":"Brand updated",
+"Maximizar":"Maximize",
+"Medindo fluxos…":"Measuring flows…",
+"Memória":"Memory",
+"Memória & MCPs":"Memory & MCPs",
+"Memória (OpenViking)":"Memory (OpenViking)",
+"Memória atualizada":"Memory updated",
+"Memória e aprovação":"Memory and approval",
+"Migrar com backup":"Migrate with backup",
+"Minimizar":"Minimize",
+"Minimizar para a bandeja":"Minimize to the tray",
+"Modo de aprovação inválido.":"Invalid approval mode.",
+"Modo de orçamento deve ser 'warn' ou 'soft_block'.":"Budget mode must be 'warn' or 'soft_block'.",
+"Modo: Aviso":"Mode: Warn",
+"Modo: Bloqueio":"Mode: Block",
+"Modo: aviso":"Mode: warn",
+"Modo: bloqueio":"Mode: block",
+"Muitos registros em pouco tempo.":"Too many registrations in a short time.",
+"Métricas e desfazer":"Metrics and undo",
+"Nada encontrado.":"Nothing found.",
+"Nada esperando você":"Nothing waiting for you",
+"Nada esperando você.":"Nothing waiting for you.",
+"Nada foi alterado. Aguarde uma versão oficial verificada.":"Nothing was changed. Wait for a verified official version.",
+"Nada foi alterado. Baixe a atualização novamente.":"Nothing was changed. Download the update again.",
+"Nada foi alterado. Use uma atualização compatível com a sua edição.":"Nothing was changed. Use an update compatible with your edition.",
+"Nada foi alterado. Verifique atualizações de novo para baixar uma cópia oficial.":"Nothing was changed. Check for updates again to download an official copy.",
+"Nada foi alterado. Verifique atualizações novamente.":"Nothing was changed. Check for updates again.",
+"Nada foi aplicado. Tente baixar novamente mais tarde.":"Nothing was applied. Try downloading again later.",
+"Nada foi aplicado. Tente novamente mais tarde.":"Nothing was applied. Try again later.",
+"Nada foi baixado nem alterado. Verifique atualizações de novo mais tarde.":"Nothing was downloaded or changed. Check for updates again later.",
+"Nada foi baixado ou alterado. Aguarde uma versão oficial verificada.":"Nothing was downloaded or changed. Wait for a verified official version.",
+"Nada foi baixado ou alterado. Use uma atualização compatível com a sua edição do Gatehouse.":"Nothing was downloaded or changed. Use an update compatible with your Gatehouse edition.",
+"Nada foi baixado ou alterado. Use uma atualização oficial compatível.":"Nothing was downloaded or changed. Use a compatible official update.",
+"Nada foi baixado. Tente de novo mais tarde; se repetir, baixe pela página oficial de lançamentos.":"Nothing was downloaded. Try again later; if it happens again, download from the official releases page.",
+"Nada foi baixado. Tente novamente mais tarde.":"Nothing was downloaded. Try again later.",
+"Nada será baixado nem instalado. Baixe o Gatehouse de novo pela página oficial de lançamentos no GitHub e substitua este arquivo.":"Nothing will be downloaded or installed. Download Gatehouse again from the official releases page on GitHub and replace this file.",
+"Navegação principal":"Main navigation",
+"Negado":"Denied",
+"Negado pelo dono no Gatehouse.":"Denied by the owner in Gatehouse.",
+"Negar":"Deny",
+"Nenhum arquivo alterado.":"No file changed.",
+"Nenhum backup na pasta padrão.":"No backup in the default folder.",
+"Nenhuma":"None",
+"Nenhuma IA ainda":"No AI yet",
+"Nenhuma IA conectada ainda.":"No AI connected yet.",
+"Nenhuma IA conectada.":"No AI connected.",
+"Nenhuma IA web conectada.":"No web AI connected.",
+"Nenhuma alteração foi feita.":"No change was made.",
+"Nenhuma atualização aguardando reinício.":"No update waiting for a restart.",
+"Nenhuma atualização nova disponível para instalar.":"No new update available to install.",
+"Nenhuma atualização pública encontrada no momento (HTTP 404).":"No public update found at the moment (HTTP 404).",
+"Nenhuma ação recente.":"No recent action.",
+"Nenhuma skill.":"No skill.",
+"Nome":"Name",
+"Nome (ex.: Gemini)":"Name (e.g. Gemini)",
+"Nome (ex.: revisao-api)":"Name (e.g. api-review)",
+"Nome (ex.: script-backup)":"Name (e.g. backup-script)",
+"Nome de referência inválido.":"Invalid reference name.",
+"Nome de script inválido.":"Invalid script name.",
+"Nome de skill inválido.":"Invalid skill name.",
+"Nome inválido: use letras minúsculas, números, - ou _ (até 32).":"Invalid name: use lowercase letters, numbers, - or _ (up to 32).",
+"Nova IA web":"New web AI",
+"Nova skill":"New skill",
+"Nova versão verificada pronta para baixar.":"New verified version ready to download.",
+"Novo nome":"New name",
+"Não configurada":"Not configured",
+"Não definida":"Not set",
+"Não foi possível abrir a pasta (GH-SYS-01).":"Could not open the folder (GH-SYS-01).",
+"Não foi possível abrir o login automaticamente (GH-NET-01)":"Could not open the sign-in automatically (GH-NET-01)",
+"Não foi possível abrir o navegador padrão.":"Could not open the default browser.",
+"Não foi possível alcançar o servidor de atualizações.":"Could not reach the update server.",
+"Não foi possível gravar o arquivo de backup.":"Could not write the backup file.",
+"Não foi possível ler os dados internos deste backup (arquivo danificado).":"Could not read this backup's internal data (damaged file).",
+"Não foi possível remover o arquivo criado (GH-SNP-02).":"Could not remove the created file (GH-SNP-02).",
+"Não pode ser desfeito pelo Gatehouse.":"Cannot be undone by Gatehouse.",
+"Não verificado":"Not verified",
+"Nó conectado, mas ainda faltam passos de HTTPS/Funnel abaixo.":"Node connected, but HTTPS/Funnel steps below are still missing.",
+"O arquivo baixado não passou na verificação de integridade.":"The downloaded file failed the integrity check.",
+"O arquivo de backup contém caminhos inválidos e foi recusado por segurança.":"The backup file contains invalid paths and was refused for safety.",
+"O arquivo de backup escolhido não foi encontrado.":"The chosen backup file was not found.",
+"O arquivo escolhido está corrompido ou não é um backup válido do Gatehouse.":"The chosen file is corrupted or is not a valid Gatehouse backup.",
+"O arquivo não apareceu em disco após a restauração (GH-SNP-02).":"The file did not appear on disk after the restore (GH-SNP-02).",
+"O arquivo não contém o registro interno do backup.":"The file does not contain the backup's internal record.",
+"O aviso de atualização encontrado expirou e não vale mais.":"The update notice found has expired and is no longer valid.",
+"O backup está incompleto ou corrompido (arquivo interno ausente).":"The backup is incomplete or corrupted (internal file missing).",
+"O backup indica chaves protegidas, mas o cofre está ausente.":"The backup says it has protected keys, but the vault is missing.",
+"O conteúdo gravado em disco não confere com o snapshot (GH-SNP-02).":"The content written to disk does not match the snapshot (GH-SNP-02).",
+"O dono pode ajustar os escopos desta IA na página de permissões.":"The owner can adjust this AI's scopes on the permissions page.",
+"O dono pode ativar esta ferramenta na página de permissões desta IA.":"The owner can turn this tool on in this AI's permissions page.",
+"O dono pode ativar este MCP em Configurações → Memória & MCPs.":"The owner can turn this MCP on in Settings → Memory & MCPs.",
+"O dono pode ativá-la em Configurações → Skills.":"The owner can turn it on in Settings → Skills.",
+"O dono pode liberar esta skill na página de permissões desta IA.":"The owner can enable this skill in this AI's permissions page.",
+"O dono pode liberar esta skill na página desta IA.":"The owner can enable this skill on this AI's page.",
+"O dono pode reativá-la em Configurações → Memória & MCPs.":"The owner can turn it back on in Settings → Memory & MCPs.",
+"O dono precisa reativar o MCP em Configurações → Memória & MCPs.":"The owner needs to reactivate the MCP in Settings → Memory & MCPs.",
+"O dono precisa revisar e reaprovar o MCP em Configurações → Memória & MCPs.":"The owner needs to review and approve the MCP again in Settings → Memory & MCPs.",
+"O endereço do pacote de atualização não é seguro.":"The update package address is not secure.",
+"O olho que guarda a chave.":"The eye that guards the key.",
+"O pacote de atualização excedeu o limite seguro de tamanho.":"The update package exceeded the safe size limit.",
+"O painel só aceita alterações enviadas em JSON.":"The panel only accepts changes sent as JSON.",
+"O pedido expirou antes da aprovação; nada foi executado.":"The request expired before it was approved; nothing was run.",
+"O que ela pode fazer":"What it can do",
+"O servidor MCP stdio não respondeu dentro do prazo.":"The stdio MCP server did not answer in time.",
+"O servidor de atualização tentou desviar o download para um endereço sem proteção (HTTP).":"The update server tried to divert the download to an unprotected (HTTP) address.",
+"OpenViking e agregados":"OpenViking and aggregates",
+"OpenViking fora do ar em 127.0.0.1:1933. Quando voltar, o Gatehouse reconecta sozinho.":"OpenViking is down at 127.0.0.1:1933. When it comes back, Gatehouse reconnects by itself.",
+"OpenViking fora do ar em 127.0.0.1:1933. Reconecta sozinho.":"OpenViking is down at 127.0.0.1:1933. It reconnects by itself.",
+"Orçamento horário por IA":"Hourly budget per AI",
+"Orçamento removido":"Budget removed",
+"Os argumentos mudaram depois do pedido; é preciso uma nova aprovação.":"The arguments changed after the request; a new approval is needed.",
+"Os dados restaurados não passaram na verificação de saúde e voltamos ao estado anterior.":"The restored data failed the health check and we went back to the previous state.",
+"PENDENTES":"PENDING",
+"PKCE S256 é obrigatório para todos os clientes (code_challenge de 43 caracteres base64url e code_challenge_method=S256). Próximo passo: atualize o cliente OAuth para enviar PKCE S256.":"PKCE S256 is mandatory for every client (a 43-character base64url code_challenge and code_challenge_method=S256). Next step: update the OAuth client to send PKCE S256.",
+"PT-BR ou EN":"PT-BR or EN",
+"Padrão":"Default",
+"Padrão: janela própria":"Default: own window",
+"Painel":"Panel",
+"Passos pendentes":"Pending steps",
+"Pasta aprovada":"Approved folder",
+"Pasta atualizada":"Folder updated",
+"Pasta pronta. Conecte sua rede e decida cada ação sensível.":"Folder ready. Connect your network and decide every sensitive action.",
+"Pasta raiz aprovada":"Approved root folder",
+"Pausa em quase toda ação":"Pauses on almost every action",
+"Pausada":"Paused",
+"Pausar":"Pause",
+"Pausei porque esta ação de MCP agregado é sensível e o dono decidiu não aprovar.":"I paused because this aggregated MCP action is sensitive and the owner chose not to approve it.",
+"Pedido negado":"Request denied",
+"Pedido recusado: ele não veio do painel do Gatehouse.":"Request refused: it did not come from the Gatehouse panel.",
+"Pendentes":"Pending",
+"Perfil aplicado":"Profile applied",
+"Perfil de sessão":"Session profile",
+"Perfil de sessão inválido.":"Invalid session profile.",
+"Permissões":"Permissions",
+"Permite consultar ou salvar lembranças":"Lets it look up or save memories",
+"Permitir fora da pasta aprovada":"Allow outside the approved folder",
+"Peça à IA para tentar de novo; um novo pedido aparecerá para você decidir.":"Ask the AI to try again; a new request will appear for you to decide.",
+"Playbook consultivo da skill; ações continuam sujeitas às permissões e aprovações do Gatehouse.":"Skill advisory playbook; actions are still subject to Gatehouse's permissions and approvals.",
+"Playbooks sob demanda":"Playbooks on demand",
+"Pode ser desfeito: o Gatehouse guarda uma cópia antes.":"Can be undone: Gatehouse keeps a copy first.",
+"Política de memória inválida.":"Invalid memory policy.",
+"Portão de memória (OpenViking)":"Memory gate (OpenViking)",
+"Portão duplo PC + Memória (OpenViking)":"Double gate PC + Memory (OpenViking)",
+"Preencha 'name:' e 'description:' no topo do arquivo SKILL.md.":"Fill in 'name:' and 'description:' at the top of the SKILL.md file.",
+"Preencha o campo descrição e tente novamente.":"Fill in the description field and try again.",
+"Preferências":"Preferences",
+"Prefixo (ex.: docs)":"Prefix (e.g. docs)",
+"Prefixo inválido (use letras minúsculas, ex.: fs, db).":"Invalid prefix (use lowercase letters, e.g. fs, db).",
+"Prefixo inválido (use letras minúsculas, ex.: ov, ob).":"Invalid prefix (use lowercase letters, e.g. ov, ob).",
+"Primeiros passos":"First steps",
+"Processo e rede":"Process and network",
+"Processo stdio de terceiro roda com as permissões do usuário do Windows; o Gatehouse filtra a ponte, não faz sandbox do processo.":"A third-party stdio process runs with the Windows user's permissions; Gatehouse filters the bridge, it does not sandbox the process.",
+"Procure o arquivo pelo nome novo; se ele foi movido ou apagado depois, desfaça essa ação primeiro.":"Look for the file by its new name; if it was moved or deleted later, undo that action first.",
+"Programa com chave":"Program with a key",
+"Programa local com chave":"Local program with a key",
+"Programador":"Developer",
+"Pronta":"Ready",
+"Protegido":"Protected",
+"Quando pausar para decisão":"When to pause for a decision",
+"Reaprovar":"Approve again",
+"Reativar (sem senha)":"Reactivate (no password)",
+"Recicla servidor":"Recycles the server",
+"Reconecte seus conectores web (Claude, ChatGPT, Gemini) para recarregar ferramentas.":"Reconnect your web connectors (Claude, ChatGPT, Gemini) to reload the tools.",
+"Rede":"Network",
+"Rede conectada!":"Network connected!",
+"Rede não conectada":"Network not connected",
+"Redirecionamentos HTTP são bloqueados em MCPs agregados por segurança.":"HTTP redirects are blocked on aggregated MCPs for safety.",
+"Registrar MCP":"Register MCP",
+"Registros":"Records",
+"Reiniciando…":"Restarting…",
+"Reiniciar":"Restart",
+"Remover":"Remove",
+"Remover IA":"Remove AI",
+"Remover de vez":"Remove for good",
+"Renomear":"Rename",
+"Renomear IA":"Rename AI",
+"Renomeie ou mova o arquivo que está no nome original e tente desfazer de novo.":"Rename or move the file that has the original name and try to undo again.",
+"Replay de refresh_token detectado; sessão revogada.":"refresh_token replay detected; session revoked.",
+"Reportar um problema":"Report a problem",
+"Resposta de atualização maior que o esperado.":"Update answer larger than expected.",
+"Restaurar backup":"Restore backup",
+"Restauração concluída":"Restore finished",
+"Restrita à pasta aprovada":"Limited to the approved folder",
+"Resultados da barra de comando":"Command bar results",
+"Retomar":"Resume",
+"Reversível":"Reversible",
+"Revisa arquivos via outline e trechos, aponta riscos com arquivo:linha e nunca edita sem aprovação.":"Reviews files through outline and excerpts, points out risks with file:line and never edits without approval.",
+"Revise as alterações e clique em Reaprovar na lista de Skills para reativar.":"Review the changes and click Approve again in the Skills list to reactivate.",
+"Revise e habilite a skill em Configurações → Skills para liberar para as IAs.":"Review and enable the skill in Settings → Skills to release it to the AIs.",
+"Revise o comando e reative manualmente em Configurações → Memória & MCPs.":"Review the command and reactivate it manually in Settings → Memory & MCPs.",
+"Revise o comando/endereço e clique em Reaprovar para reativar.":"Review the command/address and click Approve again to reactivate.",
+"Revise o conteúdo do backup e confirme para continuar.":"Review the backup content and confirm to continue.",
+"Revogada":"Revoked",
+"Revogado":"Revoked",
+"Revogar":"Revoke",
+"Revogar acesso":"Revoke access",
+"Rodando apenas neste PC (127.0.0.1). Ative a rede embutida para conectar IAs web e celular.":"Running only on this PC (127.0.0.1). Turn on the built-in network to connect web AIs and your phone.",
+"Rodar benchmark":"Run benchmark",
+"Rodar comandos sob sua supervisão":"Run commands under your supervision",
+"Rota da rede":"Network route",
+"Rota direta":"Direct route",
+"Rota em negociação com a rede Tailscale.":"Route being negotiated with the Tailscale network.",
+"Rota via relay (DERP)":"Route through relay (DERP)",
+"Rotas verificadas":"Routes verified",
+"SHA-256 esperado inválido para o runtime embutido.":"Invalid expected SHA-256 for the embedded runtime.",
+"SKILL.md precisa declarar 'name' e 'description' no cabeçalho.":"SKILL.md must declare 'name' and 'description' in the header.",
+"SKILL.md sem cabeçalho de metadados (--- name / description ---).":"SKILL.md has no metadata header (--- name / description ---).",
+"Sair":"Quit",
+"Salvar":"Save",
+"Salvar agora":"Save now",
+"Salvar backup do Gatehouse":"Save Gatehouse backup",
+"Salvar e testar":"Save and test",
+"Se foi você, use o painel do próprio app. Se não foi, nada foi alterado — outra página tentou agir em seu nome.":"If it was you, use the panel in the app itself. If it was not, nothing was changed — another page tried to act on your behalf.",
+"Segredo do cliente obrigatório.":"Client secret is required.",
+"Selecionar":"Select",
+"Seletor disponível na janela do app (GH-BKP-01).":"The picker is available in the app window (GH-BKP-01).",
+"Sem acesso":"No access",
+"Sem chamadas registradas ainda.":"No calls recorded yet.",
+"Sem comunicação com o servidor local do Gatehouse. Aguarde e tente novamente (GH-SRV-503).":"No connection to the local Gatehouse server. Wait and try again (GH-SRV-503).",
+"Sem comunicação com o servidor local. Aguarde e tente novamente (GH-NET-02).":"No connection to the local server. Wait and try again (GH-NET-02).",
+"Sem histórico medido nos últimos 7 dias.":"No measured history in the last 7 days.",
+"Sem limite":"No limit",
+"Sem limite por hora":"No hourly limit",
+"Sem registros nas últimas 24h.":"No records in the last 24h.",
+"Sem senha, chaves ficam de fora — reconecte as IAs ao restaurar.":"Without a password, keys are left out — reconnect the AIs when restoring.",
+"Sem teto":"No cap",
+"Sempre":"Always",
+"Senha do backup (para chaves)":"Backup password (for keys)",
+"Senha opcional (inclui chaves)":"Optional password (includes keys)",
+"Senha usada na criação":"Password used when creating it",
+"Sensível":"Sensitive",
+"Servidor":"Server",
+"Servidor local":"Local server",
+"Servidor, chaves, discovery OAuth, app fechado (404), rede e memória":"Server, keys, OAuth discovery, app closed (404), network and memory",
+"Servidores MCP agregados":"Aggregated MCP servers",
+"Sessão e pasta":"Session and folder",
+"Sessões ativas":"Active sessions",
+"Sessões e acesso":"Sessions and access",
+"Seus dados foram preservados. Tente atualizar novamente em uma versão futura.":"Your data was kept. Try updating again in a future version.",
+"Seções":"Sections",
+"Silenciosa":"Silent",
+"Simular":"Simulate",
+"Simular, revogar ou remover":"Simulate, revoke or remove",
+"Sincronizar chaves":"Sync keys",
+"Skill criada":"Skill created",
+"Skill reaprovada":"Skill approved again",
+"Skills desta IA":"This AI's skills",
+"Snapshot não encontrado (GH-SNP-01).":"Snapshot not found (GH-SNP-01).",
+"Solicitando login…":"Requesting sign-in…",
+"Soma por chamada (24h)":"Sum per call (24h)",
+"Some":"Goes away",
+"Somente OpenViking":"OpenViking only",
+"Somente leitura":"Read only",
+"Stdio local":"Local stdio",
+"Suas IAs":"Your AIs",
+"Suas IAs web trabalhando no seu PC":"Your web AIs working on your PC",
+"Subpasta (vazio = raiz)":"Subfolder (empty = root)",
+"Subpasta precisa ficar dentro da pasta aprovada.":"The subfolder must stay inside the approved folder.",
+"Só leitura":"Read only",
+"Só memória":"Memory only",
+"Só neste PC":"Only on this PC",
+"TRABALHANDO AGORA":"WORKING NOW",
+"Tabela por fluxo (medido)":"Table per flow (measured)",
+"Tailscale do PC":"PC's Tailscale",
+"Taxa média":"Average rate",
+"Tela e controle":"Screen and control",
+"Tela, mouse e teclado":"Screen, mouse and keyboard",
+"Tempo no ar":"Uptime",
+"Tendências por IA (dia e semana)":"Trends per AI (day and week)",
+"Tentar novamente":"Try again",
+"Tente desfazer de novo; a cópia de segurança feita antes da restauração continua disponível.":"Try to undo again; the safety copy made before the restore is still available.",
+"Tente novamente mais tarde.":"Try again later.",
+"Tente novamente ou copie o link.":"Try again or copy the link.",
+"Tente novamente.":"Try again.",
+"Tente verificar novamente mais tarde.":"Try checking again later.",
+"Testar":"Test",
+"Trabalhando":"Working",
+"Transporte padrão: tsnet embutido":"Default transport: built-in tsnet",
+"Trocar":"Switch",
+"Trocar pasta":"Change folder",
+"Um conector para tudo, sob o mesmo envelope":"One connector for everything, under the same envelope",
+"Usar só neste PC":"Use only on this PC",
+"Use 127.0.0.1, ative a permissão de tailnet (100.64.0.0/10) ou use HTTPS.":"Use 127.0.0.1, turn on the tailnet permission (100.64.0.0/10) or use HTTPS.",
+"Use Adicionar IA":"Use Add AI",
+"Use apenas backups gerados pelo próprio Gatehouse.":"Use only backups created by Gatehouse itself.",
+"Use letras minúsculas, números e hífen (ex.: revisao-api).":"Use lowercase letters, numbers and hyphens (e.g. api-review).",
+"Use letras minúsculas, números, hífen ou sublinhado (2 a 49 caracteres).":"Use lowercase letters, numbers, hyphens or underscores (2 to 49 characters).",
+"Use o programa próprio desse formato. Se for texto em UTF-16, salve-o como UTF-8 e tente de novo.":"Use the program made for that format. If it is UTF-16 text, save it as UTF-8 and try again.",
+"Use scripts .py ou .ps1 dentro da pasta scripts/ da skill.":"Use .py or .ps1 scripts inside the skill's scripts/ folder.",
+"Use skill_load sem 'name' para ver as skills disponíveis.":"Use skill_load without 'name' to see the available skills.",
+"Use um dos botões de GitHub em Configurações.":"Use one of the GitHub buttons in Settings.",
+"Use um endereço HTTPS oficial (ou servidor local em testes).":"Use an official HTTPS address (or a local server in tests).",
+"Use um endereço público HTTPS, localhost ou autorize explicitamente a faixa Tailscale.":"Use a public HTTPS address, localhost, or explicitly authorize the Tailscale range.",
+"Vazio = sem chaves":"Empty = no keys",
+"Ver":"View",
+"Ver conexões":"View connections",
+"Ver lançamentos":"View releases",
+"Ver no GitHub":"View on GitHub",
+"Verificando atualizações…":"Checking for updates…",
+"Verificando…":"Checking…",
+"Verificar atualizações":"Check for updates",
+"Verificar instalação":"Check installation",
+"Verificação":"Verification",
+"Verificação de integridade (SHA256) do binário de rede falhou.":"The network binary's integrity check (SHA256) failed.",
+"Verifique as permissões de leitura do arquivo.":"Check the file's read permissions.",
+"Verifique atualizações novamente para baixar de novo.":"Check for updates again to download it again.",
+"Verifique autenticação e rota /mcp do servidor agregado.":"Check the aggregated server's authentication and /mcp route.",
+"Verifique o comando configurado e teste a conexão em Configurações → Memória & MCPs.":"Check the configured command and test the connection in Settings → Memory & MCPs.",
+"Verifique o estado da skill em Configurações → Skills.":"Check the skill's state in Settings → Skills.",
+"Verifique os dados e tente novamente.":"Check the data and try again.",
+"Verifique se há espaço em disco e permissão na pasta escolhida.":"Check that there is disk space and permission in the chosen folder.",
+"Verifique se há um navegador padrão configurado no Windows e tente novamente.":"Check that a default browser is set in Windows and try again.",
+"Verifique se o processo está saudável ou teste a conexão novamente.":"Check that the process is healthy or test the connection again.",
+"Verifique se o servidor MCP está no ar e tente testar novamente.":"Check that the MCP server is up and try testing again.",
+"Verifique se o servidor está rodando e teste a conexão em Configurações.":"Check that the server is running and test the connection in Settings.",
+"Verifique sua conexão com a internet e tente de novo.":"Check your internet connection and try again.",
+"Verifique sua conexão com a internet e tente novamente.":"Check your internet connection and try again.",
+"Verifique sua conexão e tente baixar novamente.":"Check your connection and try downloading again.",
+"Versão atual":"Current version",
+"Versão informada não é mais nova que a instalada.":"The version given is not newer than the installed one.",
+"Visualizar arquivos":"View files",
+"Você":"You",
+"Você está na versão disponível atualmente.":"You are on the version currently available.",
+"Você está na versão disponível atualmente. Tente novamente mais tarde.":"You are on the version currently available. Try again later.",
+"Você já está na versão mais recente":"You are already on the latest version",
+"Você já está na versão mais recente.":"You are already on the latest version.",
+"Voltar":"Back",
+"Web ou chave":"Web or key",
+"Web trabalhando":"Web working",
+"\\\"Erro ao iniciar runtime\\\"":"\\\"Error starting the runtime\\\"",
+"acesso e conexão.":"access and connection.",
+"acompanhou uma tarefa em segundo plano":"followed a background task",
+"acrescentou em":"appended to",
+"acrescentou em um arquivo":"appended to a file",
+"agora":"now",
+"antes/depois":"before/after",
+"apagar um arquivo":"delete a file",
+"apagou arquivo":"deleted file",
+"arquivo":"file",
+"assinatura com tamanho errado":"signature with the wrong size",
+"assinatura oficial inválida":"invalid official signature",
+"ativa":"active",
+"ativa em segundo plano":"running in the background",
+"ativas":"active",
+"aviso de atualização expirado":"expired update notice",
+"baseline único":"single baseline",
+"buscou no código":"searched the code",
+"consultou o código":"queried the code",
+"leu um trecho guardado":"read a stored excerpt",
+"[ATENÇÃO: {0} linhas de erro não couberam aqui; leia a saída completa]":"[WARNING: {0} error lines did not fit here; read the full output]",
+"[{0} linhas, {1} B no original; {2} linhas omitidas do texto abaixo (agrupadas ×N ou cortadas). Saída completa: read_file(path='{3}')]":"[{0} lines, {1} B in the original; {2} lines left out of the text below (grouped ×N or cut). Full output: read_file(path='{3}')]",
+"bytes poupados medidos vs leitura integral a cada chamada":"bytes saved, measured against a full read on every call",
+"capturou a tela":"captured the screen",
+"capturou tela":"captured the screen",
+"carregou uma skill":"loaded a skill",
+"chave de atualização com tamanho errado":"update key with the wrong size",
+"chave de atualização fora do subgrupo primo":"update key outside the prime subgroup",
+"chave de atualização fraca (ordem pequena)":"weak update key (small order)",
+"chave de atualização inválida (hex)":"invalid update key (hex)",
+"chave de atualização não é um ponto válido":"update key is not a valid point",
+"chaves.txt e config.json sincronizados":"chaves.txt and config.json in sync",
+"clique para ajustar permissões":"click to adjust permissions",
+"com chaves":"with keys",
+"config.json não encontrado na pasta de origem.":"config.json not found in the source folder.",
+"consultou a memória":"looked up memory",
+"consultou esquema de ferramenta":"looked up a tool schema",
+"consultou permissões":"looked up permissions",
+"criou um arquivo":"created a file",
+"cópias de desfazer e histórico.":"undo copies and history.",
+"do que enviar cada arquivo inteiro, toda vez":"than sending every whole file, every time",
+"e auditoria.":"and audit.",
+"editou arquivo":"edited file",
+"editou um arquivo":"edited a file",
+"edição do pacote não corresponde":"package edition does not match",
+"em breve":"coming soon",
+"endpoints prontos para Claude, ChatGPT e Gemini":"endpoints ready for Claude, ChatGPT and Gemini",
+"erro":"error",
+"escreveu um arquivo":"wrote a file",
+"esperando sua decisão":"waiting for your decision",
+"estimativa pelo tamanho do texto (~4 letras por token)":"estimate from text length (~4 letters per token)",
+"estimativa por bytes ÷ bytes por token":"estimate from bytes ÷ bytes per token",
+"executou ação":"ran an action",
+"executou script de skill":"ran a skill script",
+"executou uma ação":"ran an action",
+"fora do ar":"down",
+"https://... (uma redirect URI por linha)":"https://... (one redirect URI per line)",
+"iniciou uma tarefa em segundo plano":"started a background task",
+"integridade do arquivo não confere":"file integrity does not match",
+"interagiu com a tela":"interacted with the screen",
+"latência":"latency",
+"leu trecho":"read excerpt",
+"leu trecho de um arquivo":"read an excerpt of a file",
+"leu um arquivo":"read a file",
+"limpeza após 30 dias":"cleanup after 30 days",
+"listou pasta":"listed folder",
+"listou pasta aprovada":"listed the approved folder",
+"listou skills":"listed skills",
+"listou uma pasta":"listed a folder",
+"log_id inválido.":"Invalid log_id.",
+"mapeou a estrutura de um arquivo":"mapped a file's structure",
+"mapeou arquivo":"mapped file",
+"memória externa ativa":"external memory active",
+"nenhuma pasta configurada":"no folder set",
+"não encontrado":"not found",
+"offline (arquivos continuam ativos)":"offline (files keep working)",
+"pausa ao atingir":"pauses when reaching",
+"porta pública retorna 404 para o app":"public port returns 404 for the app",
+"python meu_mcp.py":"python my_mcp.py",
+"quer se conectar ao seu PC.":"wants to connect to your PC.",
+"redirect_uri ausente ou diferente da usada na autorização.":"redirect_uri missing or different from the one used in the authorization.",
+"redirect_uri não corresponde exatamente a nenhum endereço cadastrado deste cliente. Próximo passo: cadastre esse endereço exato no cliente (Configurações → Clientes OAuth) ou reconecte a IA para que ela se registre de novo.":"redirect_uri does not exactly match any address registered for this client. Next step: register that exact address on the client (Settings → OAuth clients) or reconnect the AI so it registers again.",
+"refresh_token expirado ou revogado.":"refresh_token expired or revoked.",
+"refresh_token inválido.":"Invalid refresh_token.",
+"refresh_token obrigatório.":"refresh_token is required.",
+"removeu da memória":"removed from memory",
+"renomeou arquivo":"renamed file",
+"renomeou um arquivo":"renamed a file",
+"requisição + resposta":"request + response",
+"rodou comando":"ran command",
+"rodou comando como administrador":"ran a command as administrator",
+"rodou um comando":"ran a command",
+"salvou arquivo":"saved file",
+"salvou na memória":"saved to memory",
+"sem chamadas":"no calls",
+"sem chaves":"without keys",
+"sem compressão e com gzip":"uncompressed and with gzip",
+"sem limite":"no limit",
+"sem memória externa":"no external memory",
+"semântica":"semantic",
+"servidor não respondeu":"server did not answer",
+"servimos o olho em":"we serve the eye at",
+"sob demanda":"on demand",
+"sobrescreveu um arquivo":"overwrote a file",
+"stdout do núcleo indisponível":"the core's stdout is unavailable",
+"só avisa":"only warns",
+"tamanho do arquivo não confere":"file size does not match",
+"tente novamente":"try again",
+"versão inválida":"invalid version",
+"versão não é mais nova que a instalada":"version is not newer than the installed one",
+"vs leitura integral":"vs full read",
+"vs leitura integral a cada chamada":"vs a full read on every call",
+"Ícone nos clientes web":"Icon in web clients",
+"Última a trabalhar":"Last to work",
+"← IAs":"← AIs",
+"Até você abrir a janela":"Until you open the window",
+"Aviso de pendência":"Pending decision alerts",
+"Diz qual IA espera e para quê":"Says which AI is waiting and what for",
+"Já resolvi":"Already solved",
+"Marca no ícone da bandeja":"Mark on the tray icon",
+"Notificação do Windows":"Windows notification",
+"Piscar na barra de tarefas":"Flash on the taskbar",
+"Pronto":"Done",
+"Quando uma IA espera sua decisão e a janela não está na frente":"When an AI waits for your decision and the window is not in front",
+"Um ponto amarelo enquanto houver pendência":"A yellow dot while something is pending",
+"Abra a página de conectores da sua IA pelo navegador e siga os passos mostrados.":"Open your AI's connectors page in the browser and follow the steps shown.",
+"Abra Configurações → Conectores → Gatehouse.":"Open Settings → Connectors → Gatehouse.",
+"Abra Configurações → Apps conectados → Gatehouse.":"Open Settings → Connected Apps → Gatehouse.",
+"Clique em Atualizar, se houver, e ligue as ferramentas citadas acima.":"Click Refresh, if there is one, and turn on the tools named above.",
+"Volte à conversa e peça de novo. Se continuar igual, comece uma conversa nova.":"Go back to the conversation and ask again. If nothing changes, start a new conversation.",
+"Criar nova":"Create new",
+"Reconexão":"Reconnection",
+"Usar a existente":"Use the existing one",
+"Você decide":"You decide",
+"Conecte de novo pela IA; um novo pedido aparecerá aqui.":"Connect again from the AI; a new request will show up here.",
+"Este pedido de conexão não está mais pendente (já foi decidido ou expirou).":"This connection request is no longer pending (it was already decided or expired).",
+"O dono revogou esta IA depois de aprovar o pedido.":"The owner revoked this AI after approving the request.",
+"A IA já desistiu de esperar. Sua decisão fica no registro, mas nada será executado.":"The AI already gave up waiting. Your decision is recorded, but nothing will run.",
+"A IA já tinha desistido deste pedido. Nada foi executado. Peça a ela de novo.":"The AI had already given up on this request. Nothing ran. Ask it again.",
+"decidida após o cliente desistir":"decided after the client gave up",
+"A IA desistiu de esperar antes da decisão do dono, e a ação não foi executada. Próximo passo: peça de novo, se ainda precisar.":"The AI gave up waiting before the owner's decision, and the action did not run. Next step: ask again if you still need it.",
+"Antes de cada alteração de arquivo, guarda uma cópia":"Keeps a copy before every file change",
+"Ações destrutivas serão executadas sem pedir sua aprovação e sem cópia para desfazer: o que esta IA apagar ou sobrescrever não volta.":"Destructive actions will run without asking for your approval and without an undo copy: what this AI deletes or overwrites does not come back.",
+"Cria e edita arquivos":"Creates and edits files",
+"Criar e editar, sem desfazer":"Create and edit, no undo",
+"Cópia para desfazer ligada":"Undo copy on",
+"Espaço das cópias":"Space used by copies",
+"Esta ação não poderá ser desfeita: a cópia para desfazer está desligada nesta IA.":"This action cannot be undone: the undo copy is off for this AI.",
+"Guardar cópia para desfazer":"Keep a copy to undo",
+"Limpar antigas":"Clean old ones",
+"Limpar cópias antigas?":"Clean old copies?",
+"Mantém aprovações e proteção dos dados do Gatehouse":"Keeps approvals and protection of Gatehouse's data",
+"Protegido por aprovações":"Protected by approvals",
+"Sem desfazer a partir da próxima alteração":"No undo from the next change on",
+"Sem desfazer: as alterações desta IA não podem ser revertidas.":"No undo: this AI's changes cannot be reverted.",
+"Sem pausa e sem desfazer":"No pause and no undo",
+"Seus arquivos atuais não mudam. A cópia mais recente de cada arquivo fica; as anteriores não voltam.":"Your current files do not change. The newest copy of each file stays; the earlier ones do not come back.",
+"sem desfazer":"no undo",
+"Não dá para desfazer: a cópia para desfazer estava desligada nesta IA quando ela fez esta alteração (GH-SNP-04). Nada foi alterado.":"Cannot undo: the undo copy was off for this AI when it made this change (GH-SNP-04). Nothing was changed.",
+"Recupere o arquivo de um backup seu. Para poder desfazer as próximas alterações, ligue Guardar cópia para desfazer na página desta IA.":"Recover the file from a backup of yours. To be able to undo the next changes, turn on Keep a copy to undo on this AI's page.",
+"Libere espaço em disco ou peça ao dono para limpar as cópias antigas em Configurações. Se esta IA trabalha com arquivos muito grandes, o dono pode desligar a cópia para desfazer na página dela.":"Free disk space or ask the owner to clean the old copies in Settings. If this AI works with very large files, the owner can turn the undo copy off on its page."
+},
+"tpl":[
+[
+"Outra {0} quer se conectar",
+"Another {0} wants to connect"
+],
+[
+"É a mesma IA de antes ({0}), vinda de {1}. Continua com as permissões, a pasta, os limites e o histórico que já tem. O acesso anterior é encerrado.",
+"It is the same AI as before ({0}), from {1}. It keeps the permissions, folder, limits and history it already has. The previous access ends."
+],
+[
+"Vem de {0}. Entra com as permissões padrão.",
+"Comes from {0}. It joins with the default permissions."
+],
+[
+"Você já tem uma IA com esse nome ({0}), sem registro de onde ela veio. Este pedido vem de {1}. Usar a existente dá a ele as permissões dela.",
+"You already have an AI with this name ({0}), with no record of where it came from. This request comes from {1}. Using the existing one gives it that AI's permissions."
+],
+[
+"Você já tem uma IA com esse nome ({0}), vinda de {1}. Este pedido vem de {2}. Usar a existente dá a ele as permissões dela.",
+"You already have an AI with this name ({0}), from {1}. This request comes from {2}. Using the existing one gives it that AI's permissions."
+],
+[
+"Você revogou o acesso desta IA ({0}). Usar a existente devolve o acesso com as permissões que ela tinha. Este pedido vem de {1}.",
+"You revoked this AI's access ({0}). Using the existing one restores the access with the permissions it had. This request comes from {1}."
+],
+[
+"{0} quer se reconectar",
+"{0} wants to reconnect"
+],
+[
+"{0} quer voltar",
+"{0} wants to come back"
+],
+[
+"Já existe uma IA com o nome {0} e este pedido não é igual ao dela. Próximo passo: no cartão do pedido, escolha Usar a existente ou Criar nova.",
+"There is already an AI named {0} and this request does not match it. Next step: on the request card, choose Use the existing one or Create new."
+],
+[
+"Skill monolítica ({0} B no núcleo, sem referências separadas): divida detalhes em arquivos refs/*.md para carregar sob demanda e economizar bytes.",
+"Monolithic skill ({0} B in the core, no separate references): split details into refs/*.md files to load on demand and save bytes."
+],
+[
+"Conexão via relay DERP{0}. Para reduzir a latência, libere a porta UDP 41641 (Tailscale) no roteador ou ative UPnP/NAT-PMP.",
+"Connection through DERP relay{0}. To reduce latency, allow UDP port 41641 (Tailscale) on the router or turn on UPnP/NAT-PMP."
+],
+[
+"A atualização para {0} não passou na verificação ao iniciar. Voltamos automaticamente para a versão {1} com segurança.",
+"The update to {0} failed its startup check. We safely went back to version {1} automatically."
+],
+[
+"Não foi possível gravar o arquivo restaurado: {0} (GH-SNP-02). O arquivo atual ficou como estava.",
+"Could not write the restored file: {0} (GH-SNP-02). The current file was left as it was."
+],
+[
+"Agregados HTTP só são permitidos em 127.0.0.1/localhost ou tailnet autorizada (bloqueado: {0}).",
+"HTTP aggregates are only allowed on 127.0.0.1/localhost or an authorized tailnet (blocked: {0})."
+],
+[
+"Edição incompatível entre casca ({0}) e núcleo ({1}). Use o pacote correspondente à sua edição.",
+"Incompatible edition between shell ({0}) and core ({1}). Use the package for your edition."
+],
+[
+"Tokens: {0}. Fio real (24h): {1} em {2} chamadas, requisição + resposta como passaram pelo socket.{3}",
+"Tokens: {0}. Real wire (24h): {1} over {2} calls, request + response as they crossed the socket.{3}"
+],
+[
+"Versão incompatível entre casca ({0}) e núcleo ({1}). Reinstale ou atualize o pacote completo.",
+"Incompatible version between shell ({0}) and core ({1}). Reinstall or update the full package."
+],
+[
+"Não dá para desfazer: já existe '{0}' no lugar original (GH-SNP-03). Nada foi alterado.",
+"Cannot undo: '{0}' already exists in the original place (GH-SNP-03). Nothing was changed."
+],
+[
+"Não dá para desfazer: '{0}' não está mais onde a renomeação o deixou (GH-SNP-03).",
+"Cannot undo: '{0}' is no longer where the rename left it (GH-SNP-03)."
+],
+[
+"OpenViking no ar (HTTP {0}): configure a chave de acesso para listar ferramentas.",
+"OpenViking is up (HTTP {0}): set the access key to list tools."
+],
+[
+"Runtime embutido ausente e gatehouse-core.exe não encontrado (esperado em {0}).",
+"Embedded runtime missing and gatehouse-core.exe not found (expected at {0})."
+],
+[
+"Este pacote é da edição '{0}' e não pode ser instalado nesta edição ('{1}').",
+"This package is for the '{0}' edition and cannot be installed on this edition ('{1}')."
+],
+[
+"Use read_file(path='{0}') para ler o log completo sob demanda.",
+"Use read_file(path='{0}') to read the full log on demand."
+],
+[
+"O nome '{0}' já estava em uso na sua rede, então este nó ficou como '{1}'.",
+"The name '{0}' was already in use on your network, so this node became '{1}'."
+],
+[
+"A definição do MCP '{0}' mudou em disco e precisa de nova aprovação.",
+"The definition of MCP '{0}' changed on disk and needs a new approval."
+],
+[
+"Versão {0} pronta. Reinicie o Gatehouse para concluir a atualização.",
+"Version {0} ready. Restart Gatehouse to finish the update."
+],
+[
+"Handshake de edição falhou: núcleo não informou edição (casca {0}).",
+"Edition handshake failed: the core did not report its edition (shell {0})."
+],
+[
+"Handshake de versão falhou: núcleo não informou versão (casca {0}).",
+"Version handshake failed: the core did not report its version (shell {0})."
+],
+[
+"O MCP stdio '{0}' veio de um backup sem senha e aguarda reativação.",
+"Stdio MCP '{0}' came from a backup without a password and is waiting to be reactivated."
+],
+[
+"O conteúdo da skill '{0}' mudou em disco desde a última aprovação.",
+"The content of skill '{0}' changed on disk since it was last approved."
+],
+[
+"Pacote preparado é da edição '{0}' e não corresponde à edição '{1}'.",
+"The prepared package is for the '{0}' edition and does not match the '{1}' edition."
+],
+[
+"Integridade do runtime embutido falhou (esperado {0}, obtido {1}).",
+"Embedded runtime integrity failed (expected {0}, got {1})."
+],
+[
+"... [saída truncada · use read_terminal_log(log_id='{0}')] ...",
+"... [output truncated · use read_terminal_log(log_id='{0}')] ..."
+],
+[
+"A definição de '{0}' mudou em disco desde a última aprovação.",
+"The definition of '{0}' changed on disk since it was last approved."
+],
+[
+"Endereço privado/interno bloqueado por proteção SSRF: {0} ({1}).",
+"Private/internal address blocked by SSRF protection: {0} ({1})."
+],
+[
+"Este pacote é da edição '{0}' e não corresponde à edição '{1}'.",
+"This package is for the '{0}' edition and does not match the '{1}' edition."
+],
+[
+"Não foi possível gravar o arquivo: {0}. Nada foi alterado.",
+"Could not write the file: {0}. Nothing was changed."
+],
+[
+"OpenViking no ar (HTTP {0} em /mcp): verifique a rota MCP.",
+"OpenViking is up (HTTP {0} at /mcp): check the MCP route."
+],
+[
+"Não foi possível consultar atualizações agora (HTTP {0}).",
+"Could not check for updates right now (HTTP {0})."
+],
+[
+"O servidor MCP '{0}' está desabilitado ou não cadastrado.",
+"The MCP server '{0}' is disabled or not registered."
+],
+[
+"Respostas cortadas: {0} (corte não conta como economia).",
+"Cut responses: {0} (a cut does not count as economy)."
+],
+[
+"Este backup usa uma versão incompatível (formato {0}).",
+"This backup uses an incompatible version (format {0})."
+],
+[
+"{0} cliente(s) web. Backup automático antes de migrar.",
+"{0} web client(s). Automatic backup before migrating."
+],
+[
+"Não foi possível iniciar o servidor MCP stdio ({0}).",
+"Could not start the stdio MCP server ({0})."
+],
+[
+"O MCP '{0}' ficou indisponível durante a chamada: {1}",
+"MCP '{0}' became unavailable during the call: {1}"
+],
+[
+"O MCP '{0}' está indisponível, então '{1}' não foi executada: {2}",
+"MCP '{0}' is unavailable, so '{1}' did not run: {2}"
+],
+[
+"O MCP '{0}' não tem a ferramenta '{1}'.",
+"MCP '{0}' has no tool '{1}'."
+],
+[
+"O servidor recusou listar as ferramentas: {0}",
+"The server refused to list its tools: {0}"
+],
+[
+"Atualize a lista de ferramentas e use um dos nomes publicados.",
+"Refresh the tool list and use one of the published names."
+],
+[
+"Teste a conexão em Configurações → Memória & MCPs.",
+"Test the connection in Settings → Memory & MCPs."
+],
+[
+"Verifique se o servidor está no ar e tente de novo.",
+"Check that the server is up and try again."
+],
+[
+"Não foi possível resolver o endereço do MCP: {0}.",
+"Could not resolve the MCP address: {0}."
+],
+[
+"Resposta JSON inválida do servidor MCP stdio: {0}",
+"Invalid JSON answer from the stdio MCP server: {0}"
+],
+[
+"Skill '{0}' indisponível ou aguardando aprovação.",
+"Skill '{0}' unavailable or waiting for approval."
+],
+[
+"Versão inválida no arquivo de atualização ({0}).",
+"Invalid version in the update file ({0})."
+],
+[
+"falha ao abrir seletor de arquivo de backup: {0}",
+"failed to open the backup file picker: {0}"
+],
+[
+"falha ao abrir seletor de destino do backup: {0}",
+"failed to open the backup destination picker: {0}"
+],
+[
+"usar {0} (MCP agregado, sem snapshot automático)",
+"use {0} (aggregated MCP, no automatic snapshot)"
+],
+[
+"A ferramenta '{0}' está desligada para esta IA.",
+"The tool '{0}' is turned off for this AI."
+],
+[
+"Falha ao abrir janela de login (GH-NET-01): {0}",
+"Failed to open the sign-in window (GH-NET-01): {0}"
+],
+[
+"Falha ao verificar hash do runtime gravado: {0}",
+"Failed to check the hash of the written runtime: {0}"
+],
+[
+"Falha ao abrir seletor ({0}). Tente novamente.",
+"Failed to open the picker ({0}). Try again."
+],
+[
+"A skill '{0}' não está liberada para esta IA.",
+"The skill '{0}' is not enabled for this AI."
+],
+[
+"A pasta '{0}' não contém o arquivo SKILL.md.",
+"The folder '{0}' has no SKILL.md file."
+],
+[
+"Referência '{0}' não encontrada na skill '{1}'.",
+"Reference '{0}' not found in skill '{1}'."
+],
+[
+"A skill '{0}' está desabilitada pelo dono.",
+"The skill '{0}' is disabled by the owner."
+],
+[
+"Falha ao sincronizar runtime em disco: {0}",
+"Failed to sync the runtime to disk: {0}"
+],
+[
+"Método de autenticação não suportado: {0}",
+"Authentication method not supported: {0}"
+],
+[
+"Script '{0}' não encontrado na skill '{1}'.",
+"Script '{0}' not found in skill '{1}'."
+],
+[
+"Falha ao escrever bytes do runtime: {0}",
+"Failed to write the runtime bytes: {0}"
+],
+[
+"Falha ao gravar runtime temporário: {0}",
+"Failed to write the temporary runtime: {0}"
+],
+[
+"Falha na checagem final do runtime: {0}",
+"Final runtime check failed: {0}"
+],
+[
+"Nenhum endereço IP encontrado para {0}.",
+"No IP address found for {0}."
+],
+[
+"Seção '{0}' não encontrada na skill '{1}'.",
+"Section '{0}' not found in skill '{1}'."
+],
+[
+"A chave deste nó expira em {0} dia(s).",
+"This node's key expires in {0} day(s)."
+],
+[
+"Log de terminal '{0}' não encontrado.",
+"Terminal log '{0}' not found."
+],
+[
+"URL interna inválida (GH-NET-01): {0}",
+"Invalid internal URL (GH-NET-01): {0}"
+],
+[
+"Falha ao criar pasta runtime ({0}): {1}",
+"Failed to create the runtime folder ({0}): {1}"
+],
+[
+"Inspetor de fio local ({0} chamadas)",
+"Local wire inspector ({0} calls)"
+],
+[
+"falha ao abrir seletor de pasta: {0}",
+"failed to open the folder picker: {0}"
+],
+[
+"falha ao ler anúncio do núcleo: {0}",
+"failed to read the core's announcement: {0}"
+],
+[
+"rodar como administrador (UAC): {0}",
+"run as administrator (UAC): {0}"
+],
+[
+"Falha ao instalar runtime em {0}: {1}",
+"Failed to install the runtime in {0}: {1}"
+],
+[
+"Não foi possível ler SKILL.md: {0}",
+"Could not read SKILL.md: {0}"
+],
+[
+"Tipo de script não suportado: {0}.",
+"Script type not supported: {0}."
+],
+[
+"Muda apenas o nome exibido ({0}).",
+"Only changes the displayed name ({0})."
+],
+[
+"JSON inválido do núcleo ({0}): {1}",
+"Invalid JSON from the core ({0}): {1}"
+],
+[
+"Já existe uma IA chamada '{0}'.",
+"There is already an AI called '{0}'."
+],
+[
+"Permissão negada para '{0}' ({1}).",
+"Permission denied for '{0}' ({1})."
+],
+[
+"Agregado '{0}' não encontrado.",
+"Aggregate '{0}' not found."
+],
+[
+"Falha ao maximizar janela: {0}",
+"Failed to maximize the window: {0}"
+],
+[
+"Falha ao minimizar janela: {0}",
+"Failed to minimize the window: {0}"
+],
+[
+"Falha ao restaurar janela: {0}",
+"Failed to restore the window: {0}"
+],
+[
+"Nome de skill inválido: '{0}'.",
+"Invalid skill name: '{0}'."
+],
+[
+"Servidor MCP indisponível: {0}",
+"MCP server unavailable: {0}"
+],
+[
+"Falha ao arrastar janela: {0}",
+"Failed to drag the window: {0}"
+],
+[
+"Referências disponíveis: {0}.",
+"Available references: {0}."
+],
+[
+"grant_type não suportado: {0}",
+"grant_type not supported: {0}"
+],
+[
+"{0} ativa(s) de {1} conectada(s)",
+"{0} active of {1} connected"
+],
+[
+"Versão {0} pronta — reinicie",
+"Version {0} ready — restart"
+],
+[
+"executou script da skill {0}",
+"ran skill script {0}"
+],
+[
+"falha ao iniciar núcleo: {0}",
+"failed to start the core: {0}"
+],
+[
+"MCP online ({0} ferramentas",
+"MCP online ({0} tools"
+],
+[
+"Nova versão {0} disponível!",
+"New version {0} available!"
+],
+[
+"Skill '{0}' não encontrada.",
+"Skill '{0}' not found."
+],
+[
+"divergência detectada ({0})",
+"mismatch detected ({0})"
+],
+[
+"{0} revogado(s) removido(s)",
+"{0} revoked removed"
+],
+[
+"Erro retornado por '{0}': {1}",
+"Error returned by '{0}': {1}"
+],
+[
+"Estado atual da rede: {0}.",
+"Current network state: {0}."
+],
+[
+"Nova versão {0} disponível",
+"New version {0} available"
+],
+[
+"sem compressão {0} vs {1} ({2}%)",
+"uncompressed {0} vs {1} ({2}%)"
+],
+[
+"MCP '{0}' não encontrado.",
+"MCP '{0}' not found."
+],
+[
+"O nome '{0}' é reservado.",
+"The name '{0}' is reserved."
+],
+[
+"Scripts disponíveis: {0}.",
+"Available scripts: {0}."
+],
+[
+"mapeou a estrutura de {0}",
+"mapped the structure of {0}"
+],
+[
+"IA '{0}' não encontrada.",
+"AI '{0}' not found."
+],
+[
+"Seções disponíveis: {0}.",
+"Available sections: {0}."
+],
+[
+"Transporte inválido: {0}",
+"Invalid transport: {0}"
+],
+[
+"Campo não editável: {0}",
+"Field cannot be edited: {0}"
+],
+[
+"Semana: {0} ({1} chamadas)",
+"Week: {0} ({1} calls)"
+],
+[
+"{0} IA(s), {1} política(s)",
+"{0} AI(s), {1} policy(ies)"
+],
+[
+"estimativa: bytes ÷ {0}",
+"estimate: bytes ÷ {0}"
+],
+[
+"Falha local (HTTP {0})",
+"Local failure (HTTP {0})"
+],
+[
+"Ligado · {0} pendentes",
+"On · {0} pending"
+],
+[
+"desfazer disponível{0}",
+"undo available{0}"
+],
+[
+"esquecer memória ({0})",
+"forget memory ({0})"
+],
+[
+"≈ {0} tok (estimativa)",
+"≈ {0} tok (estimate)"
+],
+[
+"Limpar revogados ({0})",
+"Clear revoked ({0})"
+],
+[
+"Ver todas as IAs ({0})",
+"View all AIs ({0})"
+],
+[
+"respondendo em {0} ms",
+"answering in {0} ms"
+],
+[
+"{0} quer se conectar.",
+"{0} wants to connect."
+],
+[
+"Orçamento ~{0} tok/h",
+"Budget ~{0} tok/h"
+],
+[
+"fio {0} vs {1} com gzip{2}",
+"wire {0} vs {1} with gzip{2}"
+],
+[
+"usou a memória ({0})",
+"used memory ({0})"
+],
+[
+"{0} quer se conectar",
+"{0} wants to connect"
+],
+[
+"≈ {0} tokens a menos",
+"≈ {0} fewer tokens"
+],
+[
+"{0} B/token (outros)",
+"{0} B/token (others)"
+],
+[
+"Atualizar para {0}?",
+"Update to {0}?"
+],
+[
+"ver revogados ({0})",
+"view revoked ({0})"
+],
+[
+"iniciar tarefa: {0}",
+"start task: {0}"
+],
+[
+"Renomeada para {0}",
+"Renamed to {0}"
+],
+[
+"e {0} registro(s).",
+"and {0} record(s)."
+],
+[
+"renomeou {0} para {1}",
+"renamed {0} to {1}"
+],
+[
+"{0} esperando você",
+"{0} waiting for you"
+],
+[
+"carregou skill {0}",
+"loaded skill {0}"
+],
+[
+"rodar comando: {0}",
+"run command: {0}"
+],
+[
+"acrescentou em {0}",
+"appended to {0}"
+],
+[
+"Pasta aberta: {0}",
+"Folder opened: {0}"
+],
+[
+"leu trecho de {0}",
+"read an excerpt of {0}"
+],
+[
+"Ferramentas ({0})",
+"Tools ({0})"
+],
+[
+"listou pasta {0}",
+"listed folder {0}"
+],
+[
+"{0} conectada(s)",
+"{0} connected"
+],
+[
+"Orçamento de {0}",
+"Budget for {0}"
+],
+[
+"estimativa ({0})",
+"estimate ({0})"
+],
+[
+"sobrescreveu {0}",
+"overwrote {0}"
+],
+[
+"{0} ferramentas",
+"{0} tools"
+],
+[
+"Atualizar ({0})",
+"Update ({0})"
+],
+[
+"MCP salvo: {0}",
+"MCP saved: {0}"
+],
+[
+"Passo {0} de 3",
+"Step {0} of 3"
+],
+[
+"Verificado {0}",
+"Verified {0}"
+],
+[
+"{0} (inválida)",
+"{0} (invalid)"
+],
+[
+"{0} (revogado)",
+"{0} (revoked)"
+],
+[
+"{0} um arquivo",
+"{0} a file"
+],
+[
+"Medido em {0}",
+"Measured on {0}"
+],
+[
+"Pendentes {0}",
+"Pending {0}"
+],
+[
+"Abrindo {0}…",
+"Opening {0}…"
+],
+[
+"Remover {0}?",
+"Remove {0}?"
+],
+[
+"falha ({0}/{1})",
+"failure ({0}/{1})"
+],
+[
+"{0} chamadas",
+"{0} calls"
+],
+[
+"{0} enviados",
+"{0} sent"
+],
+[
+"{0} poupados",
+"{0} saved"
+],
+[
+"escreveu {0}",
+"wrote {0}"
+],
+[
+"Escopo: {0}",
+"Scope: {0}"
+],
+[
+"Limite: {0}",
+"Limit: {0}"
+],
+[
+"{0} negadas",
+"{0} denied"
+],
+[
+"{0}s espera",
+"{0}s wait"
+],
+[
+"Todas ({0})",
+"All ({0})"
+],
+[
+"Rede ({0})",
+"Network ({0})"
+],
+[
+"apagar {0}",
+"delete {0}"
+],
+[
+"editou {0}",
+"edited {0}"
+],
+[
+"Hoje: {0}",
+"Today: {0}"
+],
+[
+"linha {0}{1}",
+"line {0}{1}"
+],
+[
+"{0} IA(s)",
+"{0} AI(s)"
+],
+[
+"criou {0}",
+"created {0}"
+],
+[
+"{0}→{1} fio",
+"{0}→{1} wire"
+],
+[
+"{0}/hora",
+"{0}/hour"
+],
+[
+"{0} IAs",
+"{0} AIs"
+],
+[
+"leu {0}",
+"read {0}"
+],
+[
+"de {0}",
+"of {0}"
+],
+[
+"Abrir configurações do {0}",
+"Open {0} settings"
+],
+[
+"{0} ainda não viu as ferramentas novas",
+"{0} has not seen the new tools yet"
+],
+[
+"{0} consultou, mas não usou: {1}. Se disser que não consegue, o interruptor do lado de lá está desligado.",
+"{0} looked up but did not use: {1}. If it says it cannot, the switch on its side is off."
+],
+[
+"{0} continua com a lista antiga e não enxerga: {1}.",
+"{0} still has the old list and cannot see: {1}."
+],
+[
+"{0} pode estar com uma ferramenta desligada",
+"{0} may have a tool turned off"
+],
+[
+"Remove {0} cópia(s) e libera {1}.",
+"Removes {0} copy(ies) and frees {1}."
+],
+[
+"guarda as últimas {0} de cada arquivo, até {1} cópias e {2} MB no total",
+"keeps the last {0} of each file, up to {1} copies and {2} MB in all"
+],
+[
+"{0} cópia(s) removida(s)",
+"{0} copy(ies) removed"
+],
+[
+"{0} em {1} cópia(s)",
+"{0} in {1} copy(ies)"
+],
+[
+"Não foi possível guardar a cópia para desfazer: {0} (GH-SNP-05). Nada foi alterado.",
+"Could not keep the undo copy: {0} (GH-SNP-05). Nothing was changed."
+]
+],
+"same":[
+"-{0} (~{1} tok)",
+"AIs",
+"Add AI",
+"Approve",
+"Backup",
+"CSV",
+"Copied!",
+"Copy",
+"Deny",
+"EN",
+"GATEHOUSE",
+"Gatehouse",
+"Gatehouse Premium",
+"GitHub",
+"HTTP / Tailnet",
+"HTTP {0}",
+"Home",
+"JSON",
+"KB",
+"Local",
+"MB",
+"MCP online ({0})",
+"Normal",
+"Offline",
+"PT-BR",
+"Pause",
+"QR",
+"Restart",
+"Resume",
+"Run as Tauri-supervised core (announces JSON on stdout)",
+"Search…",
+"Settings",
+"Skills",
+"Terminal",
+"Total",
+"Turn off",
+"Your web AIs working on your PC",
+"ai:{0}",
+"button,a",
+"client_id: {0}{1}",
+"https://github.com/surf4cedeep/gatehouse-mcp",
+"https://login.tailscale.com/admin/acls/file",
+"https://login.tailscale.com/admin/dns",
+"no-cache, no-store",
+"req {0}",
+"resp {0}",
+"serverInfo.icons",
+"upd-note is-err",
+"{0} ms",
+"{0} ms exec.{1}",
+"{0} ms)",
+"{0} ref",
+"{0} waiting on you",
+"~{0} tok/h ({1})",
+"≈ {0} tokens/h"
+]
+}
