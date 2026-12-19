@@ -1,0 +1,13 @@
+# Guia de integração — Claude (claude.ai / Claude Desktop)
+
+**Tipo:** OAuth · MCP
+
+1. Abra o Gatehouse e ligue o endereço único (Início → Ligar).
+2. No Claude, vá em Configurações → Conectores → Adicionar conector personalizado.
+3. Cole o endereço do Gatehouse (termina em `/mcp`) e conclua o login quando o Gatehouse pedir a aprovação.
+4. No Gatehouse, em IAs, ajuste o que o Claude pode fazer (ler, editar, terminal) e o modo de aprovação.
+5. Numa conversa nova, peça: "Use o Gatehouse para listar os arquivos da minha pasta aprovada."
+
+---
+
+[← Todas as integrações](../../README.pt-BR.md#integrações)
