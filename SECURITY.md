@@ -75,7 +75,7 @@ Updates are never applied silently: the owner sees the new version and confirms.
 
 ## Declared limits / Limites declarados
 
-- The terminal guard is a **filter of known patterns, never a sandbox**. It canonicalises the command (environment variables, string concatenation, escapes, 8.3 short paths) before checking, but a permitted command runs with the owner's own Windows privileges. Terminal is off by default for web AIs.
+- The terminal guard is a **filter of known patterns, never a sandbox**. It canonicalises the command (environment variables, string concatenation, escapes, 8.3 short paths) before checking, resolves wildcards against the internal paths, refuses encoded commands and refuses delete/move/overwrite outside the approved folder. Internal paths are blocked by pattern checks; the terminal runs with the permissions of the Windows user; approving each call is the main barrier. Terminal is off by default for web AIs.
 - Undo covers only files changed by Gatehouse's file tools (create, edit, rename, delete). Terminal commands, aggregated MCP servers and anything outside this PC cannot be undone by Gatehouse.
 - Screen control (computer use) is off by default.
 - Elevation only through the real Windows UAC prompt; never bypassed.

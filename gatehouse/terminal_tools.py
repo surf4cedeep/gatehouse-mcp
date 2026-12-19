@@ -1,12 +1,16 @@
 """Terminal tools: guard rail, hidden PowerShell execution, background jobs,
 secret-redacted history and real Windows UAC elevation.
 
-Honest limit (spec 4.1): the terminal guard is a guard rail, NOT a kernel
-sandbox. A permitted PowerShell command runs with the user's privileges.
+Honest limit: internal paths are blocked by pattern checks, not by a sandbox. The
+terminal runs with the permissions of the Windows user, and the approval of each
+call is the main barrier.
 """
 from __future__ import annotations
 
+import base64
 import contextlib
+import fnmatch
+import glob
 import json
 import os
 import re
@@ -22,8 +26,9 @@ MAX_OUTPUT_BYTES = 256 * 1024
 MAX_TIMEOUT = 600
 MAX_JOBS_PER_IDENTITY = 3
 
-GUARD_DISCLAIMER = ("A guarda de terminal é um filtro de padrões conhecidos, não é um sandbox: "
-                    "um comando permitido roda com as permissões do seu usuário.")
+GUARD_DISCLAIMER = ("Os caminhos internos do Gatehouse são bloqueados por checagens de padrão; isso não é um sandbox. "
+                    "O terminal roda com as permissões do usuário do Windows, e a aprovação de cada chamada "
+                    "é a barreira principal.")
 
 # Patterns blocked by the terminal guard rail
 _EXFIL_PATTERNS = [
@@ -32,6 +37,13 @@ _EXFIL_PATTERNS = [
     re.compile(r"\b(invoke-expression|iex)\b", re.I),
     re.compile(r"(?:^|\s)-(enc|encodedcommand)\b", re.I),
 ]
+
+# PowerShell accepts any prefix of -EncodedCommand (-e, -en, -enc…), the alias -ec, a slash
+# and the typographic dashes. Outside a powershell/pwsh call -e means other things (node -e),
+# so there it only counts when what follows really is an encoded command.
+_ENC_FLAG = r"[-/\u2013\u2014\u2015](?:ec|" + "|".join("encodedcommand"[:n] for n in range(14, 0, -1)) + r")(?![\w-])"
+_ENC_POWERSHELL = re.compile(r"\b(?:powershell|pwsh)\b[^\r\n;|&]*?[\s\"'(,]" + _ENC_FLAG, re.I)
+_ENC_ANY = re.compile(_ENC_FLAG + r"[\s\"',:]+([A-Za-z0-9+/]{8,}={0,2})", re.I)
 
 _DESTRUCTIVE_SYS_PATTERNS = [
     re.compile(r"\b(format-volume|diskpart|bcdedit|cipher\s+/w|wbadmin|vssadmin\s+delete)\b", re.I),
@@ -49,6 +61,19 @@ _PROTECTED_PATTERNS = [
     re.compile(r"localappdata\\gatehouse", re.I),
     re.compile(r"currentversion\\run", re.I),
 ]
+
+_PROTECTED_NAMES = (".gatehouse", "chaves.txt", "sessions.json", "tsnet-state")
+
+# Verbs that delete, move or overwrite, with the aliases PowerShell and cmd give them.
+_DESTROY = re.compile(
+    r"(?<![\w.-])(?:remove-item(?:property)?|ri|rm|del|erase|rd|rmdir|move-item|mi|mv|move|rename-item|rni|ren|"
+    r"set-content|sc|out-file|clear-content|clc|clear-item|cli|robocopy)(?![\w-])"
+    r"|\]::(?:delete|move|replace|create|writeall\w+)\s*\(|\.(?:delete|moveto)\s*\(", re.I)
+_REDIRECT = re.compile(r"""\d?>{1,2}\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';|&()]+))""")
+_CHDIR = re.compile(r"""(?<![\w.-])(?:cd|chdir|sl|set-location|push-location|pushd)\s+(?:-(?:literal)?path\s+)?"""
+                    r"""(?:/d\s+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"';|&()]+))""", re.I)
+_QUOTED = re.compile(r""""([^"\r\n]*)"|'([^'\r\n]*)'""")
+_SPLIT = re.compile(r"""[\s"';|&<>,(){}=]+""")
 
 _CHAIN_OPERATORS = re.compile(r"[;&|`\r\n]|\$\(")
 
@@ -181,6 +206,8 @@ def _path_forms(p: Path) -> set[str]:
 
 
 _ENV_PS = re.compile(r"\$env:([A-Za-z_][A-Za-z0-9_]*)|\$\{env:([^}]+)\}", re.I)
+_HOME_PS = re.compile(r"\$HOME\b|\$\{HOME\}", re.I)
+_HOME_TILDE = re.compile(r"""(^|[\s"'(=,;])~(?=[\\/\s"');,]|$)""")
 _ENV_CMD = re.compile(r"%([A-Za-z_][A-Za-z0-9_()]*)%")
 _CONCAT = re.compile(r"""(["'])\s*\+\s*(["'])""")
 _PATH_TOKEN = re.compile(r"""(?:[A-Za-z]:|\\\\[^\\/\s"']+\\[^\\/\s"']+)[\\/][^\s"';|<>,()]*""")
@@ -204,22 +231,110 @@ def _expand_long(path_tok: str) -> str:
 
 def canonical_command(command: str) -> str:
     """Normalise what the guard compares. Not a parser: it undoes the
-    cheap disguises — environment variables ($env:X, ${env:X}, %X%), string
+    cheap disguises — environment variables ($env:X, ${env:X}, %X%), $HOME and ~, string
     concatenation ('a'+'b'), PowerShell backtick and cmd caret escapes — and rewrites
     8.3 short paths (RUNNER~1) to their long form."""
-    s = command or ""
+    s = re.sub(r"`\r?\n", " ", command or "")
     for _ in range(3):  # nested variables, bounded
         s2 = _ENV_PS.sub(lambda m: os.environ.get(m.group(1) or m.group(2) or "", m.group(0)), s)
         s2 = _ENV_CMD.sub(lambda m: os.environ.get(m.group(1), m.group(0)), s2)
         if s2 == s:
             break
         s = s2
+    user_home = os.path.expanduser("~")
+    s = _HOME_PS.sub(lambda _m: user_home, s)
+    s = _HOME_TILDE.sub(lambda m: m.group(1) + user_home, s)
     s = _CONCAT.sub("", s)
     s = re.sub(r"`(?=[^\r\n])", "", s)
     s = re.sub(r"\^(?=[^\r\n])", "", s)
     s = s.replace('""', "").replace("''", "")
     s = _PATH_TOKEN.sub(lambda m: _expand_long(m.group(0)), s)
     return s
+
+
+def _is_wild(text: str) -> bool:
+    return any(c in text for c in "*?[")
+
+
+def _parts(path: str) -> list[str]:
+    return [c for c in path.replace("/", "\\").lower().split("\\") if c]
+
+
+def _as_path(token: str, root: str) -> str | None:
+    """Absolute path that a token means, or None when it is not a path that leaves the
+    current folder (switches such as /s, regular expressions, URLs, plain names)."""
+    tok = token.strip()
+    m = re.search(r"(?<![A-Za-z])[A-Za-z]:[\\/].*", tok)
+    if m:
+        return os.path.normpath(m.group(0))
+    if re.fullmatch(r"[A-Za-z]:", tok):
+        return tok + "\\" if tok[0].lower() != root[:1].lower() else None
+    if re.match(r"\\\\[\w.$-]+\\[\w.$-]+", tok.replace("/", "\\")) and "://" not in token:
+        return os.path.normpath(tok)
+    if ".." in re.split(r"[\\/]", tok):
+        return os.path.normpath(os.path.join(root, tok))
+    if re.match(r"[\\/](?![\\/])", tok):  # from the root of the drive: a path only if something is there
+        full = os.path.splitdrive(root)[0] + os.path.normpath(tok)
+        if not _is_wild(tok):
+            head = _parts(tok)[:1]
+            return full if not head or os.path.exists(os.path.splitdrive(root)[0] + "\\" + head[0]) else None
+        if sum(map(_is_wild, _parts(tok))) <= 2:
+            with contextlib.suppress(OSError, re.error):
+                if next(glob.iglob(full), None):
+                    return full
+    return None
+
+
+def _inside(path: str, folders: set[str]) -> bool:
+    low = path.lower().rstrip("\\")
+    return any(low == f or low.startswith(f + "\\") for f in folders)
+
+
+def _tokens(command: str, root: str, root_forms: set[str]) -> list[str]:
+    """Words of the command plus every quoted text as one word. A quoted path inside the
+    approved folder is not cut at its spaces (its first half would look like another place)."""
+    out: list[str] = []
+
+    def _whole(m: re.Match) -> str:
+        text = m.group(1) if m.group(1) is not None else m.group(2)
+        out.append(text)
+        full = _as_path(text, root)
+        return " " if full and _inside(full, root_forms) else m.group(0)
+    rest = _QUOTED.sub(_whole, command)
+    return out + [t for t in _SPLIT.split(rest) if t]
+
+
+def _wildcard_reaches(token: str, root: str, root_forms: set[str], protected: list[set[str]],
+                      left_root: bool) -> bool:
+    """Would * ? [ ] in this word resolve to a protected folder or file? Compared piece by
+    piece with the protected paths, so the answer does not depend on what exists on disk."""
+    pieces = _parts(token)
+    for piece in pieces:
+        if not _is_wild(piece):
+            continue
+        # Only a piece with letters of its own counts: *.txt is everyone's, chave?.txt is not.
+        letters = len(re.sub(r"[*?\[\]]", "", re.sub(r"\.(?:txt|json)$", "", piece)))
+        if letters >= (1 if left_root else 3) and any(fnmatch.fnmatchcase(n, piece) for n in _PROTECTED_NAMES):
+            return True
+    full = _parts(_as_path(token, root) or os.path.normpath(os.path.join(root, token)))
+    for forms in protected:
+        for form in forms:
+            want = _parts(form)
+            if len(full) < len(want) or not all(fnmatch.fnmatchcase(w, f) for w, f in zip(want, full)):
+                continue
+            # The approved folder may live inside the protected one (the default workspace).
+            if not any(full[:len(_parts(r))] == _parts(r) and len(_parts(r)) >= len(want) for r in root_forms):
+                return True
+    return False
+
+
+def _is_encoded_command(blob: str) -> bool:
+    """Base64 of UTF-16 text, the only thing -EncodedCommand accepts."""
+    try:
+        raw = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True)
+    except ValueError:
+        return False
+    return len(raw) >= 4 and len(raw) % 2 == 0 and raw[1::2].count(0) * 2 > len(raw) // 2
 
 
 def check_command(command: str, *, root: str | None, protected_dirs: list[Path],
@@ -241,43 +356,60 @@ def check_command(command: str, *, root: str | None, protected_dirs: list[Path],
 
     canon = canonical_command(cmd)
     views = (cmd.lower(), canon.lower())
-    for pdir in protected_dirs:
-        for form in _path_forms(pdir):
-            if any(form in v for v in views):
-                raise TerminalToolError("guard_protected", "Comando referencia pasta protegida do Gatehouse.",
-                                        next_step="Trabalhe só dentro da pasta aprovada; os dados internos do Gatehouse não são acessíveis pelo terminal.")
-    cmd = cmd + "\n" + canon if canon != cmd else cmd
+    protected = [_path_forms(p) for p in protected_dirs]
+    base = str(Path(root).resolve())
+    root_forms = {f for f in _path_forms(Path(root)) if "/" not in f}
+    words = _tokens(canon, base, root_forms)
+    paths = [p for p in (_as_path(w, base) for w in words) if p]
+    went_to = [next(g for g in m.groups() if g) for m in _CHDIR.finditer(canon)]
+    left_root = any((to := _as_path(w, base)) and not _inside(to, root_forms) for w in went_to)
 
-    for pat in _PROTECTED_PATTERNS:
-        if pat.search(cmd):
-            raise TerminalToolError("guard_protected", "Comando referencia segredos ou pasta interna do Gatehouse.")
+    hit = any(form in v for forms in protected for form in forms for v in views)
+    text = cmd + "\n" + canon if canon != cmd else cmd
+    hit = hit or any(pat.search(text) for pat in _PROTECTED_PATTERNS)
+    hit = hit or any(_is_wild(w) and _wildcard_reaches(w, base, root_forms, protected, left_root) for w in words)
+    if hit:
+        raise TerminalToolError(
+            "guard_protected",
+            "Comando aponta para arquivos internos do Gatehouse (chaves, sessões ou configuração), "
+            "que o filtro de padrões do terminal bloqueia.",
+            next_step="Trabalhe dentro da pasta aprovada, com nomes completos no lugar de curingas que alcancem outras pastas.")
+
+    if _ENC_POWERSHELL.search(text) or any(_is_encoded_command(m.group(1)) for m in _ENC_ANY.finditer(text)):
+        raise TerminalToolError(
+            "guard_encoded", "Comando codificado (-EncodedCommand) bloqueado: o dono não teria como ler o que aprova.",
+            next_step="Envie o comando em texto normal.")
 
     for pat in _EXFIL_PATTERNS:
-        if pat.search(cmd):
-            raise TerminalToolError("guard_exfil", "Padrão de download/exfiltração bloqueado pela guarda de terminal.")
+        if pat.search(text):
+            raise TerminalToolError("guard_exfil", "Padrão de download/exfiltração bloqueado pela guarda de terminal.",
+                                    next_step="Peça ao dono para baixar o arquivo e colocar na pasta aprovada.")
+
+    # Delete, move or overwrite only inside the approved folder.
+    targets = [_as_path(next(g for g in m.groups() if g), base) for m in _REDIRECT.finditer(canon)]
+    if _DESTROY.search(canon):
+        targets += paths
+    if any(t and not _inside(t, root_forms) for t in targets):
+        raise TerminalToolError(
+            "guard_outside_root", "Operação destrutiva apontando para fora da pasta aprovada.",
+            next_step="Apague, mova ou grave só dentro da pasta aprovada, com caminhos relativos a ela.")
 
     for pat in _DESTRUCTIVE_SYS_PATTERNS:
-        if pat.search(cmd):
-            raise TerminalToolError("guard_destructive", "Comando destrutivo ou de sistema bloqueado pela guarda de terminal.")
-
-    # Block absolute paths outside root when combined with destructive/write verbs
-    root_low = str(Path(root).resolve()).lower()
-    for m in re.finditer(r"([a-zA-Z]:\\[^\s\"';|]+)", cmd):
-        cand = m.group(1).lower()
-        if not cand.startswith(root_low):
-            if re.search(r"\b(rm|del|rd|rmdir|remove-item|move-item|set-content|out-file|clear-content)\b", cmd, re.I):
-                raise TerminalToolError("guard_outside_root",
-                                        "Operação destrutiva apontando para fora da pasta aprovada.")
+        if pat.search(text):
+            raise TerminalToolError("guard_destructive", "Comando destrutivo ou de sistema bloqueado pela guarda de terminal.",
+                                    next_step="Use caminhos relativos à pasta aprovada; mudanças no sistema ficam com o dono.")
 
     if allowlist:
-        if _CHAIN_OPERATORS.search(cmd):
+        if _CHAIN_OPERATORS.search(text):
             raise TerminalToolError("guard_allowlist_chain",
-                                    "Encadeamento de comandos não é permitido quando há lista de comandos permitidos.")
+                                    "Encadeamento de comandos não é permitido quando há lista de comandos permitidos.",
+                                    next_step="Envie um comando por chamada.")
         first = cmd.split()[0].lower().removesuffix(".exe")
         allowed = {a.strip().lower().removesuffix(".exe") for a in allowlist if a.strip()}
         if first not in allowed:
             raise TerminalToolError("guard_allowlist",
-                                    f"Comando '{first}' não está na lista permitida para esta IA.")
+                                    f"Comando '{first}' não está na lista permitida para esta IA.",
+                                    next_step=f"Use um destes: {', '.join(sorted(allowed))}.")
 
 
 class TerminalHistory:
