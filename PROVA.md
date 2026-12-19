@@ -4,7 +4,7 @@ Cada número desta página sai de um comando que você roda no próprio
 repositório, ou diz na hora que não sai. Nada é estimado à mão nem copiado
 de outra medição.
 
-Medição desta página: 2026-12-18, Windows 11 (26300), Python 3.13.15,
+Medição desta página: economia em 2026-12-18; suítes, orçamentos e executável em 2026-12-19. Windows 11 (26300), Python 3.13.15,
 Go 1.27.5, Rust (cargo stable).
 
 - [1. Economia por fluxo](#1-economia-por-fluxo)
