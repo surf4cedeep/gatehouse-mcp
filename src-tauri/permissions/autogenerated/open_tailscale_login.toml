@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-tailscale-login"
+description = "Enables the open_tailscale_login command without any pre-configured scope."
+commands.allow = ["open_tailscale_login"]
+
+[[permission]]
+identifier = "deny-open-tailscale-login"
+description = "Denies the open_tailscale_login command without any pre-configured scope."
+commands.deny = ["open_tailscale_login"]

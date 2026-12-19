@@ -1,0 +1,16 @@
+# Read by OSV-Scanner for the lock file next to it (src-tauri/Cargo.lock).
+# The three crates below only enter Linux builds (zbus). Gatehouse ships for Windows only:
+#   cargo tree -i zvariant --target x86_64-pc-windows-msvc   -> nothing
+# All three are "unmaintained" notices, not vulnerabilities.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+reason = "zvariant unmaintained: not part of the Windows build"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+reason = "zbus_names unmaintained: not part of the Windows build"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+reason = "zvariant_derive unmaintained: not part of the Windows build"

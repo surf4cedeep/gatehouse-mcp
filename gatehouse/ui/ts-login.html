@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar na rede — Gatehouse</title>
+<style>
+  html,body{margin:0;height:100%;background:#070708;color:#f0f0f4;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center}
+  .box{width:min(420px,88vw);background:#161618;border:1px solid #26262b;border-radius:16px;padding:24px;text-align:center}
+  .spin{width:32px;height:32px;margin:14px auto;border:3px solid #26262b;border-top-color:#5E6BFF;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  h1{margin:8px 0 4px;font-size:18px;font-weight:700}
+  p{margin:0 0 12px;color:#b4b4c4;font-size:13px}
+  .err{display:none;text-align:left;background:#1c1712;border:1px solid rgba(255,141,59,.45);border-radius:12px;padding:12px;margin-top:14px}
+  .err b{color:#ff8d3b}
+  .url{font-family:Consolas,monospace;font-size:12px;color:#50d8e9;word-break:break-all;background:#0e0e11;padding:8px 10px;border-radius:8px;border:1px solid #26262b;margin:8px 0}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  button,a.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #26262b;background:#1e1e21;color:#f0f0f4;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .pri{background:#5E6BFF;border-color:#5E6BFF;color:#fff}
+</style>
+</head>
+<body>
+<div class="box">
+  <svg viewBox="0 0 64 64" fill="none" style="width:44px;height:44px">
+    <path d="M6 32C13 18 22 12 32 12s19 6 26 20c-7 14-16 20-26 20S13 46 6 32Z" stroke="#5E6BFF" stroke-width="3.2" fill="#101011"/>
+    <circle cx="32" cy="30" r="9.5" stroke="#17B7C8" stroke-width="2.6" fill="#161618"/>
+    <circle cx="32" cy="28" r="3.2" fill="#bec2ff"/><path d="M30.5 30h3l1 6h-5l1-6Z" fill="#bec2ff"/>
+  </svg>
+  <h1 id="title">Conectando à página do Tailscale…</h1>
+  <p id="sub">Aguarde um instante. Esta janela fecha sozinha assim que você concluir o login.</p>
+  <div class="spin" id="spin"></div>
+  <div class="err" id="err">
+    <div><b>Não foi possível abrir o login automaticamente (GH-NET-01)</b></div>
+    <p style="margin:6px 0">A página do Tailscale demorou para responder. Tente novamente ou abra o link abaixo no seu navegador — esta janela fecha sozinha assim que você conectar.</p>
+    <div class="url" id="fallback-url"></div>
+    <div class="row">
+      <button class="pri" id="btn-retry">Tentar novamente</button>
+      <button id="btn-copy">Copiar link</button>
+    </div>
+  </div>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const target = params.get("url") || "";
+  const isValid = /^https:\/\/(login|controlplane)\.tailscale\.com\//.test(target);
+  const errBox = document.getElementById("err");
+  const urlBox = document.getElementById("fallback-url");
+  const spin = document.getElementById("spin");
+  function showFallback(msg) {
+    spin.style.display = "none";
+    document.getElementById("title").textContent = "Aguardando login do Tailscale";
+    if (msg) document.getElementById("sub").textContent = msg;
+    urlBox.textContent = target || "Endereço indisponível";
+    errBox.style.display = "block";
+  }
+  document.getElementById("btn-retry").onclick = () => {
+    if (isValid) { errBox.style.display = "none"; spin.style.display = "block"; location.assign(target); }
+  };
+  document.getElementById("btn-copy").onclick = () => {
+    navigator.clipboard?.writeText(target).catch(() => {});
+  };
+  if (!isValid) {
+    showFallback("Endereço de login inválido ou ainda não gerado (GH-NET-01).");
+  } else {
+    setTimeout(() => {
+      try { location.assign(target); } catch (_) { showFallback(); }
+    }, 180);
+    setTimeout(() => showFallback(), 12000);
+  }
+</script>
+<script src="/ui/i18n.js"></script>
+<script>GH_I18N.set(GH_I18N.guess());</script>
+</body>
+</html>
