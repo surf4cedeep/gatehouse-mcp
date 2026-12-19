@@ -1,0 +1,24 @@
+# Weekly updates for every package manifest in the repository. There is no pip manifest:
+# the Python core uses the standard library only.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      # init, analyze and upload-sarif must always be the same version, major included
+      codeql-action: { patterns: ["github/codeql-action*"] }
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: gomod
+    directory: /net
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
