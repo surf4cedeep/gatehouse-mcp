@@ -9,7 +9,7 @@ First public release. One file, `Gatehouse.exe` (Windows), free and complete.
 ### Connection and permissions
 - **One HTTPS address for every web AI** (Claude, ChatGPT, Gemini) through the owner's own private network node (Tailscale), with OAuth 2.1 sign-in approved inside the app, plus local programs with keys.
 - **Permissions per AI:** read, edit, terminal and screen control as separate switches; approved folder; call limits; approval modes (always / sensitive only / none — never the default).
-- **The same AI stays the same AI:** reconnecting with the same name and origin keeps permissions, folder, limits and history, and the new access replaces the old one. The same name from another origin, or an AI you revoked, waits for an explicit choice.
+- **The same AI stays the same AI:** a client already linked to an AI reconnects with its permissions, folder, limits and history, and the new access replaces the old one. A new client that claims the same name (and even the same address), or an AI you revoked, waits for an explicit choice; the card separates fact from claim and says how old the registration is.
 - **Live tool catalog:** a change to an AI's permissions or tools sends `notifications/tools/list_changed` to that AI only. A client that keeps the old list gets a guided fix on its page in the panel.
 
 ### Approvals and undo

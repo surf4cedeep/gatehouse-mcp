@@ -5,8 +5,8 @@ Starts a throw-away core (home inside teste-zero/), lets one AI run a command of
 headless Edge at the four proof sizes. For each size it measures the three cards before and
 after the long text: same height, one line each, full text in the tooltip.
 
-It also captures the connection cards (same AI coming back, same name from another
-place), which must offer the owner the choice in words.
+It also captures the connection cards (the client already linked to an AI, and two new ones that
+claim its name, one of them with its address too), which must offer the owner the choice in words.
 
 Output: teste-zero/ui-proof/*.png and report.json. Exit 1 with the cause when a card grows.
 
@@ -28,6 +28,7 @@ import i18n_capture as cap
 
 OUT = cap.ROOT / "teste-zero" / "ui-proof"
 RUN = cap.ROOT / "teste-zero" / "ui-proof-run"
+CALLBACK = "https://claude.ai/api/mcp/auth_callback"
 LONG = "echo " + " ".join(f"passo-{i:02d}-do-comando-bem-comprido" for i in range(1, 12))
 MEASURE = r"""JSON.stringify([...document.querySelectorAll('.v11-panel')].map(p=>{
   const r=p.getBoundingClientRect(),s=p.querySelector('.v11-p-sub'),lh=parseFloat(getComputedStyle(s).lineHeight);
@@ -51,15 +52,19 @@ def wait_quietly(*args) -> None:
         pass  # the core closes at the end with the request still waiting: expected
 
 
-def ask_connection(port: int, name: str, uri: str) -> None:
+def ask_connection(port: int, name: str, uri: str, cid: str = "") -> None:
     """What a web AI does when it connects: registers itself and opens the approval page."""
-    req = urllib.request.Request(f"http://127.0.0.1:{port}/oauth/register", headers={"Content-Type": "application/json"},
-                                 data=json.dumps({"client_name": name, "redirect_uris": [uri]}).encode())
-    with urllib.request.urlopen(req, timeout=10) as r:
-        cid = json.loads(r.read())["client_id"]
+    cid = cid or register(port, name, uri)
     q = urllib.parse.urlencode({"response_type": "code", "client_id": cid, "redirect_uri": uri,
                                 "code_challenge": "A" * 43, "code_challenge_method": "S256"})
     urllib.request.urlopen(f"http://127.0.0.1:{port}/oauth/authorize?{q}", timeout=10).read()
+
+
+def register(port: int, name: str, uri: str) -> str:
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/oauth/register", headers={"Content-Type": "application/json"},
+                                 data=json.dumps({"client_name": name, "redirect_uris": [uri]}).encode())
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read())["client_id"]
 
 
 async def shoot(base: str, boot: str, port: int, keys: dict, report: dict) -> None:
@@ -91,14 +96,14 @@ async def shoot(base: str, boot: str, port: int, keys: dict, report: dict) -> No
         threading.Thread(target=wait_quietly, args=(port, keys["asks"], "run_terminal", {"command": LONG}), daemon=True).start()
         await asyncio.sleep(1.0)
         long_ = await measure("comprido")
-        for uri in ("https://claude.ai/api/mcp/auth_callback", "https://outro-lugar.example/cb"):
-            await asyncio.to_thread(ask_connection, port, "Claude", uri)
-        await c.call("Emulation.setDeviceMetricsOverride", width=1200, height=1240, deviceScaleFactor=1, mobile=False)
+        for uri, cid in ((CALLBACK, keys["client"]), (CALLBACK, ""), ("https://outro-lugar.example/cb", "")):
+            await asyncio.to_thread(ask_connection, port, "Claude", uri, cid)
+        await c.call("Emulation.setDeviceMetricsOverride", width=1200, height=1500, deviceScaleFactor=1, mobile=False)
         await c.goto(f"{base}/?t=conexoes#clients")
         cards = json.loads(await c.js("JSON.stringify([...document.querySelectorAll('.approval-card')].map(x=>x.innerText))"))
-        await c.shot(OUT / "conexoes.png", 1200, 1240)
+        await c.shot(OUT / "conexoes.png", 1200, 1500)
         text = "\n".join(cards)
-        for piece in ("quer se reconectar", "web-claude-web", "Outra Claude quer se conectar", "outro-lugar.example",
+        for piece in ("quer se reconectar", "web-claude-web", "Um cliente novo diz ser Claude", "registrado há", "outro-lugar.example",
                       "Criar nova", "Usar a existente"):
             if piece not in text:
                 report["failures"].append(f"Cartão de conexão sem '{piece}': {text[:600]}")
@@ -120,17 +125,21 @@ def main() -> int:
     for d in (RUN, OUT):
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
-    from gatehouse import store
+    from gatehouse import oauth, store
     st = store.Store(RUN / "home")
     (RUN / "ws").mkdir()
     st.set_root(str(RUN / "ws"))
     st.set_session_profile("total")
     keys = {}
-    for who, label, mode in (("runs", "Claude", "never"), ("asks", "Gemini", "always")):
+    for who, label, mode in (("runs", "Claude", "none"), ("asks", "Gemini", "always")):
         _, keys[who] = st.create_identity(f"web-{label.lower()}", preset="dev", kind="key", label=label)
         st.update_identity(f"web-{label.lower()}", approval=mode)
     st.create_identity("web-claude-web", preset="web", kind="oauth", label="Claude")
-    st.bind_oauth_client("web-claude-web", client_id="ghc_anterior", client_name="Claude", origins=["https://claude.ai"])
+    oa = oauth.OAuthServer(st)
+    keys["client"] = oa.register_client({"client_name": "Claude", "redirect_uris": [CALLBACK]})[0]["client_id"]
+    oa._clients[keys["client"]]["identity"] = "web-claude-web"
+    oa._save()
+    st.bind_oauth_client("web-claude-web", client_id=keys["client"], client_name="Claude", origins=["https://claude.ai"])
     core, ann = cap.start_core(RUN / "home")
     browser = subprocess.Popen([str(edge), "--headless=new", f"--remote-debugging-port={cap.PORT_CDP}",
                                 f"--user-data-dir={RUN / 'edge'}", "--lang=pt-BR", "--no-first-run",

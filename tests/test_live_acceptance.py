@@ -44,6 +44,43 @@ class ReconnectIdentityTest(TempHome):
         client, req = self.ask(name, uris)
         return client, self.finish(client, req, uris, choice)
 
+    def test_a_new_client_with_the_same_name_and_address_never_reuses_by_itself(self):
+        """Name and address are what a client says about itself: anyone may say the same."""
+        c1, t1 = self.connect()
+        client, req = self.ask()
+        self.assertNotEqual(client["client_id"], c1["client_id"])
+        self.assertEqual((req["match"]["kind"], req["match"]["identity"]), ("other_origin", "web-claude"))
+        for choice in ("", "same", "qualquer"):
+            with self.assertRaises(oauth.OAuthError) as ctx:
+                self.oa.decide_auth_request(req["id"], approved=True, choice=choice)
+            self.assertEqual((ctx.exception.error, ctx.exception.status), ("identity_choice_required", 409))
+        self.assertEqual(self.oa.authenticate_access_token(t1["access_token"]), "web-claude")
+        t2 = self.finish(client, req, choice="new")
+        self.assertEqual(self.oa.authenticate_access_token(t2["access_token"]), "web-claude-2")
+        self.assertEqual(self.oa.authenticate_access_token(t1["access_token"]), "web-claude")  # untouched
+
+    def test_the_client_already_linked_comes_back_without_friction(self):
+        client, _ = self.connect()
+        _, req = self.ask(client=client)
+        self.assertEqual((req["match"]["kind"], req["match"]["identity"]), ("same", "web-claude"))
+        tok = self.finish(client, req)
+        self.assertEqual(self.oa.authenticate_access_token(tok["access_token"]), "web-claude")
+        self.assertEqual(list(self.st.identities()), ["web-claude"])
+
+    def test_card_tells_fact_from_claim_and_how_old_the_registration_is(self):
+        self.connect()
+        client, _ = self.oa.register_client({"client_name": "Claude", "redirect_uris": CLAUDE}, now=time.time() - 7200)
+        _, req = self.ask(client=client)
+        self.assertAlmostEqual(time.time() - req["match"]["registered_at"], 7200, delta=60)
+        js = (ROOT / "gatehouse/ui/app.js").read_text(encoding="utf-8")
+        card = js[js.index("const oauthCard="):js.index("function renderHome")]
+        self.assertIn("ageOf(m.registered_at", card)
+        self.assertIn("Fato: este cliente foi registrado há ${age}", card)
+        self.assertIn("Declaração dele, que o Gatehouse não tem como confirmar", card)
+        other = card[card.index('"other_origin"'):card.index('"revoked"')]
+        self.assertIn('b("btn-primary","new","Criar nova")+b("","reuse","Usar a existente")', other)
+        self.assertNotIn("É a mesma IA", other)
+
     def test_identical_reconnection_reuses_the_identity_with_everything_it_had(self):
         self.connect()
         self.st.update_identity("web-claude", scopes=["read", "write", "terminal"], subfolder="projeto",
@@ -51,8 +88,7 @@ class ReconnectIdentityTest(TempHome):
         self.st.rename_label("web-claude", "Claude do trabalho")
         before = self.st.identity("web-claude")
         client, req = self.ask()
-        self.assertEqual((req["match"]["kind"], req["match"]["identity"]), ("same", "web-claude"))
-        tok = self.finish(client, req)
+        tok = self.finish(client, req, choice="reuse")
         self.assertEqual(list(self.st.identities()), ["web-claude"])
         after = self.st.identity("web-claude")
         for field in ("scopes", "subfolder", "limits", "approval", "budget_tokens_per_hour", "label", "created_at"):
@@ -61,7 +97,7 @@ class ReconnectIdentityTest(TempHome):
 
     def test_new_tokens_of_a_reused_identity_revoke_the_previous_ones(self):
         c1, t1 = self.connect()
-        c2, t2 = self.connect()
+        c2, t2 = self.connect(choice="reuse")
         self.assertEqual(self.oa.authenticate_access_token_verbose(t1["access_token"])[1], "token_revoked")
         with self.assertRaises(oauth.OAuthError):
             self.oa.token({"grant_type": "refresh_token", "client_id": c1["client_id"],
@@ -80,7 +116,7 @@ class ReconnectIdentityTest(TempHome):
     def test_tokens_already_valid_survive_until_the_new_connection_is_complete(self):
         _, t1 = self.connect()
         _, req = self.ask()
-        self.oa.decide_auth_request(req["id"], approved=True)  # approved, but the AI never finishes
+        self.oa.decide_auth_request(req["id"], approved=True, choice="reuse")  # approved, but the AI never finishes
         self.assertEqual(self.oa.authenticate_access_token(t1["access_token"]), "web-claude")
 
     def test_same_name_from_another_origin_waits_for_the_owners_choice(self):
@@ -101,10 +137,10 @@ class ReconnectIdentityTest(TempHome):
     def test_owner_may_reuse_the_identity_for_the_new_origin(self):
         _, t1 = self.connect()
         other = ["https://claude.com/cb"]
-        self.connect(uris=other, choice="reuse")
+        client, _ = self.connect(uris=other, choice="reuse")
         self.assertEqual(list(self.st.identities()), ["web-claude"])
         self.assertIsNone(self.oa.authenticate_access_token(t1["access_token"]))
-        self.assertEqual(self.ask(uris=other)[1]["match"]["kind"], "same")  # remembered
+        self.assertEqual(self.ask(uris=other, client=client)[1]["match"]["kind"], "same")  # remembered
 
     def test_one_extra_unknown_origin_among_the_known_ones_is_not_the_same_client(self):
         self.connect()
@@ -139,7 +175,7 @@ class ReconnectIdentityTest(TempHome):
     def test_revoking_after_approving_wins_over_the_pending_connection(self):
         self.connect()
         client, req = self.ask()
-        dec = self.oa.decide_auth_request(req["id"], approved=True)
+        dec = self.oa.decide_auth_request(req["id"], approved=True, choice="reuse")
         self.st.revoke("web-claude")
         with self.assertRaises(oauth.OAuthError):
             self.oa.token({"grant_type": "authorization_code", "code": dec["code"], "client_id": client["client_id"],
@@ -150,16 +186,17 @@ class ReconnectIdentityTest(TempHome):
         self.connect()
         for field in ("client_name", "client_origins", "connected_at"):
             self.st.config["identities"]["web-claude"].pop(field)
-        self.assertEqual(self.ask()[1]["match"]["kind"], "same")
-        # its client was purged: the origin is unknown, so the owner decides
+        match = self.ask()[1]["match"]
+        self.assertEqual((match["kind"], match["identity"], match["known_from"]), ("other_origin", "web-claude", "claude.ai"))
+        # its client was purged: the origin is unknown
         self.oa._clients.clear()
         match = self.ask()[1]["match"]
         self.assertEqual((match["kind"], match["known_from"]), ("other_origin", ""))
 
-    def test_loopback_client_with_a_new_port_is_the_same_client(self):
+    def test_loopback_client_with_a_new_port_has_the_same_address(self):
         self.connect("Claude Code", ["http://127.0.0.1:51000/callback"])
         _, req = self.ask("Claude Code", ["http://localhost:62000/callback"])
-        self.assertEqual(req["match"]["kind"], "same")
+        self.assertEqual((req["match"]["from"], req["match"]["known_from"]), ("localhost", "localhost"))
 
 
 class ApprovalWaitTest(TempHome):

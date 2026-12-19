@@ -318,12 +318,12 @@ nas outras linguagens é um recorte de linhas, anunciado como tal.
 
 ### Reconexão, espera e janela (`tests/test_live_acceptance.py`, `net/proxy_test.go`, `src-tauri/src/navlock.rs`)
 
-- **A mesma IA continua a mesma.** A origem é o conjunto de endereços (esquema,
-  host e porta) que recebem o código de acesso. Nome igual com origem
-  diferente, ou IA que o dono revogou, fica pendente até uma escolha explícita
-  (`identity_choice_required`). O acesso anterior só termina quando a conexão
-  nova se completa. Duas contas do mesmo serviço têm o mesmo nome e a mesma
-  origem: o cartão traz "Criar nova" para esse caso.
+- **A mesma IA continua a mesma.** Só o cliente já ligado a uma IA volta para
+  ela sem escolha. Nome e endereço são o que um cliente declara: um registro
+  novo com os dois iguais, ou uma IA que o dono revogou, fica pendente até uma
+  escolha explícita (`identity_choice_required`). O cartão separa fato de
+  declaração, diz há quanto tempo o registro existe e traz "Criar nova" como
+  primeira opção. O acesso anterior só termina quando a conexão nova se completa.
 - **Aprovação demorada não cai.** Cliente que aceita SSE recebe progresso ou
   comentários; cliente que só lê JSON recebe espaços antes do JSON, que o
   formato permite. O prazo da aprovação é 120 s.

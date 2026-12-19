@@ -365,10 +365,12 @@ class OAuthServer:
 
     def match_identity(self, client: dict) -> dict:
         """Which identity this client is. kind: new | same | other_origin | revoked.
-        Only `same` (same name, no origin the owner has not seen) is reused without asking;
-        the other two wait for the owner to choose."""
+        Only `same` is reused without asking, and only a client_id already bound to the
+        identity is `same`: the name and the addresses of a new client are what it says about
+        itself, so even when both coincide the owner is the one who chooses."""
         origins = _origins(client["redirect_uris"])
-        res = {"kind": "new", "identity": None, "label": "", "from": _hosts(origins), "known_from": ""}
+        res = {"kind": "new", "identity": None, "label": "", "from": _hosts(origins), "known_from": "",
+               "registered_at": client.get("created_at")}
         own = client.get("identity")
         idents = {n: i for n, i in self.store.identities().items() if i.get("kind") == "oauth"}
         found = []
@@ -376,10 +378,9 @@ class OAuthServer:
             known_name, known = self._known_client(name, ident)
             if name != own and not _same_name(known_name, client["client_name"]):
                 continue
-            same = name == own or (bool(known) and origins <= known)
-            kind = "revoked" if ident.get("revoked") else "same" if same else "other_origin"
+            kind = "revoked" if ident.get("revoked") else "same" if name == own else "other_origin"
             # the client's own identity first, then the same origin, then the latest connected
-            found.append((name == own, same, not ident.get("revoked"),
+            found.append((name == own, bool(known) and origins <= known, not ident.get("revoked"),
                           float(ident.get("connected_at") or ident.get("created_at") or 0), name, kind, known))
         if found:
             *_, name, kind, known = max(found, key=lambda f: f[:5])
@@ -503,7 +504,7 @@ class OAuthServer:
     def decide_auth_request(self, req_id: str, *, approved: bool, choice: str = "",
                             now: float | None = None) -> dict | None:
         """choice: "reuse" (the AI that already exists) or "new". Empty means the obvious one,
-        and is refused when the name is known but the origin is not (the owner must choose)."""
+        and is refused when the name is known but the client is not (the owner must choose)."""
         now = now if now is not None else time.time()
         with self.lock:
             r = self._auth_requests.get(req_id)
@@ -530,7 +531,7 @@ class OAuthServer:
             match = self.match_identity(c)
             if match["kind"] in ("other_origin", "revoked") and choice not in ("reuse", "new"):
                 raise OAuthError("identity_choice_required",
-                                 f"Já existe uma IA com o nome {c['client_name']} e este pedido não é igual ao dela. "
+                                 f"Já existe uma IA com o nome {c['client_name']}, e este cliente ainda não está ligado a ela. "
                                  "Próximo passo: no cartão do pedido, escolha Usar a existente ou Criar nova.", status=409)
             reuse = match["identity"] if match["kind"] != "new" and choice != "new" else None
 

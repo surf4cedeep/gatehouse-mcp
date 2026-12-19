@@ -832,6 +832,38 @@
 },
 "tpl":[
 [
+"Já existe uma IA com o nome {0}, e este cliente ainda não está ligado a ela. Próximo passo: no cartão do pedido, escolha Usar a existente ou Criar nova.",
+"There is already an AI named {0}, and this client is not linked to it yet. Next step: on the request card, choose Use the existing one or Create new."
+],
+[
+"Você revogou o acesso desta IA ({0}). Usar a existente devolve o acesso com as permissões que ela tinha.",
+"You revoked this AI's access ({0}). Using the existing one restores the access with the permissions it had."
+],
+[
+"Você já tem uma IA com esse nome ({0}), sem registro de onde ela veio. Usar a existente dá a ele as permissões dela e encerra o acesso atual. Só escolha isso se foi você quem acabou de conectar.",
+"You already have an AI with this name ({0}), with no record of where it came from. Using the existing one gives it that AI's permissions and ends the current access. Only choose it if you have just connected it yourself."
+],
+[
+"Você já tem uma IA com esse nome ({0}), vinda de {1}. Usar a existente dá a ele as permissões dela e encerra o acesso atual. Só escolha isso se foi você quem acabou de conectar.",
+"You already have an AI with this name ({0}), from {1}. Using the existing one gives it that AI's permissions and ends the current access. Only choose it if you have just connected it yourself."
+],
+[
+"Vem de {0}. Registrado há {1}. Entra com as permissões padrão.",
+"Comes from {0}. Registered {1} ago. It joins with the default permissions."
+],
+[
+"Declaração dele, que o Gatehouse não tem como confirmar: o nome {0} e o endereço {1}.",
+"Its own claim, which Gatehouse cannot confirm: the name {0} and the address {1}."
+],
+[
+"Fato: este cliente foi registrado há {0} e ainda não está ligado a nenhuma IA sua.",
+"Fact: this client was registered {0} ago and is not linked to any of your AIs yet."
+],
+[
+"Um cliente novo diz ser {0}",
+"A new client says it is {0}"
+],
+[
 "Argumentos: trecho {0} de {1}",
 "Arguments: part {0} of {1}"
 ],
@@ -840,28 +872,8 @@
 "Try again giving the path (uri) inside: {0}."
 ],
 [
-"Outra {0} quer se conectar",
-"Another {0} wants to connect"
-],
-[
 "É a mesma IA de antes ({0}), vinda de {1}. Continua com as permissões, a pasta, os limites e o histórico que já tem. O acesso anterior é encerrado.",
 "It is the same AI as before ({0}), from {1}. It keeps the permissions, folder, limits and history it already has. The previous access ends."
-],
-[
-"Vem de {0}. Entra com as permissões padrão.",
-"Comes from {0}. It joins with the default permissions."
-],
-[
-"Você já tem uma IA com esse nome ({0}), sem registro de onde ela veio. Este pedido vem de {1}. Usar a existente dá a ele as permissões dela.",
-"You already have an AI with this name ({0}), with no record of where it came from. This request comes from {1}. Using the existing one gives it that AI's permissions."
-],
-[
-"Você já tem uma IA com esse nome ({0}), vinda de {1}. Este pedido vem de {2}. Usar a existente dá a ele as permissões dela.",
-"You already have an AI with this name ({0}), from {1}. This request comes from {2}. Using the existing one gives it that AI's permissions."
-],
-[
-"Você revogou o acesso desta IA ({0}). Usar a existente devolve o acesso com as permissões que ela tinha. Este pedido vem de {1}.",
-"You revoked this AI's access ({0}). Using the existing one restores the access with the permissions it had. This request comes from {1}."
 ],
 [
 "{0} quer se reconectar",
@@ -870,10 +882,6 @@
 [
 "{0} quer voltar",
 "{0} wants to come back"
-],
-[
-"Já existe uma IA com o nome {0} e este pedido não é igual ao dela. Próximo passo: no cartão do pedido, escolha Usar a existente ou Criar nova.",
-"There is already an AI named {0} and this request does not match it. Next step: on the request card, choose Use the existing one or Create new."
 ],
 [
 "Skill monolítica ({0} B no núcleo, sem referências separadas): divida detalhes em arquivos refs/*.md para carregar sob demanda e economizar bytes.",
