@@ -144,7 +144,18 @@ class AggregatorAndMemoryGateTests(TempHome):
         self.assertTrue(err)
         self.assertEqual(payload["error"], "memory_namespace")
 
-        # ov__forget ALWAYS pauses for approval
+        # Reading without saying where would reach everything: refused, with what to do
+        err, payload = self._call(web_key, "ov__search", {"query": "x"})
+        self.assertTrue(err)
+        self.assertEqual(payload["error"], "memory_namespace_missing")
+        self.assertIn("viking://user/dono/projetos", payload["next_step"])
+        err, _ = self._call(web_key, "ov__search", {"query": "x", "uri": "viking://user/dono/projetos"})
+        self.assertFalse(err)
+        # an AI without a restriction searches as before
+        err, _ = self._call(ro_key, "ov__search", {"query": "x"})
+        self.assertFalse(err)
+
+        # ov__forget pauses for approval
         self.allow_approval = False
         err, payload = self._call(web_key, "ov__forget", {"uri": "viking://user/dono/projetos/nota.md"})
         self.assertTrue(err)

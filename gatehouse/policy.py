@@ -12,15 +12,19 @@ from collections import deque
 from dataclasses import dataclass
 
 SCOPES = ("read", "write", "terminal", "screen", "control")
-APPROVAL_MODES = ("always", "sensitive", "never", "none")
+APPROVAL_MODES = ("always", "sensitive", "none")
 MEMORY_MODES = ("none", "read", "readwrite")
 
 ALLOW, PAUSE, DENY = "allow", "pause", "deny"
 
 # action -> (required scope or None, class)
-#   flow: runs without pause (unless approval mode = always)
+#   free: always runs
+#   flow: runs without pause, except in mode "always"
 #   sensitive: pauses in modes "always" and "sensitive"
-#   floor: ALWAYS pauses, whatever the mode (destructive / elevation / forget)
+#   floor: destructive, elevation and forget. Pauses in every mode except "none"
+# Mode "none" is the owner saying "do not ask me": only elevation
+# (run_terminal_elevated) still pauses. Undo copies and the audit log keep running.
+# A mode outside APPROVAL_MODES (old or hand-edited config) counts as "sensitive".
 ACTIONS: dict[str, tuple[str | None, str]] = {
     "get_config": (None, "free"),
     "tool_describe": (None, "free"),
@@ -131,6 +135,13 @@ def effective_scopes(identity: dict, session_profile: str) -> set[str]:
     return set(identity.get("scopes", [])) & cap
 
 
+def allowed_namespace(identity: dict) -> str | None:
+    """A namespace this AI may use, for asking decide() about the action alone (is memory
+    open to this AI at all?) when the call's own namespaces are checked one by one."""
+    ns = (identity.get("memory") or {}).get("namespaces") or []
+    return str(ns[0]) if ns else None
+
+
 def decide(identity: dict, action: str, *, session_profile: str = DEFAULT_SESSION_PROFILE,
            namespace: str | None = None, now: float | None = None) -> Decision:
     if action not in ACTIONS:
@@ -157,19 +168,21 @@ def decide(identity: dict, action: str, *, session_profile: str = DEFAULT_SESSIO
         if action in ("memory_write", "memory_forget") and mode != "readwrite":
             return Decision(DENY, "memory_read_only")
         allowed_ns = mem.get("namespaces") or []
-        if allowed_ns and namespace is not None and not any(
+        if allowed_ns and namespace is None:
+            return Decision(DENY, "memory_namespace_missing")  # unknown place: closed
+        if allowed_ns and not any(
                 namespace == ns or namespace.startswith(ns.rstrip("/") + "/") for ns in allowed_ns):
             return Decision(DENY, "memory_namespace")
 
     if action == "run_terminal_elevated" and session_profile != "total":
         return Decision(DENY, "elevated_needs_total")
 
-    mode = identity.get("approval", "sensitive")
+    mode = identity.get("approval")
+    if mode not in APPROVAL_MODES:
+        mode = "sensitive"
     if klass == "free":
         return Decision(ALLOW, "ok")
     if mode == "none":
-        # Item 6: "Nenhuma" runs destructive file actions without pause (snapshots + audit still run);
-        # UAC remains gated by Windows UAC itself.
         if action == "run_terminal_elevated":
             return Decision(PAUSE, "floor")
         return Decision(ALLOW, "ok")
@@ -255,8 +268,9 @@ def simulate(identity: dict, *, session_profile: str = DEFAULT_SESSION_PROFILE,
     if not keeps_undo(identity):
         texts = {**texts, "edit_file": head["edit"]}
     groups = {ALLOW: [], PAUSE: [], DENY: []}
+    ns = allowed_namespace(identity)
     for action, text in texts.items():
-        groups[decide(identity, action, session_profile=session_profile).verdict].append(text)
+        groups[decide(identity, action, session_profile=session_profile, namespace=ns).verdict].append(text)
     lines = []
     d = decide(identity, "read_file", session_profile=session_profile)
     if d.reason in ("revoked", "expired", "paused"):

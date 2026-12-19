@@ -181,13 +181,26 @@ class PolicyAndPresetsTests(unittest.TestCase):
             d = policy.decide(ident, act)
             self.assertEqual(d.verdict, policy.DENY, f"web preset should deny {act}, got {d}")
 
-    def test_security_floors_always_pause_even_in_never_mode(self):
+    def test_floor_pauses_in_every_mode_except_none(self):
         ident = policy.identity_from_preset("total")
-        ident["approval"] = "never"
-        for act in ("delete_file", "run_terminal_elevated", "memory_forget"):
-            self.assertEqual(policy.decide(ident, act).verdict, policy.PAUSE, act)
-        # Non-floor sensitive action flows in never mode
-        self.assertEqual(policy.decide(ident, "run_terminal").verdict, policy.ALLOW)
+        floor = [a for a, (_, klass) in policy.ACTIONS.items() if klass == "floor"]
+        self.assertEqual(sorted(floor), ["delete_file", "memory_forget", "run_terminal_elevated"])
+        for mode in ("always", "sensitive"):
+            ident["approval"] = mode
+            for act in floor:
+                self.assertEqual(policy.decide(ident, act).verdict, policy.PAUSE, (mode, act))
+        ident["approval"] = "none"
+        self.assertEqual([a for a in policy.ACTIONS if policy.decide(ident, a).verdict == policy.PAUSE],
+                         ["run_terminal_elevated"], "no modo none só a elevação pausa")
+
+    def test_unknown_approval_mode_asks_instead_of_running(self):
+        self.assertEqual(policy.APPROVAL_MODES, ("always", "sensitive", "none"))
+        ident = policy.identity_from_preset("total")
+        for mode in ("never", "", None, "qualquer"):  # "never" existed in old configs
+            ident["approval"] = mode
+            for act in ("run_terminal", "overwrite_file", "delete_file"):
+                self.assertEqual(policy.decide(ident, act).verdict, policy.PAUSE, (mode, act))
+            self.assertEqual(policy.decide(ident, "read_file").verdict, policy.ALLOW)
 
     def test_session_profile_caps_all_identities_instantly(self):
         ident = policy.identity_from_preset("dev")
@@ -210,6 +223,13 @@ class PolicyAndPresetsTests(unittest.TestCase):
                          policy.ALLOW)
         self.assertEqual(policy.decide(ident, "memory_read", namespace="viking://user/dono/privado").reason,
                          "memory_namespace")
+        # Nobody said which namespace: with a restriction on, the answer is no.
+        for act in ("memory_read", "memory_write", "memory_forget"):
+            self.assertEqual(policy.decide(ident, act).reason, "memory_namespace_missing", act)
+        sim = policy.simulate(ident)["groups"]
+        self.assertIn("ler sua memória", sim["allow"], "dentro do namespace liberado ela lê")
+        ident["memory"]["namespaces"] = []
+        self.assertEqual(policy.decide(ident, "memory_read").verdict, policy.ALLOW, "sem restrição nada muda")
 
     def test_rate_limiter_minute_and_hour(self):
         rl = policy.RateLimiter()

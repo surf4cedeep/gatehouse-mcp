@@ -1132,7 +1132,8 @@ class Aggregator:
 
         # An AI with no access at all is refused without contacting the server.
         if rec.get("is_memory"):
-            gate = policy.decide(ident, "memory_read", session_profile=self.store.session_profile)
+            gate = policy.decide(ident, "memory_read", session_profile=self.store.session_profile,
+                                 namespace=policy.allowed_namespace(ident))
             if gate.verdict == policy.DENY:
                 return False, envelope.format_ai_error(
                     "GH-POL-01", f"Permissão negada para '{full_tool}' ({gate.reason}).",
@@ -1159,15 +1160,16 @@ class Aggregator:
 
         if rec.get("is_memory"):
             action = classify_memory_tool(raw_name, tool_def, (rec.get("tools_config") or {}).get(raw_name))
-            dec = policy.decide(ident, action, session_profile=self.store.session_profile)
+            dec = policy.decide(ident, action, session_profile=self.store.session_profile,
+                                namespace=policy.allowed_namespace(ident))
             allowed_ns = ((ident.get("memory") or {}).get("namespaces") or [])
             if dec.verdict != policy.DENY and allowed_ns:
-                # Every path/URI-like argument is checked, not just the first one,
-                # and a writing memory tool without any path argument is refused.
-                nss = extract_namespaces(args)
-                if not nss and action != "memory_read":
-                    dec = policy.Decision(policy.DENY, "memory_namespace_missing")
-                for ns in nss:
+                # Every path/URI-like argument is checked, not just the first one. A call that
+                # does not say where (reading included) could reach everything, so it is refused.
+                for ns in extract_namespaces(args) or [None]:
+                    if ns is None:
+                        dec = policy.decide(ident, action, session_profile=self.store.session_profile)
+                        break
                     if ".." in ns.replace("\\", "/").split("/"):
                         dec = policy.Decision(policy.DENY, "memory_namespace")
                         break
@@ -1190,7 +1192,9 @@ class Aggregator:
             return False, envelope.format_ai_error(
                 "GH-POL-01", f"Permissão negada para '{full_tool}' ({dec.reason}).",
                 error_key=dec.reason,
-                next_step="O dono pode ajustar os escopos desta IA na página de permissões.",
+                next_step=(f"Repita informando o caminho (uri) dentro de: {', '.join(map(str, allowed_ns))}."
+                           if dec.reason == "memory_namespace_missing"
+                           else "O dono pode ajustar os escopos desta IA na página de permissões."),
             ), "denied"
 
         result_tag = "allowed"
