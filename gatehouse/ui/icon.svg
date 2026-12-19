@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17171c"/>
+      <stop offset="100%" stop-color="#09090c"/>
+    </linearGradient>
+    <linearGradient id="eyeStroke" x1="28" y1="128" x2="228" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5E6BFF"/>
+      <stop offset="50%" stop-color="#7c87ff"/>
+      <stop offset="100%" stop-color="#5E6BFF"/>
+    </linearGradient>
+    <linearGradient id="irisStroke" x1="92" y1="86" x2="164" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#50d8e9"/>
+      <stop offset="100%" stop-color="#17B7C8"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle app badge -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)" stroke="#26262b" stroke-width="5"/>
+  <!-- Outer eye silhouette -->
+  <path d="M30 128C56 78 90 56 128 56s72 22 98 72c-26 50-60 72-98 72s-72-22-98-72Z"
+        fill="#070708" stroke="url(#eyeStroke)" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Cyan iris ring -->
+  <circle cx="128" cy="128" r="42" fill="#121218" stroke="url(#irisStroke)" stroke-width="11"/>
+  <!-- Keyhole pupil -->
+  <circle cx="128" cy="117" r="14" fill="#e0e2ff"/>
+  <path d="M119 125h18l5 27h-28l5-27Z" fill="#bec2ff"/>
+</svg>

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-win-quit"
+description = "Enables the win_quit command without any pre-configured scope."
+commands.allow = ["win_quit"]
+
+[[permission]]
+identifier = "deny-win-quit"
+description = "Denies the win_quit command without any pre-configured scope."
+commands.deny = ["win_quit"]

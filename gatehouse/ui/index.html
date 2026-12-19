@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gatehouse</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="256x256" href="/icon-256.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/ui/fonts/fonts.css">
+<link rel="stylesheet" href="/ui/app.css">
+</head>
+<body>
+<div class="window-frame" id="window-frame">
+<div class="top-chrome-blur" aria-hidden="true"></div>
+<div class="win-titlebar" id="win-titlebar" data-tauri-drag-region>
+<div class="win-tb-left" data-tauri-drag-region>
+<img class="win-tb-ico" src="/favicon-32.png" width="16" height="16" alt="" draggable="false">
+<span class="win-tb-title" data-tauri-drag-region>Gatehouse</span>
+</div>
+<div class="win-tb-controls">
+<button type="button" class="win-btn" id="win-min" aria-label="Minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+<button type="button" class="win-btn" id="win-max" aria-label="Maximizar"><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1"/></svg></button>
+<button type="button" class="win-btn win-btn-close" id="win-close" aria-label="Fechar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"/></svg></button>
+</div>
+</div>
+<div class="shell" id="shell">
+<header class="topnav" aria-label="Navegação principal">
+<button type="button" class="tn-brand" data-nav="home" aria-label="Início">
+<span class="status-dot is-ok" id="tb-dot"></span>
+<span>GATEHOUSE</span>
+</button>
+<nav class="tn-links" aria-label="Seções">
+<button type="button" class="tn-link is-active" data-nav="home" data-i18n="nav_home">Início</button>
+<button type="button" class="tn-link" data-nav="ais" data-i18n="nav_ais">IAs</button>
+
+<button type="button" class="tn-link" data-nav="settings" data-i18n="nav_settings">Configurações</button>
+</nav>
+<div class="tn-right">
+<button type="button" class="btn btn-primary tn-add" id="btn-add-ai" data-i18n="add_ai">Adicionar IA</button>
+</div>
+</header>
+<main class="stage" id="stage" tabindex="-1"></main>
+<div class="cmd-wrap">
+<div class="cmd-palette" id="cmd-palette" hidden role="listbox" aria-label="Resultados da barra de comando"></div>
+<div class="cmd-bar">
+<svg class="cmd-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input id="cmd-input" class="cmd-input" type="search" autocomplete="off" placeholder="Comandar ação, abrir IA ou buscar registro…" aria-label="Barra de comando">
+<button class="cmd-wait-chip" id="cmd-wait-chip" hidden></button>
+</div>
+</div>
+</div>
+<div class="dd-portal" id="dd-portal"></div>
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+<div class="modal" role="dialog" aria-modal="true" id="modal-box"></div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+</div>
+<script src="/ui/i18n.js"></script>
+<script src="/ui/app.js"></script>
+</body>
+</html>

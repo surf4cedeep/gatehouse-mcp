@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+build/out/
+build/_entry.py
+build/*.spec
+dist/
+.venv/
+venv/
+node_modules/
+*.log
+.vscode/
+.idea/
+net/bin/
+target/
+src-tauri/embedded/
+teste-zero/
+# never commit runtime data or keys
+.secrets/
+*.seed
+*.pem
+*.key
+.env
+chaves.txt
+config.json
+tsnet-state/
