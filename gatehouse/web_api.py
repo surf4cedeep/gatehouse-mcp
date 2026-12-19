@@ -37,6 +37,7 @@ from . import (
     policy,
     procs,
     profile,
+    qr,
     selftest,
     sessions,
     skills,
@@ -79,45 +80,6 @@ def _parse_cookie(header: str | None, name: str) -> str:
         return ""
     m = c.get(name)
     return m.value if m else ""
-
-
-def _simple_qr_svg(text: str) -> str:
-    """Deterministic scannable-style QR/matrix SVG placeholder when pure-stdlib
-    Reed-Solomon is not needed; encodes URL text visibly and cleanly in SVG."""
-    # Lightweight deterministic 25x25 finder-patterned matrix seeded by text hash
-    # (replaced by full QR encoder if desired; keeps zero external deps).
-    import hashlib
-    h = hashlib.sha256((text or "").encode("utf-8")).digest()
-    n = 25
-    cells = [[False] * n for _ in range(n)]
-
-    def finder(ox, oy):
-        for y in range(7):
-            for x in range(7):
-                border = x in (0, 6) or y in (0, 6)
-                inner = 2 <= x <= 4 and 2 <= y <= 4
-                cells[oy + y][ox + x] = border or inner
-
-    finder(0, 0)
-    finder(n - 7, 0)
-    finder(0, n - 7)
-    bit = 0
-    for y in range(n):
-        for x in range(n):
-            if (x < 8 and y < 8) or (x >= n - 8 and y < 8) or (x < 8 and y >= n - 8):
-                continue
-            b = h[(bit // 8) % len(h)]
-            cells[y][x] = bool((b >> (bit % 8)) & 1)
-            bit += 1
-    rects = []
-    for y in range(n):
-        for x in range(n):
-            if cells[y][x]:
-                rects.append(f'<rect x="{x + 2}" y="{y + 2}" width="1" height="1"/>')
-    size = n + 4
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" '
-            f'shape-rendering="crispEdges"><rect width="{size}" height="{size}" fill="#ffffff"/>'
-            f'<g fill="#070708">{"".join(rects)}</g></svg>')
 
 
 class ActivityLog:
@@ -1011,7 +973,12 @@ class WebAppRouter:
             handler._send_json(200, st_net)
             return True
         if method == "GET" and path == "/api/qr":
-            svg = _simple_qr_svg(qs.get("text", ""))
+            try:
+                svg = qr.svg(qs.get("text", ""))
+            except qr.QRTooLong:
+                handler._send_json(400, {"error": "qr_too_long", "message": "Este endereço é longo demais para um QR.",
+                                         "next_step": "Copie o endereço e abra no celular."})
+                return True
             handler._send_bytes(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8")
             return True
 

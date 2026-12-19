@@ -13,6 +13,7 @@ from pathlib import Path
 
 from gatehouse import aggregator, approvals, keys, mcp_server, network, oauth, sessions, store, ui_budget, web_api
 from tests._util import TempHome
+from tests.test_qr import read as read_qr
 
 
 class WebApiAndBudgetTests(TempHome):
@@ -133,6 +134,10 @@ class WebApiAndBudgetTests(TempHome):
         self.assertEqual(st_qr, 200)
         self.assertIn("image/svg+xml", hdrs.get("Content-Type", ""))
         self.assertTrue(svg.startswith(b"<svg"))
+        self.assertEqual(read_qr(svg.decode("utf-8"))[0], "https://gatehouse.ts.net:8443/")
+        st_long, _, raw_long = self._req("GET", "/api/qr?text=" + "x" * 700)
+        self.assertEqual(st_long, 400)
+        self.assertTrue(json.loads(raw_long)["next_step"])
 
         # Audit CSV & JSON export
         st_csv, _, csv_b = self._req("GET", "/api/audit?format=csv")
