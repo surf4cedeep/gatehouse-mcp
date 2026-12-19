@@ -1,0 +1,80 @@
+# Security Policy / Política de segurança
+
+## Reporting / Como reportar
+
+Report vulnerabilities privately through a GitHub **private security advisory** on this repository ("Security" tab → "Report a vulnerability", or <https://github.com/surf4cedeep/gatehouse-mcp/security/advisories/new>). Do not open public issues for security problems. You get an acknowledgement within 7 days and a fix or a mitigation plan within 30 days for confirmed issues.
+
+Reporte vulnerabilidades em privado pelo **aviso de segurança privado** do GitHub neste repositório (aba "Security" → "Report a vulnerability", ou <https://github.com/surf4cedeep/gatehouse-mcp/security/advisories/new>). Não abra issues públicas para problemas de segurança.
+
+Supported version: the latest `1.x` release. / Versão suportada: a última versão `1.x`.
+
+---
+
+## Threat model / Modelo de ameaça
+
+### Assets / O que protegemos
+- The owner's files inside and outside the approved folder.
+- Credentials: AI keys (`chaves.txt`), OAuth tokens and client secrets, the network node state (`tsnet-state/`).
+- The integrity of the Gatehouse executable itself (updates).
+- The owner's decisions: what an approval means must be exactly what runs.
+
+### Surfaces / Superfícies
+| Surface | Who can reach it | Serves |
+|---|---|---|
+| Public port (Funnel :443) | Internet | only `/mcp`, `/.well-known/oauth-*`, public `/oauth/*` endpoints and icons — everything else is 404 in the Go sidecar allowlist **and** in the core (defense in depth) |
+| Private port (tailnet) | devices in the owner's tailnet | app panel + MCP |
+| Local (127.0.0.1) | processes on this PC | app panel + MCP |
+
+---
+
+### 1. Updater / Atualizador
+
+**Mechanism.** A release is described by a signed manifest (format v3: version, size, SHA-256, download URL, **expiry**). The signature is Ed25519; the public key is embedded in the app, checked to be a valid prime-order point, and verified with strict verification (`verify_strict` in the Rust shell, an equivalent stdlib check in the core). The private key is kept **offline by the owner** and never enters the repository.
+
+| Threat | Defense |
+|---|---|
+| Compromised download host or CDN serves a malicious binary | Size and SHA-256 must match the signed manifest, whose Ed25519 signature must verify; otherwise nothing is installed and the owner sees a guided error. |
+| Attacker replays an old, vulnerable but validly signed release | Downgrade refused (version must be greater); the manifest carries an expiry and an expired notice is rejected (`GH-UPD-09`). |
+| Redirect to another host during download | Redirects are refused (`GH-UPD-10`). |
+| Staged file swapped between download and apply (TOCTOU) | The Rust shell re-verifies signature, size, hash and downgrade on the staged file **immediately before** replacing the executable; failure marks the update `rejected`. |
+| Broken update bricks the app | First boot after an update runs a self-test; on failure the previous executable is restored automatically with a plain-language notice. |
+| Embedded key replaced by an invalid/weak point | Invalid key disables the updater with a guided error (`GH-UPD-08`); nothing is installed. |
+| Signing key compromise | Out of the updater's control: the owner rotates the key and ships a new release; users must download that release manually. |
+
+Updates are never applied silently: the owner sees the new version and confirms.
+
+### 2. Panel (local and tailnet) / Painel
+
+| Threat | Defense |
+|---|---|
+| Cross-site request forgery from a page open in the owner's browser | `Origin`/`Referer` must be same-origin; every state-changing request needs the per-session HMAC token in `X-Gatehouse-CSRF` and `Content-Type: application/json`; the session cookie is `HttpOnly; SameSite=Strict`. |
+| DNS rebinding (an attacker domain resolving to 127.0.0.1) | The `Host` header must be one of the panel's own names (localhost / the node's tailnet name); anything else is refused. |
+| Panel reached from the internet | The public port answers 404 for every panel and API route, in two independent layers. |
+| Approval card shows one thing and something else runs | The card shows identity, server, tool, **full arguments** and real reversibility; approving requires the exact SHA-256 of those arguments; what executes is the frozen copy the owner saw; changed arguments need a new approval. |
+| Late approval of an expired request | `decide()` refuses approvals after `expires_at`; the waiting call is denied (race-tested). |
+| Undo restores over a concurrent AI write | Restore takes the same per-file lock as writes; writes are transactional (temp file + atomic replace). |
+
+### 3. MCP and OAuth
+
+- OAuth 2.1 with **PKCE S256 mandatory for every client** (confidential ones included) and **exact** `redirect_uri` comparison (no prefix matching). Access tokens live 1 h; refresh tokens rotate; codes live 5 min.
+- Tools aggregated from other MCP servers without annotations are treated as **destructive** and pause for approval.
+- Writes that depend on a previous read require `expected_hash`; a stale file is never overwritten.
+- Per-session byte budget is reserved atomically before execution.
+- The Go proxy never repeats a non-idempotent request after an ambiguous failure (connection lost after the request was sent): it returns `GH-SRV-502` and lets the owner/AI check first.
+
+### 4. Data at rest / Dados em repouso
+
+- Keys in plaintext only in `chaves.txt` inside the Gatehouse home; configuration stores hashes.
+- Audit, terminal history and backups never contain file contents or secret-named fields; URLs are stored without `user:password@` and without query strings.
+- **Retention:** audit log up to 10 MB plus one previous file; terminal history up to 2 MB plus one previous file. All of it stays on this PC.
+- Backups encrypt secrets with a password (ChaCha20-Poly1305).
+
+---
+
+## Declared limits / Limites declarados
+
+- The terminal guard is a **filter of known patterns, never a sandbox**. It canonicalises the command (environment variables, string concatenation, escapes, 8.3 short paths) before checking, but a permitted command runs with the owner's own Windows privileges. Terminal is off by default for web AIs.
+- Undo covers only files changed by Gatehouse's file tools (create, edit, rename, delete). Terminal commands, aggregated MCP servers and anything outside this PC cannot be undone by Gatehouse.
+- Screen control (computer use) is off by default.
+- Elevation only through the real Windows UAC prompt; never bypassed.
+- Nothing starts by itself: no service, scheduled task or startup entry. Closing the app ends the core, the network sidecar and the watchdog.

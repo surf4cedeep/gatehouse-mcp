@@ -1,0 +1,12 @@
+# Guia de integração — ChatGPT
+
+**Tipo:** OAuth · MCP
+
+1. Abra o Gatehouse e ligue o endereço único.
+2. No ChatGPT, ative o modo desenvolvedor e adicione um conector MCP com o endereço do Gatehouse (`/mcp`).
+3. Conclua o login e aprove a conexão no Gatehouse.
+4. Ajuste as permissões da IA em IAs e teste numa conversa nova.
+
+---
+
+[← Todas as integrações](../../README.pt-BR.md#integrações)
