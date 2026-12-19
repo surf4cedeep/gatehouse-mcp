@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "downloadUrl": "https://github.com/surf4cedeep/gatehouse-mcp/releases/download/v1.0.0/Gatehouse.exe",
+      "fileSha256": "0474a130f2c8e23703cff6f4c0b4acfc886954b61a2841a995f2e8277aa59fa6",
+      "install": "Single Windows executable, no installer. Open the app and connect a web AI; the app creates a per-user Tailscale MCP endpoint.",
+      "platform": "windows",
+      "transport": "streamable-http"
+    }
+  },
+  "description": "Local Windows MCP gateway: web AIs work on your PC with approvals, undo, and measured token savings.",
+  "name": "io.github.surf4cedeep/gatehouse-mcp",
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/surf4cedeep/gatehouse-mcp"
+  },
+  "title": "Gatehouse",
+  "version": "1.0.0",
+  "websiteUrl": "https://github.com/surf4cedeep/gatehouse-mcp/releases/tag/v1.0.0"
+}
