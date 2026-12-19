@@ -13,7 +13,7 @@ First public release. One file, `Gatehouse.exe` (Windows), free and complete.
 - **Live tool catalog:** a change to an AI's permissions or tools sends `notifications/tools/list_changed` to that AI only. A client that keeps the old list gets a guided fix on its page in the panel.
 
 ### Approvals and undo
-- **Approvals in real time:** the card shows the AI, server, tool, full arguments (long ones in pages, up to the 2 MiB a call may carry) and whether the action can be undone; deny keeps the file untouched.
+- **Approvals in real time:** the card shows the AI, server, tool, full arguments (long ones in pages, up to the 2 MiB a call may carry) and whether the action can be undone. Deny keeps the file untouched.
 - **Undo in one click** for files changed by Gatehouse's file tools (create, edit, rename, delete), with transactional writes. The copy that makes it possible is a switch per AI, on by default; turning it off is named on the approval card, on the AI's page, in the history and in the answer the AI gets.
 - **Alerts outside the window** while something waits for you: taskbar flash, mark on the tray icon and Windows notification, each with its own switch.
 - **Long waits do not drop:** while a call waits for your decision the client receives `notifications/progress`, SSE comments or JSON whitespace, whichever it accepts. An action approved after the AI gave up does not run, and the log says so.
@@ -34,7 +34,7 @@ First public release. One file, `Gatehouse.exe` (Windows), free and complete.
 - Panel: tokens in plain language on Home (declared estimate), measured bytes and method in Settings. Cut responses never count as economy.
 
 ### App
-- **Signed updates** (Ed25519 manifest with expiry, verified again by the native shell right before applying, automatic rollback if the first boot self-test fails) and **versioned backup** with password-encrypted secrets.
+- **Signed updates**: Ed25519 manifest with expiry, verified again by the native shell right before applying, automatic rollback if the first boot self-test fails. **Versioned backup** with password-encrypted secrets.
 - Optional tray ("closing hides to tray"), single instance, guided first use in 3 steps, self-test with a fix button per check.
 - English and Portuguese (Brazil) everywhere the owner looks. The language follows Windows on first open and a manual choice persists. MCP tool names and `GH-` error codes never change.
 

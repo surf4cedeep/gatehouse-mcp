@@ -20,7 +20,7 @@
   <a href="https://github.com/surf4cedeep/gatehouse-mcp/actions/workflows/ci.yml"><img src="https://github.com/surf4cedeep/gatehouse-mcp/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 </p>
 
-O Gatehouse é um gateway local que deixa as IAs que você já usa no navegador (Claude, ChatGPT, Gemini e outras) trabalharem nos seus arquivos — com você no comando: cada IA tem permissões próprias, ações destrutivas pausam esperando a sua decisão, e as alterações de arquivos feitas pelo Gatehouse podem ser desfeitas.
+O Gatehouse deixa as IAs que você já usa no navegador — Claude, ChatGPT, Gemini — trabalharem nos seus arquivos, com você no comando. Cada IA tem permissões próprias. Ação destrutiva espera a sua decisão. E o que elas alteram pelo Gatehouse pode ser desfeito.
 
 Um único arquivo, um único endereço HTTPS, nenhum custo fixo. O núcleo é gratuito e completo.
 Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo dia e cansei de ficar colando código entre eles e meu editor. Eu queria eles trabalhando nos meus arquivos de verdade — mas nas minhas regras: cada IA vê só o que eu permito, qualquer ação destrutiva espera meu clique, e eu posso desfazer o que elas alteram. Uso no meu próprio PC todo dia; os números abaixo foram medidos nele, inclusive os em que o Gatehouse perde.
@@ -63,7 +63,7 @@ Eu construí o Gatehouse porque uso Claude, ChatGPT e Gemini no navegador todo d
 ![Economia por sessão](docs/img/economia_sessoes.png)
 
 ## Números medidos
-Benchmark reproduzível no repositório: `python -m gatehouse.benchmark`. Ele sobe o Gatehouse e um servidor MCP de referência simples, que sempre devolve o arquivo inteiro, e mede os dois do mesmo jeito: requisição + resposta, mesma regra de gzip, duas bases (sem compressão, que é o que o modelo lê, e gzip, que é o que trafega) e latência chamada a chamada. Método completo, todos os fluxos e os pisos em [PROVA.md](PROVA.md).
+O benchmark está no repositório e você roda ele: `python -m gatehouse.benchmark`. Ele sobe o Gatehouse e um servidor MCP de referência simples, que sempre devolve o arquivo inteiro, e mede os dois do mesmo jeito — requisição + resposta, mesma regra de gzip, latência chamada a chamada. Duas bases: sem compressão, que é o que o modelo lê, e com gzip, que é o que trafega na rede. Método completo, todos os fluxos e os pisos em [PROVA.md](PROVA.md).
 
 | Fluxo | Redução sem compressão | Redução com gzip |
 |---|---:|---:|
@@ -89,14 +89,14 @@ Benchmark reproduzível no repositório: `python -m gatehouse.benchmark`. Ele so
 | Pior caso: MCP agregado, arquivos < 5 KB | −13,6% | −9,2% |
 | Todas as sessões | **79,6%** | −27,3% |
 
-Contra um servidor competente, o Gatehouse só economiza tokens em saídas volumosas; no resto, o que ele acrescenta é permissão, aprovação, desfazer e um endereço único para todas as IAs, e isso custa tokens. São sessões de roteiro. As reais também rodaram: 45 tarefas (análise de logs, debug e edições longas de vários turnos) no ChatGPT, Gemini e Claude web em 2026-12-18, cada uma conferida contra um gabarito. 44 de 45 fecharam corretas, contando as repetições; cada tentativa falha — incluindo um modelo que editou arquivos sem ser pedido — e os defeitos que as sessões expuseram estão nomeados no [PROVA.md](PROVA.md). Uma sessão de benchmark em cinquenta também teve uma edição que não entrou, causa não confirmada e sem reprodução em 472 sessões seguintes; ela está nomeada lá também. As falhas — incluindo um modelo que editou arquivos sem ser pedido — e os defeitos que as sessões expuseram estão nomeados no [PROVA.md](PROVA.md).
+Contra um servidor competente, o Gatehouse só economiza tokens em saídas volumosas. No resto, o que ele acrescenta é permissão, aprovação, desfazer e um endereço único para todas as IAs — e isso custa tokens. São sessões de roteiro. As reais também rodaram: 45 tarefas (análise de logs, debug e edições longas de vários turnos) no ChatGPT, Gemini e Claude web em 2026-12-18, cada uma conferida contra um gabarito. 44 de 45 fecharam corretas, contando as repetições. Cada tentativa falha — incluindo um modelo que editou arquivos sem ser pedido — e os defeitos que as sessões expuseram estão nomeados no [PROVA.md](PROVA.md). Uma sessão de benchmark em cinquenta também teve uma edição que não entrou, causa não confirmada e sem reprodução em 472 sessões seguintes; ela está nomeada lá também.
 
 Onde o Gatehouse perde, também está medido: cada conversa paga cerca de 1.200 tokens de catálogo e instruções e cada resposta, cerca de 48 de metadados (22–51 conforme a ferramenta); por isso criar arquivo, editar arquivo pequeno e listar pasta pequena ainda custam mais que no servidor direto. Respostas cortadas por tamanho não contam como economia.
 
 ![Economia medida e Inspetor de Fio](docs/img/economia_frame.png)
 
 ## Instalar e primeiro uso
-1. **Baixe** o `Gatehouse.exe` da [versão mais recente](https://github.com/surf4cedeep/gatehouse-mcp/releases/latest). É um arquivo só: sem instalador, sem permissão de administrador. Se quiser ter certeza de que é o arquivo original, confira o SHA-256 das notas da versão.
+1. **Baixe** o `Gatehouse.exe` da [versão mais recente](https://github.com/surf4cedeep/gatehouse-mcp/releases/latest). É um arquivo só: sem instalador, sem permissão de administrador. As notas da versão trazem um SHA-256, se você quiser conferir que o arquivo é o original.
 2. **Abra.** Se o SmartScreen do Windows avisar, escolha *Mais informações → Executar assim mesmo* (o app ainda não é assinado pela Microsoft). Na primeira abertura o Gatehouse cria sua casa em `%USERPROFILE%\.gatehouse` e abre uma configuração em 3 passos:
    - **Boas-vindas** → *Começar*.
    - **Rede** → *Entrar na minha rede* abre o login da sua rede privada (Tailscale) dentro do app e fecha sozinho ao terminar; a tela passa a mostrar o seu endereço HTTPS. *Usar só neste PC* pula esta etapa (só IAs locais).
@@ -129,9 +129,9 @@ As IAs web conectam uma vez, no endereço único do Gatehouse. A memória (OpenV
 ## Como funciona
 - **Um arquivo só.** `Gatehouse.exe` (Windows) com núcleo e rede embutidos. Abriu, ele cria a casa em `.gatehouse`, sobe o nó próprio com HTTPS e mostra o endereço único para conectar suas IAs.
 - **Nada liga sozinho.** Sem o app aberto, nenhum processo do Gatehouse existe: sem serviço, sem tarefa agendada, sem entrada de inicialização. Fechar encerra tudo — ou, se você ligar a opção, minimiza para a bandeja e o *Sair* da bandeja encerra tudo.
-- **Modos de aprovação explícitos.** Ações destrutivas pausam esperando sua decisão por padrão. O modo "Nenhuma" por IA é uma escolha deliberada sua e também pula essas pausas (as cópias de desfazer e a auditoria continuam; a elevação continua pausando); ele nunca é o padrão de uma IA nova. Edições fluem com cópias de desfazer; apagar e sobrescrever pausam.
+- **Modos de aprovação explícitos.** Ações destrutivas pausam esperando sua decisão por padrão. O modo "Nenhuma" por IA é uma escolha deliberada sua e também pula essas pausas — as cópias de desfazer e a auditoria continuam, e a elevação continua pausando. Ele nunca é o padrão de uma IA nova. Edições fluem com cópias de desfazer; apagar e sobrescrever pausam.
 - **Sem modelo embutido.** Aprovações e resumos são determinísticos. Busca semântica, quando você quiser, vem da sua memória externa — nunca de um modelo escondido.
-- **Atualização assinada e backup restaurável.** Os manifestos de atualização são assinados (Ed25519) e verificados por hash, com reversão automática se uma nova versão não passar no autoteste; a v1.0.0 sai sem manifesto de atualização — a atualização dentro do app liga na primeira versão construída em CI. backup versionado com segredos cifrados por senha (ChaCha20-Poly1305).
+- **Atualização assinada e backup restaurável.** Os manifestos de atualização são assinados (Ed25519) e verificados por hash, com reversão automática se uma nova versão não passar no autoteste. A v1.0.0 sai sem manifesto de atualização — a atualização dentro do app liga na primeira versão construída em CI. Backup versionado com segredos cifrados por senha (ChaCha20-Poly1305).
 
 ![Rede e rota](docs/img/rede_frame.png)
 
@@ -143,7 +143,7 @@ Tudo o que atravessa o Gatehouse passa pelo mesmo envelope — arquivos, memóri
 3. **Eventos, não espera.** Trabalhos longos e aprovações avisam quando terminam, sem a IA ficar perguntando.
 4. **Orçamento e freio.** Cada sessão tem orçamento de bytes e um disjuntor contra loops — a economia é infraestrutura invisível, sempre ligada.
 
-E a superfície que a IA enxerga é acolhedora por desenho: descrições simples e legítimas, recusas que indicam exatamente qual interruptor você pode ligar, e nenhum vocabulário de contorno.
+E a superfície que a IA enxerga é acolhedora por desenho: descrições simples, recusas que indicam exatamente qual interruptor você pode ligar, e nenhum vocabulário de contorno.
 
 ![Skills sob demanda](docs/img/skills_frame.png)
 
@@ -168,7 +168,7 @@ Versão 1.0.0 em preparação de lançamento. O núcleo é gratuito e completo s
 
 ## Política de assinatura de código (planejada)
 
-Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura; binários construídos localmente nunca são assinados. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão, assim que a aplicação for aprovada. Até lá as versões saem sem assinatura e o SHA-256 nas notas da versão é a conferência de integridade.
+Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura. Binários construídos localmente nunca são. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão, assim que a aplicação for aprovada. Até lá as versões saem sem assinatura e o SHA-256 nas notas da versão é a conferência de integridade.
 
 Assinatura de código gratuita fornecida por [SignPath.io](https://about.signpath.io), certificado por [SignPath Foundation](https://signpath.org).
 

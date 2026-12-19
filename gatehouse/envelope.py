@@ -1,4 +1,5 @@
-"""Unified Efficiency Envelope & Single Source of Truth for Content Hashes.
+"""Efficiency envelope: the one pipeline every flow crosses, and the
+content-hash index behind it.
 
 Every flow across the Gatehouse bridge — native tools, aggregated MCPs, and skills —
 passes through this single pipeline without side paths:

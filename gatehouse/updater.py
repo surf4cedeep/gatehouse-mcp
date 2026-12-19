@@ -1,6 +1,6 @@
 """Signed updater for Gatehouse.
 
-- Source: GitHub Releases manifest JSON (zero fixed infra cost); URL is purely
+- Source: GitHub Releases manifest JSON (zero fixed infra cost); URL is
   configurable via config.json (`updater.manifest_url`) or GATEHOUSE_UPDATE_URL,
   so tests and private-repo staging run against a local HTTP server with the
   exact same manifest format.

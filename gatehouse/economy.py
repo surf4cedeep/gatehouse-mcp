@@ -4,7 +4,7 @@ Implements:
   1. Per-call telemetry (measured bytes_in/out/saved + calibrated ~tokens_saved)
      stored in SQLite with composite (identity, ts) index.
   2. Progressive disclosure: AST/regex structural outline (read_outline),
-     line-sliced reading (read_lines), compact unified_diff, and smart
+     line-sliced reading (read_lines), compact unified_diff, and
      terminal truncation with on-demand log inspection (read_terminal_log).
   3. Local hybrid search (search_code): disposable index.db with SQLite FTS5
      (BM25) + AST symbols table + cached outlines.

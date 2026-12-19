@@ -23,6 +23,6 @@ O Gatehouse é feito para quem quer IAs trabalhando a seu favor sem perder o con
 
 ## Enforcement / Aplicação
 
-Maintainers may edit or remove contributions and warn, temporarily block or permanently ban participants who break this code. Report problems privately to the maintainers through a GitHub private security advisory on this repository (choose it even for conduct reports, so they stay private) or a direct message to a maintainer on GitHub. Reports are kept confidential and answered within 7 days.
+Maintainers may edit or remove contributions, and warn, temporarily block or permanently ban participants who break this code. Report problems privately: through a GitHub private security advisory on this repository (choose it even for conduct reports, so they stay private), or a direct message to a maintainer on GitHub. Reports are kept confidential and answered within 7 days.
 
-This code was written for Gatehouse, inspired by the widely used Contributor Covenant.
+This code was written for Gatehouse, inspired by the Contributor Covenant.

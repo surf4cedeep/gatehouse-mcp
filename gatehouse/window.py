@@ -1,7 +1,7 @@
 """Window geometry memory and monitor validation.
 
 The app window itself is owned by the native Tauri (Rust + WebView2) shell.
-Edge --app is prohibited. This module provides monitor work-area queries,
+Edge --app is prohibited. What lives here: monitor work-area queries,
 960x640 minimum clamping and window.json persistence.
 """
 from __future__ import annotations

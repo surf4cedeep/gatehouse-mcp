@@ -1,11 +1,11 @@
 # Contributing to Gatehouse
 
-Thanks for wanting to help. Gatehouse is a local gateway that lets web AIs work on the owner's PC with the owner in command, so every change is judged first by one question: **does the owner stay in control and informed?**
+Thanks for wanting to help. Gatehouse is a local gateway that lets web AIs work on the owner's PC with the owner in command, so every change gets judged by one question first: **does the owner stay in control and informed?**
 
 ## Ground rules (not up for debate in a PR)
 
 - **Nothing starts by itself.** No service, scheduled task, startup entry or background process. Closing the app ends the core, the network sidecar and the watchdog. The tray is opt-in.
-- **No bare errors.** Every failure shows the cause and the next step in plain language. Success is only announced after it was verified.
+- **No bare errors.** Every failure shows the cause and the next step in plain language. Announce success only after verifying it.
 - **Public numbers need a reproducible proof.** If a PR changes a number in the README or `PROVA.md`, it changes the code that measures it (`python -m gatehouse.benchmark`) in the same PR.
 - **The MCP server name is always `Gatehouse`.** Tool names and internal error codes do not change between languages.
 - **Clean workspace.** Builds, logs and test data stay inside the repository folder; nothing is written to the user's home during tests (use `GATEHOUSE_HOME` / temp dirs).

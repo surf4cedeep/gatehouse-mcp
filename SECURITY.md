@@ -2,15 +2,15 @@
 
 ## Reporting / Como reportar
 
-Report vulnerabilities privately through a GitHub **private security advisory** on this repository ("Security" tab → "Report a vulnerability", or <https://github.com/surf4cedeep/gatehouse-mcp/security/advisories/new>). Do not open public issues for security problems. You get an acknowledgement within 7 days and a fix or a mitigation plan within 30 days for confirmed issues.
+Report vulnerabilities privately through a GitHub **private security advisory** on this repository ("Security" tab → "Report a vulnerability", or <https://github.com/surf4cedeep/gatehouse-mcp/security/advisories/new>). Do not open public issues for security problems. I answer within 7 days. For confirmed issues, a fix or a mitigation plan within 30.
 
-Reporte vulnerabilidades em privado pelo **aviso de segurança privado** do GitHub neste repositório (aba "Security" → "Report a vulnerability", ou <https://github.com/surf4cedeep/gatehouse-mcp/security/advisories/new>). Não abra issues públicas para problemas de segurança.
+Reporte vulnerabilidades em privado pelo **aviso de segurança privado** do GitHub neste repositório (aba "Security" → "Report a vulnerability", ou <https://github.com/surf4cedeep/gatehouse-mcp/security/advisories/new>). Não abra issues públicas para problemas de segurança. Respondo em até 7 dias. Para problemas confirmados, correção ou plano de mitigação em até 30.
 
 Supported version: the latest `1.x` release. / Versão suportada: a última versão `1.x`.
 
 ---
 
-Undo snapshots are stored unencrypted inside `.gatehouse` on your disk, with the same protection as the files they copy; they never leave the machine.
+Undo snapshots sit unencrypted inside `.gatehouse`, protected like the files they copy. They never leave your machine.
 
 ## Threat model / Modelo de ameaça
 
@@ -75,7 +75,7 @@ Updates are never applied silently: the owner sees the new version and confirms.
 
 ## Declared limits / Limites declarados
 
-- The terminal guard is a **filter of known patterns, never a sandbox**. It canonicalises the command (environment variables, string concatenation, escapes, 8.3 short paths) before checking, resolves wildcards against the internal paths, refuses encoded commands and refuses delete/move/overwrite outside the approved folder. Internal paths are blocked by pattern checks; the terminal runs with the permissions of the Windows user; approving each call is the main barrier. Terminal is off by default for web AIs.
+- The terminal guard is a **filter of known patterns, never a sandbox**. It canonicalises the command (environment variables, string concatenation, escapes, 8.3 short paths) before checking, resolves wildcards against the internal paths, and refuses encoded commands and delete/move/overwrite outside the approved folder. Internal paths are blocked by pattern checks. The terminal runs with the permissions of the Windows user, and approving each call is the main barrier. Terminal is off by default for web AIs.
 - Undo covers only files changed by Gatehouse's file tools (create, edit, rename, delete). Terminal commands, aggregated MCP servers and anything outside this PC cannot be undone by Gatehouse.
 - Screen control (computer use) is off by default.
 - Elevation only through the real Windows UAC prompt; never bypassed.

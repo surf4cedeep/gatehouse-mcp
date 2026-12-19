@@ -35,10 +35,10 @@ servidores que o próprio benchmark sobe:
 - **Gatehouse** — o servidor MCP real deste repositório.
 - **Direto** — um servidor MCP de referência simples, escrito no
   próprio benchmark (`_DirectServer`), que faz o que um MCP de
-  arquivos comum faz: `read_file` devolve o arquivo inteiro (uma
+  arquivos comum faz. `read_file` devolve o arquivo inteiro (uma
   cópia só, sem `structuredContent` duplicado — base conservadora),
   `list_directory` devolve linhas `[FILE] nome`, `edit_file` devolve
-  o diff, `write_file` devolve uma linha, `tools/list` devolve o
+  o diff, `write_file` devolve uma linha. `tools/list` devolve o
   mesmo conjunto de ferramentas com as descrições completas e os
   esquemas crus dos MCPs agregados, e chamadas a MCPs agregados
   voltam cruas, como a IA receberia ligando direto neles.

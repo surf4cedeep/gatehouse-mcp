@@ -20,7 +20,7 @@
   <a href="https://github.com/surf4cedeep/gatehouse-mcp/actions/workflows/ci.yml"><img src="https://github.com/surf4cedeep/gatehouse-mcp/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 </p>
 
-Gatehouse is a local gateway that lets the AIs you already use in the browser (Claude, ChatGPT, Gemini and others) work on your files — with you in command: each AI has its own permissions, destructive actions pause for your decision, and file changes made through Gatehouse can be undone.
+Gatehouse lets the AIs you already use in the browser — Claude, ChatGPT, Gemini — work on your files, with you in command. Each AI gets its own permissions. Destructive actions wait for your click. And what they change through Gatehouse can be undone.
 
 One file, one HTTPS address, no fixed costs. The core is free and complete.
 I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every day and I was tired of copy-pasting code between them and my editor. I wanted them working on my real files — but on my terms: each AI sees only what I allow, anything destructive waits for my click, and I can undo what they change. I use it on my own PC daily; the numbers below are measured on it, including the ones where Gatehouse loses.
@@ -50,9 +50,9 @@ I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every 
 ## What it does
 - **One address for every AI.** Claude, ChatGPT and Gemini connect to the same HTTPS address and see only the tools you enabled for each of them — files, memory and the MCP servers you aggregate.
 - **Permissions per AI.** Read, edit, terminal and control are separate switches per AI, with an approved folder, call limits and approval modes (always, sensitive only, or none — audit always on, undo copies on by default).
-- **Approve, deny, undo.** Before changing a file, Gatehouse keeps a copy. Denying preserves the file untouched; undo restores it in one click. The copy is a switch per AI, on by default. Turn it off for an AI that handles large files and you save the disk space, at a cost: what that AI changes cannot be undone, and the approval card, its page and the history say so. Undo covers exactly the files changed by Gatehouse's file tools (create, edit, rename, delete). It does not cover terminal commands, aggregated MCP servers or anything outside your PC (messages sent, uploads, remote changes).
+- **Approve, deny, undo.** Before changing a file, Gatehouse keeps a copy. Denying leaves the file untouched; undo restores it in one click. The copy is a switch per AI, on by default. Turn it off for an AI that handles large files and you save the disk space, at a cost: what that AI changes cannot be undone, and the approval card, its page and the history say so. Undo covers exactly the files changed by Gatehouse's file tools (create, edit, rename, delete). It does not cover terminal commands, aggregated MCP servers or anything outside your PC (messages sent, uploads, remote changes).
 - **The same AI stays the same AI.** Reconnecting keeps its permissions, folder, limits and history; the previous access ends. Same name from another address waits for your choice.
-- **Aggregates your MCPs.** Local and remote MCP servers live in a single registry, with per-tool on/off, read or write, and a sensitive flag. The web AI connects once and reaches everything.
+- **Aggregates your MCPs.** Local and remote MCP servers sit in one registry, with per-tool on/off, read or write, and a sensitive flag. The web AI connects once and reaches everything.
 - **Skills on demand.** Guides and playbooks in `.gatehouse/skills/` load in layers: the AI sees the lean catalog and pulls only the section it needs.
 - **Measured economy.** Reading by map, receiving only what changed, and a lean catalog. The home panel shows the economy in tokens (declared estimate); Settings shows the measured bytes and the method.
 
@@ -63,7 +63,7 @@ I built Gatehouse because I use Claude, ChatGPT and Gemini in the browser every 
 ![Token economy per session](docs/img/economy_sessions_en.png)
 
 ## Measured numbers
-Reproducible benchmark in this repository: `python -m gatehouse.benchmark`. It starts Gatehouse and a plain reference MCP server that always returns whole files, and measures both the same way: request + response, the same gzip rule, two bases (uncompressed, which is what the model reads, and gzip, which is what crosses the network) and latency call by call. Full method, every flow and the floors in [PROVA.md](PROVA.md).
+The benchmark is in this repository and you can run it: `python -m gatehouse.benchmark`. It starts Gatehouse and a plain reference MCP server that always returns whole files, and measures both the same way — request + response, the same gzip rule, latency call by call. Two bases: uncompressed, which is what the model reads, and gzip, which is what crosses the network. Full method, every flow and the floors in [PROVA.md](PROVA.md).
 
 | Flow | Reduction, uncompressed | Reduction, gzip |
 |---|---:|---:|
@@ -89,14 +89,14 @@ Reproducible benchmark in this repository: `python -m gatehouse.benchmark`. It s
 | Worst case: aggregated MCP, files under 5 KB | −13.6% | −9.2% |
 | All sessions | **79.6%** | −27.3% |
 
-Against a competent server Gatehouse saves tokens only on large outputs; what it adds elsewhere is permissions, approvals, undo and one address for every AI, and that costs tokens. These are scripted sessions. Real ones were also run: 45 tasks (log analysis, debugging, long multi-turn edits) against ChatGPT, Gemini and Claude on the web on 2026-12-18, each checked against a hidden answer key. 44 of 45 completed correctly, counting retries; every failed attempt — including one model that edited files without being asked — and the defects the sessions exposed are named in [PROVA.md](PROVA.md). One benchmark session in fifty also had an edit that did not land, cause unconfirmed and not reproduced in 472 further sessions; it is named there too. The failures — including one model that edited files without being asked — and the defects the sessions exposed are named in [PROVA.md](PROVA.md).
+Against a competent server, Gatehouse saves tokens only on large outputs. Everywhere else, what it adds is permissions, approvals, undo and one address for every AI — and that costs tokens. These are scripted sessions. Real ones were also run: 45 tasks (log analysis, debugging, long multi-turn edits) against ChatGPT, Gemini and Claude on the web on 2026-12-18, each checked against a hidden answer key. 44 of 45 completed correctly, counting retries. Every failed attempt — including one model that edited files without being asked — and the defects the sessions exposed are named in [PROVA.md](PROVA.md). One benchmark session in fifty also had an edit that did not land, cause unconfirmed and not reproduced in 472 further sessions; it is named there too.
 
 Where Gatehouse loses is measured too: every conversation pays about 1,200 tokens of catalog and instructions and each response about 48 of metadata (22–51 depending on the tool), so creating a file, editing a small file and listing a small folder still cost more than on the direct server. Responses cut for size never count as economy.
 
 ![Measured economy and Wire Inspector](docs/img/economy_en_frame.png)
 
 ## Install and first use
-1. **Download** `Gatehouse.exe` from the [latest release](https://github.com/surf4cedeep/gatehouse-mcp/releases/latest). It is a single file: no installer, no admin rights. Check the SHA-256 printed in the release notes if you want to be sure it is the original file.
+1. **Download** `Gatehouse.exe` from the [latest release](https://github.com/surf4cedeep/gatehouse-mcp/releases/latest). It is a single file: no installer, no admin rights. The release notes print a SHA-256 if you want to check the file is the original.
 2. **Open it.** If Windows SmartScreen warns you, choose *More info → Run anyway* (the app is not signed by Microsoft yet). On the first open Gatehouse creates its home in `%USERPROFILE%\.gatehouse` and opens a 3-step setup:
    - **Welcome** → *Start*.
    - **Network** → *Sign in to my network* opens your own private network login (Tailscale) inside the app and closes by itself when done; the screen then shows your HTTPS address. *Use only on this PC* skips this (local AIs only).
@@ -124,14 +124,14 @@ Setup guides for each integration:
   </tr>
 </table>
 
-The web AIs connect once, at the single Gatehouse address. Memory (OpenViking) and any other MCP server ride the same connection, under the same permissions, approvals and economy.
+The web AIs connect once, at the single Gatehouse address. Memory (OpenViking) and any other MCP server come along on the same connection, under the same permissions, approvals and economy.
 
 ## How it works
 - **A single file.** `Gatehouse.exe` (Windows) with core and network embedded. On first open it creates its home in `.gatehouse`, brings up its own node with HTTPS and shows the single address to connect your AIs.
 - **Nothing starts by itself.** With the app closed, no Gatehouse process exists: no service, no scheduled task, no startup entry. Closing ends everything — or, if you enable it, minimizes to the tray, and the tray's *Quit* ends everything.
-- **Approval modes are explicit.** Destructive actions pause for your decision by default. The per-AI "None" mode is your deliberate choice and also skips those pauses (snapshots and the audit log keep running; elevation still pauses); it is never the default for a new AI. Edits flow with undo snapshots; deletes and overwrites pause.
+- **Approval modes are explicit.** Destructive actions pause for your decision by default. The per-AI "None" mode is your deliberate choice and also skips those pauses — snapshots and the audit log keep running, and elevation still pauses. It is never the default for a new AI. Edits flow with undo snapshots; deletes and overwrites pause.
 - **No embedded model.** Approvals and summaries are deterministic. Semantic search, when you want it, comes from your external memory — never from a hidden model.
-- **Signed updates and restorable backup.** Update manifests are signed (Ed25519) and hash-verified, with automatic rollback if a new version fails its self-test; v1.0.0 ships without an update manifest — in-app updates turn on with the first CI-built release. Versioned backup with password-encrypted secrets (ChaCha20-Poly1305).
+- **Signed updates and restorable backup.** Update manifests are signed (Ed25519) and hash-verified, with automatic rollback if a new version fails its self-test. v1.0.0 ships without an update manifest — in-app updates turn on with the first CI-built release. Versioned backup with password-encrypted secrets (ChaCha20-Poly1305).
 
 ![Network and route](docs/img/network_en_frame.png)
 
@@ -143,7 +143,7 @@ Everything that crosses Gatehouse goes through the same envelope — files, memo
 3. **Events, not waiting.** Long jobs and approvals notify when done, instead of the AI asking over and over.
 4. **Budget and brake.** Every session has a byte budget and a loop circuit breaker — economy is invisible infrastructure, always on.
 
-And the surface the AI sees is welcoming by design: plain, legitimate descriptions, refusals that name exactly which switch you can turn on, and no bypass vocabulary.
+What the AI sees is welcoming on purpose: plain descriptions, refusals that name the exact switch you can turn on, and no bypass vocabulary.
 
 ![Skills on demand](docs/img/skills_en_frame.png)
 
@@ -166,7 +166,7 @@ Version 1.0.0 in launch preparation. The core is free and complete under Apache-
 ![Settings](docs/img/settings_en_frame.png)
 
 ## Code signing policy (planned)
-Only artifacts built by GitHub Actions from a tagged release of this public repository are submitted for signing; locally built binaries are never signed. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release, once the application is approved. Until then releases are unsigned and the SHA-256 in the release notes is the integrity check.
+Only artifacts built by GitHub Actions from a tagged release of this repository go for signing. Binaries built locally never do. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release, once the application is approved. Until then releases are unsigned and the SHA-256 in the release notes is the integrity check.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
