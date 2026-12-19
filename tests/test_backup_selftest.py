@@ -1,13 +1,12 @@
-"""Tests for full backup + manifest, idempotent import, self-test, session
-replay and offline Ed25519 license verification."""
-import base64
+"""Tests for full backup + manifest, idempotent import, self-test and
+session replay."""
 import json
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
-from gatehouse import app, backup_import, keys, license_check, oauth, selftest, store
+from gatehouse import app, backup_import, keys, oauth, selftest, store
 from tests._util import TempHome
 
 
@@ -92,31 +91,6 @@ class SelfTestAndReplayTests(TempHome):
                 a.stop()
         finally:
             shutil.rmtree(root, ignore_errors=True)
-
-
-class Ed25519LicenseTests(unittest.TestCase):
-    def test_valid_and_tampered_offline_license(self):
-        seed = b"A" * 32
-        _, pub = license_check.ed25519_keypair(seed)
-        payload = json.dumps({"tier": "pro", "holder": "Dono", "features": ["approve_and_learn"]}).encode("utf-8")
-        sig = license_check.ed25519_sign(seed, payload)
-        b64p = base64.urlsafe_b64encode(payload).rstrip(b"=").decode("ascii")
-        b64s = base64.urlsafe_b64encode(sig).rstrip(b"=").decode("ascii")
-        lic_key = f"GHPRO.{b64p}.{b64s}"
-
-        ok = license_check.verify_license(lic_key, pubkey_bytes=pub)
-        self.assertTrue(ok["valid"])
-        self.assertEqual(ok["tier"], "pro")
-        self.assertEqual(ok["holder"], "Dono")
-
-        # Tampered payload fails
-        bad_payload = base64.urlsafe_b64encode(b'{"tier":"pro","holder":"Hacker"}').rstrip(b"=").decode("ascii")
-        bad = license_check.verify_license(f"GHPRO.{bad_payload}.{b64s}", pubkey_bytes=pub)
-        self.assertFalse(bad["valid"])
-        self.assertEqual(bad["tier"], "free")
-
-        # Empty key -> free core
-        self.assertEqual(license_check.verify_license("")["tier"], "free")
 
 
 if __name__ == "__main__":

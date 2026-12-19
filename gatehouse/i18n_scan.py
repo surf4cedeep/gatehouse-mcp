@@ -33,7 +33,7 @@ RS_I18N = ROOT / "src-tauri" / "src" / "i18n.rs"
 SCREEN_MODULES = (
     "web_api.py", "network.py", "selftest.py", "updater.py", "backup_archive.py",
     "backup_import.py", "approvals.py", "oauth.py", "economy.py", "sessions.py",
-    "license_check.py", "skills.py", "aggregator.py", "procs.py",
+    "skills.py", "aggregator.py", "procs.py",
     "app.py", "profile.py", "store.py",
 )
 # Modules that are mostly AI-facing: only these functions reach the owner's screen

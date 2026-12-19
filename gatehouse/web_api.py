@@ -31,7 +31,6 @@ from . import (
     backup_import,
     benchmark,
     catalog_watch,
-    license_check,
     network,
     oauth,
     paths,
@@ -1039,7 +1038,7 @@ class WebAppRouter:
             handler._send_json(200, {"entries": entries})
             return True
 
-        # Self-test, backup, import, replay, offline license
+        # Self-test, backup, import, replay
         if method == "GET" and path == "/api/selftest":
             host = handler.headers.get("Host") or "127.0.0.1:1934"
             res = selftest.run_selftest(f"http://{host}", self.store, agg=self.agg, net=self.net)
@@ -1184,11 +1183,6 @@ class WebAppRouter:
         if method == "GET" and path == "/api/replay":
             entries = selftest.session_replay(self.store.home, who=qs.get("who") or None, limit=100)
             handler._send_json(200, {"entries": entries})
-            return True
-        if method == "POST" and path == "/api/license":
-            b = self._read_json(handler)
-            info = license_check.verify_license(str(b.get("key") or ""))
-            handler._send_json(200, info)
             return True
 
         # Lifecycle control (Start/Stop/Restart hooks)
