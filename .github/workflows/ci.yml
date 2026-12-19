@@ -1,0 +1,66 @@
+name: Gatehouse CI
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    branches: [ main ]
+    paths-ignore: ['**.md', 'docs/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: net/go.mod
+          cache-dependency-path: net/go.sum
+
+      - name: Go sidecar tests and build
+        working-directory: net
+        run: |
+          go test -v ./...
+          New-Item -ItemType Directory -Force bin | Out-Null
+          go build -ldflags "-H=windowsgui -s -w" -o bin/gatehouse-net.exe .
+
+      - name: Python core suite
+        run: python -W ignore -m unittest discover -s tests -t .
+
+      - name: Budgets (UI gzip, tool catalog, EN dictionary)
+        run: python build/ci_budgets.py
+
+      - name: English captures of every section (headless Edge, 4 proof sizes)
+        run: |
+          pip install websockets
+          python build/i18n_capture.py
+
+      - name: Keep the English captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: i18n-en-captures
+          path: teste-zero/i18n-en
+
+      - name: Build Gatehouse.exe
+        run: |
+          pip install pyinstaller
+          python build/build_exe.py
+
+      - name: Rust shell tests
+        working-directory: src-tauri
+        run: cargo test
