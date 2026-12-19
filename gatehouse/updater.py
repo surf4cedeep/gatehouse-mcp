@@ -78,6 +78,13 @@ class UpdaterError(Exception):
         }
 
 
+NO_RELEASE = "Nenhuma atualização disponível no momento."
+
+
+class NoReleaseYet(UpdaterError):
+    """The update address answered that no release manifest is published."""
+
+
 def parse_semver(ver: str) -> tuple[int, int, int]:
     """Parse 'v0.2.0' or '0.2.0-rc1' into (major, minor, patch)."""
     m = re.match(r"^\s*v?(\d+)\.(\d+)(?:\.(\d+))?", str(ver or ""))
@@ -411,11 +418,7 @@ class Updater:
             raise
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
-                raise UpdaterError(
-                    "GH-UPD-01",
-                    "Nenhuma atualização pública encontrada no momento (HTTP 404).",
-                    "Você está na versão disponível atualmente. Tente novamente mais tarde.",
-                ) from exc
+                raise NoReleaseYet("GH-UPD-01", NO_RELEASE) from exc
             raise UpdaterError(
                 "GH-UPD-01",
                 f"Não foi possível consultar atualizações agora (HTTP {exc.code}).",
@@ -434,6 +437,20 @@ class Updater:
         now = round(time.time(), 3)
         try:
             manifest = self._fetch_json(url, timeout=timeout)
+        except NoReleaseYet:
+            # No manifest published is an answer, not a failure: nothing to fix, nothing in red.
+            self._state.update({
+                "last_checked_ts": now,
+                "update_available": False,
+                "latest_version": "",
+                "notes": "",
+                "manifest": None,
+                "status": "no_release",
+                "last_error": None,
+            })
+            self._save_state()
+            audit.record("update_check_ok", who="owner", file=self.audit_file, available=False, version="")
+            return {**self.status(config), "message": NO_RELEASE}
         except UpdaterError as err:
             self._state["last_checked_ts"] = now
             self._state["status"] = "error"

@@ -192,13 +192,28 @@ class TestUpdateCycleAndProofs(unittest.TestCase):
             self.assertEqual(target.read_bytes(), pkg_core)
             self.assertEqual(upd.status()["last_rollback_notice"], "")
 
-            # HTTP 404 gives clear PT-BR feedback (Item 6)
+            # No manifest published (404): a calm answer in both languages, not an error
             upd_404 = updater.Updater(td, current_version="1.0.0", profile="core",
                                       manifest_url=srv.base + "/missing.json", public_key_hex=pub)
-            with self.assertRaises(updater.UpdaterError) as ctx404:
-                upd_404.check()
-            self.assertEqual(ctx404.exception.code, "GH-UPD-01")
-            self.assertIn("404", ctx404.exception.message)
+            res = upd_404.check()
+            self.assertEqual((res["message"], res["status"], res["update_available"], res["last_error"]),
+                             ("Nenhuma atualização disponível no momento.", "no_release", False, None))
+            en = json.loads((ROOT / "gatehouse" / "ui" / "i18n-en.json").read_text(encoding="utf-8"))
+            self.assertEqual(en["exact"][res["message"]], "No update available right now.")
+            with self.assertRaises(updater.UpdaterError) as none_yet:
+                upd_404.download_and_stage(confirmed=True)
+            self.assertEqual(none_yet.exception.message, "Nenhuma atualização nova disponível para instalar.")
+
+            # Real failures keep the cause and the next step
+            srv.routes["/quebrado.json"] = (500, b"", "text/plain")
+            for url, cause in ((srv.base + "/quebrado.json", "HTTP 500"), ("http://127.0.0.1:9/x.json", "alcançar")):
+                bad = updater.Updater(td, current_version="1.0.0", profile="core", manifest_url=url, public_key_hex=pub)
+                with self.assertRaises(updater.UpdaterError) as ctx:
+                    bad.check()
+                self.assertEqual(ctx.exception.code, "GH-UPD-01")
+                self.assertIn(cause, ctx.exception.message)
+                self.assertTrue(ctx.exception.next_step)
+                self.assertEqual(bad.status()["last_error"]["message"], ctx.exception.message)
         finally:
             srv.stop()
             shutil.rmtree(td, ignore_errors=True)
