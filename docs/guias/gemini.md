@@ -3,7 +3,7 @@
 **Tipo:** OAuth · MCP
 
 1. Abra o Gatehouse e ligue o endereço único.
-2. No Gemini, adicione o servidor MCP com o endereço do Gatehouse; nos campos de Client ID/Secret, deixe em branco (registro dinâmico).
+2. No Gemini, adicione um servidor MCP personalizado com o endereço do Gatehouse (o endereço termina em `/mcp`); nos campos de Client ID/Secret, deixe em branco — o registro dinâmico cadastra o cliente por você.
 3. Conclua o login e aprove no Gatehouse.
 4. Ajuste as permissões em IAs e teste numa conversa nova.
 
