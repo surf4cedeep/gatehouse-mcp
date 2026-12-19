@@ -277,7 +277,7 @@ versão se aplicava); foi corrigido e as mesmas sementes foram repetidas.
 - As sessões são de roteiro. Provam custo, sucesso e comportamento do servidor
   com chamadas certas; não provam como um modelo real navega. Para isso há a
   seção 3.
-- Parte das ferramentas é parâmetro de uma listada (`tool_describe` sem nome
+- Algumas ferramentas são parâmetro de uma listada (`tool_describe` sem nome
   mostra todas). Alguns parâmetros não estão no esquema curto: um cliente que
   recuse parâmetro fora do esquema não chega neles.
 - Cinco destas sessões estão fixadas em teste. Se uma mudança mexer nelas, a
@@ -334,7 +334,36 @@ nas outras linguagens é um recorte de linhas, anunciado como tal.
 - **Limite:** um cliente com prazo total próprio ainda pode desistir. O
   Gatehouse não controla isso.
 - **A janela só mostra o painel:** sem página anterior, botões de voltar e
-  avançar bloqueados e navegação para fora recusada.
+  avançar bloqueados e navegação para fora recusada, inclusive para outra porta
+  deste PC. O painel responde com uma política de conteúdo (CSP) que só aceita
+  os scripts dele.
+
+### Cartão de aprovação (`tests/test_approval_card.py`)
+
+- **Argumentos completos.** O que passa de 64 KiB vem em trechos, todos
+  alcançáveis no cartão, até o limite de 2 MiB do servidor. Se não der para
+  mostrar tudo, aprovar fica bloqueado com causa e próximo passo.
+- **Decisão tardia** fica registrada como `late`, nunca como aprovada.
+- **Fechar o app** nega o que esperava e registra cada negação.
+
+### Filtro do terminal (`tests/test_security_honesty.py`)
+
+Curinga que alcança arquivo interno, comando codificado (`-e`, `-ec`,
+`-EncodedCommand`) e apagar, mover ou sobrescrever fora da pasta aprovada são
+recusados. Continua sendo um filtro de padrões, não um isolamento: o terminal
+roda com as permissões do usuário do Windows e a aprovação por chamada é a
+barreira principal.
+
+### Segredos no disco (`tests/test_secrets_at_rest.py`)
+
+`chaves.txt` e `sessions.json` só abrem para o usuário do Windows que os criou,
+e o registro mascara senhas e tokens antes de gravar. Em disco sem permissões
+por usuário (FAT, por exemplo) a restrição não existe, e o registro diz isso.
+
+### Código QR (`tests/test_qr.py`)
+
+Um leitor independente, escrito no teste, decodifica o SVG de volta para o
+endereço. A prova é por estrutura; não é a câmera de um celular.
 
 ### Cópia para desfazer (`tests/test_undo_switch.py`)
 
@@ -362,7 +391,7 @@ ocupam e oferece limpar as antigas.
 
 ### Conteúdo no texto (`tests/test_text_only_client.py`, `tests/test_aggregate_text.py`)
 
-Parte dos clientes web entrega ao modelo só `content[0].text`. Cada ferramenta
+Alguns clientes web entregam ao modelo só `content[0].text`. Cada ferramenta
 nativa tem um nome, linha ou trecho conhecido exigido nesse texto, e um cliente
 que descarta o `structuredContent` faz listar → buscar → ler → editar só com ele.
 
@@ -394,8 +423,8 @@ cd src-tauri; cargo test
 
 | Suíte | Resultado |
 |---|---|
-| Python | 400 executados, 399 passando, 1 pulado |
-| Rust (casca) | 32/32 |
+| Python | 436 executados, 435 passando, 1 pulado |
+| Rust (casca) | 33/33 |
 | Go (sidecar de rede) | 6/6 |
 
 O teste pulado é o que abre o navegador para as capturas em inglês
@@ -409,10 +438,10 @@ cada push; o resultado dele está na aba Actions.
 python build/ci_budgets.py
 ```
 
-- Painel com gzip: 35.766 B de 40.960 B (folga 5.194 B; mínimo exigido 2.048 B)
+- Painel com gzip: 36.184 B de 40.960 B (folga 4.776 B; mínimo exigido 2.048 B)
 - Catálogo de ferramentas: 2.431 B de 4.110 B (folga 1.679 B)
 - Catálogo + instruções, com leitura, escrita e terminal: 1.199 de 1.200 tokens
-- Dicionário EN (só carrega com inglês ligado): 25.370 B gzip de 32.768 B
+- Dicionário EN (só carrega com inglês ligado): 25.721 B gzip de 32.768 B
 
 ## 7. Inglês completo
 
@@ -427,13 +456,13 @@ Configurações e todas as abas, login e janela de login da rede) em
 português na tela**; a primeira abertura seguiu o sistema (nada salvo →
 inglês) e a troca manual persistiu (PT-BR e depois EN, lido de volta de
 `/api/state`). A varredura de chaves (`gatehouse/i18n_scan.py`) cobre
-822 entradas exatas + 199 modelos; chave sem inglês reprova a suíte.
+829 entradas exatas + 201 modelos; chave sem inglês reprova a suíte.
 
 ## 8. Executável
 
 `python build/build_exe.py` escreve `teste-zero\Gatehouse.exe`. O build desta
-medição: 28.382.208 bytes,
-SHA-256 `4a129fa5734f3b39b81d17cfeab1bea9e88881eafaea1fc6f13100bd3971a62c`.
+medição: 28.400.128 bytes,
+SHA-256 `697d03a9d2f8a3ce16a37c636b1d49aca36161c2946557198a7cbaeeeb995bf3`.
 
 Um build seu terá outro hash: o empacotador grava horários no arquivo. O hash que vale
 para conferir um download é o publicado nas notas da versão.

@@ -66,8 +66,8 @@ Updates are never applied silently: the owner sees the new version and confirms.
 
 ### 4. Data at rest / Dados em repouso
 
-- Keys in plaintext only in `chaves.txt` inside the Gatehouse home; configuration stores hashes.
-- Audit, terminal history and backups never contain file contents or secret-named fields; URLs are stored without `user:password@` and without query strings.
+- Keys in plaintext only in `chaves.txt` inside the Gatehouse home; configuration stores hashes. `chaves.txt` and `sessions.json` are readable only by the Windows user who owns them (on a disk without per-user permissions, such as FAT, this is not possible and the log says so).
+- Audit, terminal history and backups never contain file contents or secret-named fields; known token shapes in free text are masked before writing; URLs are stored without `user:password@` and without query strings.
 - **Retention:** audit log up to 10 MB plus one previous file; terminal history up to 2 MB plus one previous file. All of it stays on this PC.
 - Backups encrypt secrets with a password (ChaCha20-Poly1305).
 

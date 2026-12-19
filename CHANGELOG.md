@@ -13,7 +13,7 @@ First public release. One file, `Gatehouse.exe` (Windows), free and complete.
 - **Live tool catalog:** a change to an AI's permissions or tools sends `notifications/tools/list_changed` to that AI only. A client that keeps the old list gets a guided fix on its page in the panel.
 
 ### Approvals and undo
-- **Approvals in real time:** the card shows the AI, server, tool, full arguments and whether the action can be undone; deny keeps the file untouched.
+- **Approvals in real time:** the card shows the AI, server, tool, full arguments (long ones in pages, up to the 2 MiB a call may carry) and whether the action can be undone; deny keeps the file untouched.
 - **Undo in one click** for files changed by Gatehouse's file tools (create, edit, rename, delete), with transactional writes. The copy that makes it possible is a switch per AI, on by default; turning it off is named on the approval card, on the AI's page, in the history and in the answer the AI gets.
 - **Alerts outside the window** while something waits for you: taskbar flash, mark on the tray icon and Windows notification, each with its own switch.
 - **Long waits do not drop:** while a call waits for your decision the client receives `notifications/progress`, SSE comments or JSON whitespace, whichever it accepts. An action approved after the AI gave up does not run, and the log says so.
@@ -43,7 +43,10 @@ First public release. One file, `Gatehouse.exe` (Windows), free and complete.
 - Approvals bound to the SHA-256 of the exact arguments shown; expired approvals refused; what runs is the frozen copy the owner saw.
 - OAuth: PKCE S256 mandatory for every client; exact `redirect_uri` comparison.
 - `expected_hash` mandatory for writes that depend on a previous read; `edit_file` keeps the file's encoding (UTF-8 with/without BOM, Windows-1252, Latin-1) and refuses binary files.
-- Terminal guard canonicalises commands (variables, concatenation, escapes, 8.3 short paths) — declared a filter, never a sandbox.
+- Terminal guard canonicalises commands (variables, concatenation, escapes, 8.3 short paths), resolves wildcards, refuses encoded commands and refuses delete/move/overwrite outside the approved folder — declared a filter, never a sandbox.
+- The window only opens the panel, on the panel's port, and the panel carries a content security policy.
+- `chaves.txt` and `sessions.json` open only for the Windows user who owns them; the audit log masks passwords and tokens before writing.
+- Signatures with small-order points are refused in the core as in the Rust shell; new password-encrypted blobs use at least 200,000 PBKDF2 iterations.
 - Per-session byte budget reserved atomically before execution, and a brake for repeated identical calls.
 - Network proxy never repeats a request after an ambiguous failure (`GH-SRV-502`).
 - Audit, terminal history and backups store URLs without credentials or query strings; declared retention (audit 10 MB + 1 file, terminal 2 MB + 1 file).
