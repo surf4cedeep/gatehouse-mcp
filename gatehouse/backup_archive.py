@@ -200,9 +200,10 @@ def create_backup(
 
     audit_path = home / "audit" / "audit.jsonl"
     audit_bytes = audit_path.read_bytes() if audit_path.exists() else b""
-    # Entries written before URL sanitising existed are cleaned on the
-    # way into the backup too, so a backup never carries user:password@ or ?token=.
-    audit_bytes = audit.sanitize_urls(audit_bytes.decode("utf-8", errors="replace")).encode("utf-8")
+    # Entries written by an older version are cleaned on the way into the backup too, so a
+    # backup never carries user:password@, ?token= or a token in the middle of a sentence.
+    audit_bytes = "".join(audit.clean_line(ln) + "\n" for ln in audit_bytes.decode("utf-8", errors="replace").splitlines()
+                          if ln.strip()).encode("utf-8")
     payloads["data/audit/audit.jsonl"] = audit_bytes
     audit_entries = len([ln for ln in audit_bytes.splitlines() if ln.strip()])
 
@@ -510,9 +511,7 @@ def _apply_extracted(
                         if isinstance(srec, dict) and srec.get("transport") == "stdio":
                             srec["enabled"] = False
                             srec["pending_password_reactivation"] = True
-                ag_tmp = home / "aggregates.json.restore.tmp"
-                ag_tmp.write_text(json.dumps(agg_obj, ensure_ascii=False, indent=2), encoding="utf-8")
-                os.replace(ag_tmp, home / "aggregates.json")
+                private_files.write_text(home / "aggregates.json", json.dumps(agg_obj, ensure_ascii=False, indent=2))
         except (OSError, ValueError):
             pass
 
@@ -541,9 +540,7 @@ def _apply_extracted(
                 pass
         # Restore sanitized OAuth clients (without secret tokens) if no live oauth.json exists
         if "data/oauth_clients.json" in extracted and not (home / "oauth.json").exists():
-            otmp = home / "oauth.json.restore.tmp"
-            otmp.write_bytes(extracted["data/oauth_clients.json"])
-            os.replace(otmp, home / "oauth.json")
+            private_files.write_text(home / "oauth.json", extracted["data/oauth_clients.json"].decode("utf-8"))
 
 
 def _structural_selftest(home: Path) -> bool:

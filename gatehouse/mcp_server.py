@@ -41,6 +41,7 @@ DEFAULT_PORT = 1934
 SUPPORTED_PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL = "2025-06-18"
 MAX_BODY_BYTES = 2 << 20  # 2 MB
+MAX_CONNECTIONS = 256     # one thread each; the public door lets in far fewer (net/proxy.go)
 SESSION_IDLE_TTL = 1800.0  # 30 min idle expiry with transparent resumption
 # rollback_supported is true ONLY where Gatehouse really keeps a copy
 # and can undo (file tools with snapshots). Terminal, screen control, aggregated MCPs,
@@ -1293,6 +1294,7 @@ class MCPDispatcher:
                 crop=str(args.get("crop") or "full"),
                 frame_hash=args.get("frame_hash"),
             )
+            res["_bytes_saved"] = res.pop("bytes_saved", 0)  # measured: the PNG that was not sent
             res["_economy_basis"] = "vision_downscale_dedup"
             return res
         if tool == "mouse_move":
@@ -1523,6 +1525,7 @@ class GatehouseHTTPServer:
                 if rec["identity"] == identity:
                     rec["last_seen"] = now
                     return existing_sid, rec["queue"]
+                existing_sid = None  # someone else's session: never taken over, a new id is minted
             # Transparent resumption: preserve client's valid session id or mint a fresh one without erroring
             sid = existing_sid if (existing_sid and len(existing_sid) <= 128) else ("ghs_" + secrets.token_urlsafe(18))
             q: queue.Queue = queue.Queue(maxsize=64)
@@ -1553,15 +1556,20 @@ class GatehouseHTTPServer:
         except queue.Full:
             return False
 
-    def _close_mcp_session(self, session_id: str) -> None:
+    def _close_mcp_session(self, session_id: str, identity: str) -> bool:
+        """Close a session of this identity. False when it has none with that id."""
         with self._mcp_sessions_lock:
-            rec = self._mcp_sessions.pop(session_id, None)
+            rec = self._mcp_sessions.get(session_id)
+            if not rec or rec["identity"] != identity:
+                return False
+            del self._mcp_sessions[session_id]
         if rec:
             rec["closed"].set()
             try:
                 rec["queue"].put_nowait(None)
             except queue.Full:
                 pass
+        return True
 
     def start(self) -> int:
         parent = self
@@ -1634,6 +1642,8 @@ class GatehouseHTTPServer:
                         size_str = line.split(b";", 1)[0].strip()
                         if not size_str:
                             continue
+                        if not re.fullmatch(rb"[0-9A-Fa-f]{1,8}", size_str):
+                            raise ValueError("bad_body_length")
                         sz = int(size_str, 16)
                         if sz == 0:
                             while True:
@@ -1647,10 +1657,25 @@ class GatehouseHTTPServer:
                         chunks.append(self.rfile.read(sz))
                         self.rfile.read(2)  # CRLF
                     return b"".join(chunks)
-                n = int(self.headers.get("Content-Length") or 0)
-                if n < 0 or n > MAX_BODY_BYTES:
+                length = (self.headers.get("Content-Length") or "0").strip()
+                if not re.fullmatch(r"[0-9]{1,12}", length):
+                    raise ValueError("bad_body_length")
+                n = int(length)
+                if n > MAX_BODY_BYTES:
                     raise ValueError("body_too_large")
                 return self.rfile.read(n) if n else b""
+
+            def _refuse_body(self, exc: ValueError) -> int:
+                """Answer a body that cannot be read. The connection ends: what is left in it
+                would be taken for the next request."""
+                big = str(exc) == "body_too_large"
+                status = 413 if big else 400
+                self._send_json(status, {
+                    "error": "body_too_large" if big else "invalid_request",
+                    "message": "O pedido passa do limite de 2 MiB." if big else "O tamanho informado para o corpo do pedido não é válido.",
+                    "next_step": "Divida o conteúdo em pedidos menores." if big else "Envie o pedido de novo com o tamanho correto.",
+                }, {"Connection": "close"})
+                return status
 
             def _base_url(self) -> str:
                 # NEVER block on sidecar network I/O during OAuth discovery or MCP calls
@@ -1664,6 +1689,10 @@ class GatehouseHTTPServer:
                 proto = "https" if self._is_public_listener() else "http"
                 host = self.headers.get("Host") or f"127.0.0.1:{parent.port}"
                 return f"{proto}://{host}"
+
+            def _own_addresses(self) -> list[str]:
+                host = self.headers.get("Host") or ""
+                return [self._base_url(), f"http://{host}", f"https://{host}"]
 
             def _is_public_listener(self) -> bool:
                 # Defense in depth: public port marked by sidecar proxy OR external X-Forwarded-For
@@ -1692,7 +1721,7 @@ class GatehouseHTTPServer:
                     return True
                 if path == "/oauth/authorize":
                     try:
-                        req = parent.oauth.start_authorize(qs)
+                        req = parent.oauth.start_authorize(qs, bases=self._own_addresses())
                     except oauth.OAuthError as e:
                         parent.oauth.diag("authorize_err", status=e.status, error=e.error, desc=e.description,
                                           client_id=qs.get("client_id", ""))
@@ -1718,8 +1747,8 @@ class GatehouseHTTPServer:
                     return False
                 try:
                     raw = self._read_body()
-                except ValueError:
-                    self._send_json(413, {"error": "invalid_request"})
+                except ValueError as exc:
+                    self._refuse_body(exc)
                     return True
                 ctype = (self.headers.get("Content-Type") or "").lower()
                 if "application/x-www-form-urlencoded" in ctype:
@@ -1738,7 +1767,8 @@ class GatehouseHTTPServer:
                         self._send_json(201, resp)
                         return True
                     if path == "/oauth/token":
-                        resp = parent.oauth.token(params, auth_header=self.headers.get("Authorization"))
+                        resp = parent.oauth.token(params, auth_header=self.headers.get("Authorization"),
+                                                  bases=self._own_addresses())
                         parent.oauth.diag("token_ok", status=200, grant=params.get("grant_type", ""))
                         self._send_json(200, resp)
                         return True
@@ -1967,8 +1997,13 @@ class GatehouseHTTPServer:
                                           status=401, ms=round((time.monotonic() - t0) * 1000, 1))
                     return
                 req_sid = (self.headers.get("Mcp-Session-Id") or "").strip()
-                if req_sid:
-                    parent._close_mcp_session(req_sid)
+                if req_sid and not parent._close_mcp_session(req_sid, identity):
+                    self._send_json(404, {"error": "session_not_found", "message": "Esta IA não tem uma sessão com esse id.",
+                                          "next_step": "Nada a fechar: siga sem o id ou inicie uma sessão nova."})
+                    if parent.oauth:
+                        parent.oauth.diag("mcp_delete", auth="ok", identity=identity, status=404,
+                                          ms=round((time.monotonic() - t0) * 1000, 1))
+                    return
                 self._send_bytes(204, b"", "text/plain")
                 if parent.oauth:
                     parent.oauth.diag("mcp_delete", auth="ok", identity=identity, session_id=req_sid,
@@ -1978,11 +2013,11 @@ class GatehouseHTTPServer:
                 t0 = time.monotonic()
                 try:
                     raw = self._read_body()
-                except ValueError:
-                    self._send_json(413, {"error": "body_too_large"})
+                except ValueError as exc:
+                    status = self._refuse_body(exc)
                     if parent.oauth:
-                        parent.oauth.diag("mcp_post", auth="skipped", reason="body_too_large",
-                                          status=413, ms=round((time.monotonic() - t0) * 1000, 1))
+                        parent.oauth.diag("mcp_post", auth="skipped", reason=str(exc),
+                                          status=status, ms=round((time.monotonic() - t0) * 1000, 1))
                     return
                 identity, reason = parent.dispatcher.authenticate_header_verbose(self.headers.get("Authorization"))
                 if not identity:
@@ -2023,7 +2058,7 @@ class GatehouseHTTPServer:
                     try:
                         resp = parent.dispatcher.handle_rpc(
                             identity, msg, base_url=self._base_url(),
-                            session_id=(req_sid or identity), known_tools_etag=inm,
+                            session_id=(sid if req_sid else identity), known_tools_etag=inm,
                         )
                     except Exception as exc:
                         if not (link and link.opened):
@@ -2100,6 +2135,35 @@ class GatehouseHTTPServer:
             daemon_threads = True
             allow_reuse_address = True
             request_queue_size = 64
+            slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
+
+            def process_request(self, request, client_address):
+                if not self.slots.acquire(blocking=False):
+                    self._turn_away(request)
+                    return
+                try:
+                    super().process_request(request, client_address)
+                except BaseException:
+                    self.slots.release()
+                    raise
+
+            def process_request_thread(self, request, client_address):
+                try:
+                    super().process_request_thread(request, client_address)
+                finally:
+                    self.slots.release()
+
+            def _turn_away(self, request):
+                body = json.dumps({"error": "too_many_connections",
+                                   "message": "O Gatehouse já atende o máximo de conexões ao mesmo tempo.",
+                                   "next_step": "Espere alguns segundos e tente de novo."}, ensure_ascii=False).encode("utf-8")
+                with contextlib.suppress(OSError):
+                    request.settimeout(0.05)
+                    with contextlib.suppress(TimeoutError):
+                        request.recv(65536)  # closing over unread bytes would reset the answer
+                    request.sendall(b"HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json; charset=utf-8\r\n"
+                                    b"Retry-After: 5\r\nConnection: close\r\nContent-Length: %d\r\n\r\n" % len(body) + body)
+                self.shutdown_request(request)
 
         self._httpd = _Srv((self.host, self.port), Handler)
         self.port = self._httpd.server_address[1]

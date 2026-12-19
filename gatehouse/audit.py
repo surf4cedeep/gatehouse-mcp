@@ -34,7 +34,7 @@ TERMINAL_MAX_BYTES = 2 * 1024 * 1024
 
 SECRET_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"), "[CHAVE-PRIVADA-REDIGIDA]"),
-    (re.compile(r"\b(gh|ghs|gho|ghp|ghu|ghr|ghot)_[A-Za-z0-9_\-]{12,}\b"), r"\1_***"),
+    (re.compile(r"\b(gh|ghs|gho|ghp|ghu|ghr|ghot|ghac|ghcs)_[A-Za-z0-9_\-]{12,}\b"), r"\1_***"),
     (re.compile(r"\b(sk-(?:proj-|ant-|live-|test-)?)[A-Za-z0-9_\-]{16,}\b"), r"\1***"),
     (re.compile(r"\b(AIza)[0-9A-Za-z\-_]{24,}\b"), r"\1***"),
     (re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"), r"\1***"),
@@ -109,6 +109,18 @@ def _clean(obj, depth: int = 0):
     if isinstance(obj, (int, float, bool)) or obj is None:
         return obj
     return _text(str(obj))
+
+
+def clean_line(line: str) -> str:
+    """One line of an older log with today's masking, for the copy that goes into a backup."""
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        return mask_secrets(sanitize_urls(line))
+    if not isinstance(entry, dict):
+        return mask_secrets(sanitize_urls(line))
+    out = {k: _clean(v) if isinstance(v, (dict, list)) else _text(v) if isinstance(v, str) else v for k, v in entry.items()}
+    return json.dumps(out, ensure_ascii=False)
 
 
 def record(event: str, *, who: str = "system", result: str = "ok", file: Path | None = None, **details) -> dict:

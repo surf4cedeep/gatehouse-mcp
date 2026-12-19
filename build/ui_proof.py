@@ -65,6 +65,10 @@ def register(port: int, name: str, uri: str) -> str:
                                  data=json.dumps({"client_name": name, "redirect_uris": [uri]}).encode())
     with urllib.request.urlopen(req, timeout=10) as r:
         return json.loads(r.read())["client_id"]
+FIND = "const k=[...document.querySelectorAll('.approval-card')].find(x=>x.querySelector('[data-apr-pg]'));"
+PARTS = ("(()=>{" + FIND + "if(!k)return 'null';const y=k.querySelector('[data-apr-yes]'),n=k.querySelector('[data-apr-no]'),"
+         "b=k.querySelectorAll('[data-apr-pg]');return JSON.stringify({locked:y.disabled,deny_locked:n.disabled,last:b[1].disabled,"
+         "warns:k.innerText.includes('Falta ver o resto'),where:(k.innerText.match(/trecho \\d+ de \\d+/)||[''])[0]})})()")
 
 
 async def shoot(base: str, boot: str, port: int, keys: dict, report: dict) -> None:
@@ -102,6 +106,26 @@ async def shoot(base: str, boot: str, port: int, keys: dict, report: dict) -> No
         await c.goto(f"{base}/?t=conexoes#clients")
         cards = json.loads(await c.js("JSON.stringify([...document.querySelectorAll('.approval-card')].map(x=>x.innerText))"))
         await c.shot(OUT / "conexoes.png", 1200, 1500)
+        # A card with more than one part: Approve opens only after the last one, Deny always works.
+        threading.Thread(target=wait_quietly, args=(port, keys["asks"], "write_file",
+                                                    {"path": "longo.txt", "content": "linha\n" * 60_000}), daemon=True).start()
+        await asyncio.sleep(1.5)
+        await c.goto(f"{base}/?t=trechos#ais")
+        steps = []
+        for n in range(12):
+            card = json.loads(await c.js(PARTS))
+            steps.append(card)
+            if n == 0:
+                await c.shot(OUT / "trechos_primeiro.png", 1200, 1500)
+            if not card or card["last"]:
+                break
+            await c.js(f"(()=>{{{FIND}k.querySelectorAll('[data-apr-pg]')[1].click()}})()")
+            await asyncio.sleep(0.7)
+        await c.shot(OUT / "trechos_ultimo.png", 1200, 1500)
+        report["parts"] = steps
+        if (len(steps) < 2 or not steps[-1] or not steps[-1]["last"] or steps[-1]["locked"] or steps[-1]["warns"]
+                or not all(s and s["locked"] and s["warns"] for s in steps[:-1]) or any(s["deny_locked"] for s in steps if s)):
+            report["failures"].append(f"Cartão de vários trechos: {steps}")
         text = "\n".join(cards)
         for piece in ("quer se reconectar", "web-claude-web", "Um cliente novo diz ser Claude", "registrado há", "outro-lugar.example",
                       "Criar nova", "Usar a existente"):

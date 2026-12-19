@@ -342,9 +342,13 @@ class WebAppRouter:
             except OSError:
                 pass
 
-    def _set_cookie_hdr(self, raw_token: str) -> dict:
+    @staticmethod
+    def _set_cookie_hdr(handler, raw_token: str, max_age: int = sessions.SESSION_TTL) -> dict:
         # SameSite=Strict — the cookie never rides along on a request started by another site.
-        return {"Set-Cookie": f"{SESSION_COOKIE}={raw_token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={sessions.SESSION_TTL}"}
+        # Secure on the private HTTPS address; the window itself talks plain HTTP to 127.0.0.1.
+        https = (handler.headers.get("X-Forwarded-Proto") or "").strip().lower() == "https"
+        return {"Set-Cookie": f"{SESSION_COOKIE}={raw_token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}"
+                              + ("; Secure" if https else "")}
 
     # ---------------- CSRF, origin and Host checks ----------------
     def csrf_token_for(self, sess: dict | None) -> str:
@@ -457,7 +461,7 @@ class WebAppRouter:
                 handler._send_bytes(302, b"", "text/plain", {"Location": "/login"})
                 return True
             _, raw_sess = res
-            hdrs = self._set_cookie_hdr(raw_sess)
+            hdrs = self._set_cookie_hdr(handler, raw_sess)
             if qs.get("replace"):
                 # The window enters from its opening page, which is another site to the browser:
                 # on a redirect the Strict cookie would stay behind and the panel would ask for
@@ -482,7 +486,7 @@ class WebAppRouter:
                 handler._send_json(401, {"error": "invalid_key", "message": "Chave admin inválida."})
                 return True
             pub, raw_sess = res
-            handler._send_json(200, {"ok": True, "session": pub}, self._set_cookie_hdr(raw_sess))
+            handler._send_json(200, {"ok": True, "session": pub}, self._set_cookie_hdr(handler, raw_sess))
             return True
 
         # Root app page: redirect to /login if unauthenticated
@@ -522,8 +526,7 @@ class WebAppRouter:
     def _handle_api(self, handler, method: str, path: str, qs: dict, sess: dict) -> bool:
         if method == "POST" and path == "/api/auth/logout":
             self.sessions.revoke(sess["id"])
-            handler._send_json(200, {"ok": True},
-                               {"Set-Cookie": f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"})
+            handler._send_json(200, {"ok": True}, self._set_cookie_hdr(handler, "", 0))
             return True
 
         if method == "GET" and path == "/api/state":

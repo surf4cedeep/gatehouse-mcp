@@ -88,6 +88,10 @@ class Store:
         base.update(data)
         if version_tuple(base["app_version"]) >= LAYOUT_SINCE:
             base["app_version"] = __version__  # same layout: nothing to upgrade, just the label
+        for ident in (base.get("identities") or {}).values():
+            # An old or hand-edited mode is shown as what it does.
+            if isinstance(ident, dict) and ident.get("approval") not in policy.APPROVAL_MODES:
+                ident["approval"] = "sensitive"
         return base
 
     def reload(self) -> None:
@@ -132,9 +136,8 @@ class Store:
     def startup_sync(self) -> list[str]:
         with self.lock:
             # Also covers a file from an older version or replaced by a text editor.
-            if self.keys_path.exists() and not private_files.protect(self.keys_path):
-                audit.record("private_file_not_restricted", result="error", file=self._audit_file(),
-                             path=self.keys_path.name, reason="o disco não aceita permissões por usuário")
+            if self.keys_path.exists():
+                private_files.keep(self.keys_path, self._audit_file())
             file_keys = keys.read_keys_file(self.keys_path)
             created = False
             if ADMIN not in file_keys:
@@ -298,7 +301,9 @@ class Store:
                 m = changes["memory"]
                 if m.get("mode") not in policy.MEMORY_MODES:
                     raise StoreError("invalid_memory", "Política de memória inválida.")
-                changes["memory"] = {"mode": m["mode"], "namespaces": list(m.get("namespaces") or [])}
+                ns = m.get("namespaces") or []
+                ns = [ns] if isinstance(ns, str) else ns
+                changes["memory"] = {"mode": m["mode"], "namespaces": [str(n).strip() for n in ns if str(n).strip()]}
             if "limits" in changes:
                 lim = dict(ident.get("limits", policy.DEFAULT_LIMITS))
                 lim.update({k: int(v) for k, v in changes["limits"].items() if k in policy.DEFAULT_LIMITS})
@@ -316,7 +321,9 @@ class Store:
                 base = policy.identity_from_preset(changes["preset"])
                 changes.setdefault("scopes", base["scopes"])
                 changes.setdefault("approval", base["approval"])
-                changes.setdefault("memory", base["memory"])
+                # The places the owner chose outlive a preset; only an explicit memory changes them.
+                kept = (ident.get("memory") or {}).get("namespaces") or []
+                changes.setdefault("memory", {**base["memory"], "namespaces": list(kept)})
             self.backup(f"update-{name}")
             ident.update(changes)
             self.save()

@@ -142,6 +142,7 @@ def create_full_backup(home: Path, dest_parent: Path,
     stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = Path(dest_parent) / f"backup-gatehouse-{stamp}"
     dest.mkdir(parents=True, exist_ok=True)
+    private_files.protect(dest)  # before anything is copied: what is created inside inherits it
 
     files_count = 0
     total_bytes = 0
@@ -150,11 +151,9 @@ def create_full_backup(home: Path, dest_parent: Path,
             continue
         target = dest / item.name
         if item.is_dir():
-            shutil.copytree(item, target, dirs_exist_ok=True)
+            private_files.copy_tree(item, target)
             for f in target.rglob("*"):
                 if f.is_file():
-                    if f.name in private_files.NAMES:
-                        private_files.protect(f)
                     files_count += 1
                     total_bytes += f.stat().st_size
         elif item.is_file():
@@ -346,7 +345,7 @@ def migrate_legacy_home(target_home: Path, candidates: list[Path],
     dst_ts = target_home / "tsnet-state"
     ts_copied = False
     if src_ts.is_dir() and not dst_ts.exists():
-        shutil.copytree(src_ts, dst_ts)
+        private_files.copy_tree(src_ts, dst_ts)
         ts_copied = True
 
     after_ais = len(st.identities())

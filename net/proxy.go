@@ -154,6 +154,35 @@ func (rt *retryingTransport) RoundTrip(req *http.Request) (*http.Response, error
 	return nil, err
 }
 
+// maxPublicAtOnce caps what the internet can keep open at the same time, below what the
+// core serves in total (MAX_CONNECTIONS in gatehouse/mcp_server.py): a crowd at the public
+// door never locks the owner out of the panel.
+const maxPublicAtOnce = 96
+
+// headerTimeout and idleTimeout close connections that open and say nothing. There is no
+// write timeout: an answer may wait minutes for the owner, and SSE streams stay open.
+var headerTimeout, idleTimeout = 10 * time.Second, 2 * time.Minute
+
+func newServer(h http.Handler) *http.Server {
+	return &http.Server{Handler: h, ReadHeaderTimeout: headerTimeout, IdleTimeout: idleTimeout, MaxHeaderBytes: 64 << 10}
+}
+
+func limitAtOnce(h http.Handler, n int) http.Handler {
+	slots := make(chan struct{}, n)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case slots <- struct{}{}:
+			defer func() { <-slots }()
+			h.ServeHTTP(w, r)
+		default:
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("Retry-After", "5")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"error":"too_many_connections","code":"GH-SRV-504","message":"O Gatehouse já atende o máximo de pedidos ao mesmo tempo (GH-SRV-504).","next_step":"Espere alguns segundos e tente de novo."}`))
+		}
+	})
+}
+
 // coreHeaderTimeout is how long the core may stay without starting an answer. The core
 // opens the answer of a slow call before this (gatehouse/call_link.py), so reaching it
 // means a core that is stuck, not an owner who is still deciding.
@@ -202,7 +231,12 @@ func NewDynamicReverseProxy(holder *UpstreamHolder, portLabel string, maxAttempt
 			if pr.In.Host != "" {
 				pr.Out.Header.Set("X-Forwarded-Host", pr.In.Host)
 			}
-			pr.Out.Header.Set("X-Forwarded-Proto", "https")
+			// The private door falls back to plain HTTP when the node has no certificate.
+			proto := "https"
+			if portLabel == "private" && pr.In.TLS == nil {
+				proto = "http"
+			}
+			pr.Out.Header.Set("X-Forwarded-Proto", proto)
 		},
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

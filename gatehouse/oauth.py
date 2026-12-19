@@ -17,7 +17,6 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import re
 import secrets
 import threading
@@ -26,7 +25,7 @@ import urllib.parse
 from collections import deque
 from pathlib import Path
 
-from . import audit, keys, policy, store
+from . import audit, keys, policy, private_files, store
 
 ACCESS_TTL = 3600             # 1 hour
 REFRESH_TTL = 30 * 86400      # 30 days
@@ -34,6 +33,10 @@ CODE_TTL = 300                # 5 minutes
 AUTH_REQ_TTL = 600            # 10 minutes
 DCR_RATE_PER_MIN = 15
 MAX_DCR_CLIENTS = 64
+UNUSED_CLIENT_TTL = 86400     # a registration nobody approved in a day is gone
+MAX_PENDING_PER_CLIENT = 3    # more requests than that push out the oldest one
+DECIDED_GRACE = 120           # the AI's page still reads the outcome for this long
+SCOPES = ("mcp", "offline_access")
 
 AUTH_METHODS = ("none", "client_secret_basic", "client_secret_post")
 
@@ -51,7 +54,8 @@ def _b64url(data: bytes) -> str:
 
 
 def verify_pkce_s256(verifier: str, challenge: str) -> bool:
-    if not verifier or not challenge or len(verifier) < 43 or len(verifier) > 128:
+    # RFC 7636: unreserved ASCII characters only; anything else is a wrong verifier, not a crash.
+    if not re.fullmatch(r"[A-Za-z0-9\-._~]{43,128}", verifier or "") or not _valid_s256_challenge(challenge or ""):
         return False
     computed = _b64url(hashlib.sha256(verifier.encode("ascii")).digest())
     return hmac.compare_digest(computed, challenge)
@@ -59,7 +63,7 @@ def verify_pkce_s256(verifier: str, challenge: str) -> bool:
 
 def _valid_s256_challenge(challenge: str) -> bool:
     """RFC 7636: BASE64URL(SHA256(verifier)) without padding = exactly 43 chars."""
-    return len(challenge) == 43 and all(ch.isalnum() or ch in "-_" for ch in challenge)
+    return re.fullmatch(r"[A-Za-z0-9\-_]{43}", challenge) is not None
 
 
 def _valid_redirect_uri(uri: str) -> bool:
@@ -109,6 +113,19 @@ def _origins(uris) -> set[str]:
     return out
 
 
+def _is_own_resource(resource: str, bases) -> bool:
+    """RFC 8707: the address the token is for. Ours is <address> or <address>/mcp; some clients
+    send it with a trailing slash."""
+    try:
+        p = urllib.parse.urlsplit(resource)
+        if p.scheme not in ("http", "https") or not p.netloc or p.query or p.fragment or p.path.rstrip("/") not in ("", "/mcp"):
+            return False
+    except ValueError:
+        return False
+    own = {urllib.parse.urlsplit(b)[:2] for b in bases}
+    return not own or (p.scheme, p.netloc.lower()) in {(s, n.lower()) for s, n in own}
+
+
 def _same_name(a: str, b: str) -> bool:
     return " ".join(str(a or "").split()).casefold() == " ".join(str(b or "").split()).casefold()
 
@@ -139,6 +156,7 @@ class OAuthServer:
     def _load(self) -> None:
         if not self.path.exists():
             return
+        private_files.keep(self.path, self.audit_file)
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except ValueError:
@@ -148,10 +166,9 @@ class OAuthServer:
             self._tokens = dict(data.get("tokens") or {})
 
     def _save(self) -> None:
-        tmp = self.path.with_suffix(".tmp")
         payload = {"version": 1, "clients": self._clients, "tokens": self._tokens}
-        tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        os.replace(tmp, self.path)
+        done = private_files.write_text(self.path, json.dumps(payload, indent=2, ensure_ascii=False))
+        private_files.keep(self.path, self.audit_file, done)
 
     def diag(self, stage: str, **fields) -> None:
         """Stage-by-stage OAuth diagnostic log (never writes secrets/tokens)."""
@@ -177,7 +194,7 @@ class OAuthServer:
             "resource_name": "Gatehouse",
             "authorization_servers": [base],
             "bearer_methods_supported": ["header"],
-            "scopes_supported": ["mcp", "offline_access"],
+            "scopes_supported": list(SCOPES),
         }
 
     @staticmethod
@@ -194,8 +211,25 @@ class OAuthServer:
             "grant_types_supported": ["authorization_code", "refresh_token"],
             "code_challenge_methods_supported": ["S256"],
             "token_endpoint_auth_methods_supported": list(AUTH_METHODS),
-            "scopes_supported": ["mcp", "offline_access"],
+            "scopes_supported": list(SCOPES),
         }
+
+    def _purge(self, now: float) -> None:
+        """Forget requests and codes whose time is over, and registrations nobody approved."""
+        for rid in [i for i, r in self._auth_requests.items() if now >= r["expires_at"] + DECIDED_GRACE]:
+            del self._auth_requests[rid]
+        for h in [h for h, c in self._codes.items() if now >= c["expires_at"]]:
+            del self._codes[h]
+        busy = ({t["client_id"] for t in self._tokens.values()} | {c["client_id"] for c in self._codes.values()}
+                | {r["client_id"] for r in self._auth_requests.values() if r["status"] == "pending" and now < r["expires_at"]})
+        idle = [cid for cid, c in self._clients.items()
+                if not c.get("manual") and not c.get("identity") and not c.get("revoked") and cid not in busy
+                and now - float(c.get("created_at") or 0) >= UNUSED_CLIENT_TTL]
+        for cid in idle:
+            del self._clients[cid]
+        if idle:
+            self._save()
+            audit.record("oauth_unused_clients_expired", file=self.audit_file, count=len(idle))
 
     # ------------------------------------------------------------ clients (DCR + manual)
     def register_client(self, body: dict, *, manual: bool = False, now: float | None = None) -> tuple[dict, str | None]:
@@ -211,6 +245,7 @@ class OAuthServer:
             raise OAuthError("invalid_client_metadata", f"Método de autenticação não suportado: {method}")
 
         with self.lock:
+            self._purge(now)
             if not manual:
                 while self._dcr_hits and now - self._dcr_hits[0] >= 60:
                     self._dcr_hits.popleft()
@@ -277,6 +312,7 @@ class OAuthServer:
         if auto_purge_days > 0:
             self.purge_revoked_clients(older_than_days=auto_purge_days)
         with self.lock:
+            self._purge(time.time())
             items = [
                 {
                     "client_id": c["client_id"],
@@ -407,7 +443,7 @@ class OAuthServer:
                          client_id=client["client_id"], access_ended=tokens, clients_ended=clients)
 
     # ------------------------------------------------------------ authorization (in-app approval)
-    def start_authorize(self, params: dict, *, now: float | None = None) -> dict:
+    def start_authorize(self, params: dict, *, now: float | None = None, bases=()) -> dict:
         now = now if now is not None else time.time()
         client_id = str(params.get("client_id") or "")
         redirect_uri = str(params.get("redirect_uri") or "")
@@ -415,13 +451,16 @@ class OAuthServer:
         challenge = str(params.get("code_challenge") or "")
         challenge_method = str(params.get("code_challenge_method") or "")
         state = str(params.get("state") or "")
-        scope = str(params.get("scope") or "mcp offline_access")
+        asked = str(params.get("scope") or " ".join(SCOPES)).split()
+        scope = " ".join(s for s in SCOPES if s in asked)
         resource = str(params.get("resource") or "")
 
         with self.lock:
+            self._purge(now)
             c = self._clients.get(client_id)
             if not c or c.get("revoked"):
-                raise OAuthError("unauthorized_client", "Cliente desconhecido ou revogado.")
+                raise OAuthError("unauthorized_client", "Cliente desconhecido, vencido ou revogado. Próximo passo: conecte de "
+                                                        "novo pela IA, para ela se registrar outra vez.")
             # Exact string comparison with a registered redirect_uri
             # (no prefix, no host+path family). A new variant must be registered.
             if redirect_uri not in c["redirect_uris"]:
@@ -437,6 +476,15 @@ class OAuthServer:
                                  "PKCE S256 é obrigatório para todos os clientes (code_challenge de 43 caracteres "
                                  "base64url e code_challenge_method=S256). Próximo passo: atualize o cliente OAuth "
                                  "para enviar PKCE S256.")
+
+            if "mcp" not in asked:
+                raise OAuthError("invalid_scope", "O pedido não inclui o escopo mcp, o único que dá acesso às ferramentas. "
+                                                  "Próximo passo: peça os escopos mcp e offline_access.")
+            if resource:
+                self._check_resource(resource, bases)
+            mine = [r for r in self._auth_requests.values() if r["client_id"] == client_id and r["status"] == "pending"]
+            for old in mine[:max(0, len(mine) - MAX_PENDING_PER_CLIENT + 1)]:
+                old["expires_at"] = min(old["expires_at"], now)  # the owner sees the latest ones
 
             req_id = "oa_" + secrets.token_hex(8)
             req = {
@@ -463,6 +511,12 @@ class OAuthServer:
             except Exception:
                 pass
         return self._public_auth_req(req)
+
+    @staticmethod
+    def _check_resource(resource: str, bases) -> None:
+        if not _is_own_resource(resource, bases):
+            raise OAuthError("invalid_target", "O pedido é para outro endereço, não para este Gatehouse. "
+                                               "Próximo passo: use na IA o endereço que o painel mostra, terminado em /mcp.")
 
     def _public_auth_req(self, r: dict) -> dict:
         c = self._clients.get(r["client_id"])
@@ -588,11 +642,14 @@ class OAuthServer:
             raise OAuthError("invalid_client", "Credenciais do cliente inválidas.", status=401)
         return c
 
-    def token(self, params: dict, *, auth_header: str | None = None, now: float | None = None) -> dict:
+    def token(self, params: dict, *, auth_header: str | None = None, now: float | None = None, bases=()) -> dict:
         now = now if now is not None else time.time()
         grant = str(params.get("grant_type") or "")
         with self.lock:
+            self._purge(now)
             c = self._authenticate_client(params, auth_header)
+            if params.get("resource"):
+                self._check_resource(str(params["resource"]), bases)
             if grant == "authorization_code":
                 return self._exchange_code(c, params, now)
             if grant == "refresh_token":
@@ -603,7 +660,8 @@ class OAuthServer:
                       resource: str = "") -> dict:
         tid = "tok_" + secrets.token_hex(8)
         access = "gho_" + secrets.token_urlsafe(32)
-        refresh = "ghr_" + secrets.token_urlsafe(32)
+        # Without offline_access the AI asked for this hour only: no refresh token.
+        refresh = "ghr_" + secrets.token_urlsafe(32) if "offline_access" in scope.split() else ""
         self._tokens[tid] = {
             "id": tid,
             "family_id": family_id,
@@ -611,7 +669,7 @@ class OAuthServer:
             "identity": identity,
             "access_hash": keys.hash_key(access),
             "access_expires": now + ACCESS_TTL,
-            "refresh_hash": keys.hash_key(refresh),
+            "refresh_hash": keys.hash_key(refresh) if refresh else "",
             "refresh_used": False,
             "refresh_expires": now + REFRESH_TTL,
             "scope": scope,
@@ -620,13 +678,8 @@ class OAuthServer:
             "revoked": False,
         }
         self._save()
-        return {
-            "access_token": access,
-            "token_type": "Bearer",
-            "expires_in": ACCESS_TTL,
-            "refresh_token": refresh,
-            "scope": scope,
-        }
+        res = {"access_token": access, "token_type": "Bearer", "expires_in": ACCESS_TTL, "scope": scope}
+        return {**res, "refresh_token": refresh} if refresh else res
 
     def _exchange_code(self, client: dict, params: dict, now: float) -> dict:
         code = str(params.get("code") or "")
@@ -695,7 +748,8 @@ class OAuthServer:
         found["revoked"] = True  # old access token also superseded on rotation
         audit.record("oauth_token_rotated", who=found["identity"], file=self.audit_file,
                      client_id=client["client_id"])
-        return self._issue_tokens(client, found["identity"], found["scope"], found["family_id"], now)
+        return self._issue_tokens(client, found["identity"], found["scope"], found["family_id"], now,
+                                   resource=found.get("resource", ""))
 
     def revoke_token_raw(self, raw_token: str) -> None:
         if not raw_token:
@@ -729,6 +783,8 @@ class OAuthServer:
                     c = self._clients.get(rec["client_id"])
                     if not c or c.get("revoked"):
                         return None, "client_revoked"
+                    if "mcp" not in str(rec.get("scope") or "").split():
+                        return None, "insufficient_scope"
                     return rec["identity"], "ok"
         return None, "token_not_found"
 

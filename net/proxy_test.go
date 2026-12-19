@@ -2,6 +2,7 @@ package main
 
 import (
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -233,5 +234,93 @@ func TestWaitingForTheOwnerOutlivesTheHeaderLimit(t *testing.T) {
 	}
 	if code, body, _ = ask("1"); code != http.StatusBadGateway || !strings.Contains(body, "GH-SRV-502") {
 		t.Fatalf("a silent core must still be cut with a cause, got %d %q", code, body)
+	}
+}
+
+// A connection that opens and never finishes its headers is closed; an answer that takes
+// longer than both limits (an owner deciding) is not.
+func TestSilentConnectionsAreClosedAndSlowAnswersAreNot(t *testing.T) {
+	oldH, oldI := headerTimeout, idleTimeout
+	headerTimeout, idleTimeout = 150*time.Millisecond, 150*time.Millisecond
+	defer func() { headerTimeout, idleTimeout = oldH, oldI }()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := newServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		_, _ = w.Write([]byte("ok"))
+	}))
+	go func() { _ = srv.Serve(ln) }()
+	defer srv.Close()
+
+	c, err := net.Dial("tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	_, _ = c.Write([]byte("POST /mcp HTTP/1.1\r\nHost: x\r\nX-Devagar: "))
+	_ = c.SetReadDeadline(time.Now().Add(3 * time.Second))
+	start := time.Now()
+	for {
+		if _, err := c.Read(make([]byte, 512)); err != nil {
+			break
+		}
+	}
+	if took := time.Since(start); took > 2*time.Second {
+		t.Fatalf("silent connection still open after %v", took)
+	}
+	resp, err := http.Get("http://" + ln.Addr().String() + "/")
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("slow answer was cut: %v", err)
+	}
+	_ = resp.Body.Close()
+}
+
+func TestPublicDoorHasALimitAndSaysSo(t *testing.T) {
+	free := make(chan struct{})
+	inside := make(chan struct{}, 2)
+	h := limitAtOnce(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		inside <- struct{}{}
+		<-free
+	}), 2)
+	done := make(chan struct{}, 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("POST", "/mcp", nil))
+			done <- struct{}{}
+		}()
+		<-inside
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("POST", "/mcp", nil))
+	if rec.Code != 503 || rec.Header().Get("Retry-After") == "" || !strings.Contains(rec.Body.String(), "next_step") {
+		t.Fatalf("third request: %d %s", rec.Code, rec.Body.String())
+	}
+	close(free)
+	<-done
+	<-done
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("POST", "/mcp", nil))
+	if rec.Code != 200 {
+		t.Fatalf("a freed place is usable again, got %d", rec.Code)
+	}
+}
+
+func TestPrivateDoorSaysWhetherItIsHTTPS(t *testing.T) {
+	var proto string
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		proto = r.Header.Get("X-Forwarded-Proto")
+	}))
+	defer up.Close()
+	u, _ := url.Parse(up.URL)
+	h := NewReverseProxy(u, "private")
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "http://node/api/state", nil))
+	if proto != "http" {
+		t.Errorf("plain private request announced as %q", proto)
+	}
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "https://node/api/state", nil))
+	if proto != "https" {
+		t.Errorf("TLS private request announced as %q", proto)
 	}
 }

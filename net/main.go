@@ -101,7 +101,7 @@ func main() {
 			cancel()
 		}()
 	})
-	ctlSrv := &http.Server{Handler: ctlMux}
+	ctlSrv := newServer(ctlMux)
 	go func() { _ = ctlSrv.Serve(ctlLn) }()
 
 	// Announce control URL on stdout (1 JSON line) so the parent app connects immediately
@@ -194,7 +194,7 @@ func main() {
 				mu.Lock()
 				st.PrivateActive = true
 				mu.Unlock()
-				privateSrv = &http.Server{Handler: NewDynamicReverseProxy(upHolder, "private", 80, 250*time.Millisecond)}
+				privateSrv = newServer(NewDynamicReverseProxy(upHolder, "private", 80, 250*time.Millisecond))
 				_ = privateSrv.Serve(ln)
 			}()
 		}
@@ -214,7 +214,7 @@ func main() {
 				st.FunnelActive = true
 				st.FunnelError = ""
 				mu.Unlock()
-				funnelSrv = &http.Server{Handler: NewDynamicReverseProxy(upHolder, "public", 80, 250*time.Millisecond)}
+				funnelSrv = newServer(limitAtOnce(NewDynamicReverseProxy(upHolder, "public", 80, 250*time.Millisecond), maxPublicAtOnce))
 				_ = funnelSrv.Serve(ln)
 			}()
 		}

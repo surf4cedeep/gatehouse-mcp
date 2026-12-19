@@ -45,7 +45,7 @@ class SessionManager:
     def _load(self) -> None:
         if not self.path.exists():
             return
-        private_files.protect(self.path)  # written by an older version, or restored by hand
+        private_files.keep(self.path, self._audit_file())  # written by an older version, or restored by hand
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except ValueError:
@@ -55,7 +55,8 @@ class SessionManager:
             self._sessions = {k: v for k, v in data.items() if isinstance(v, dict) and v.get("token_hash")}
 
     def _save(self) -> None:
-        private_files.write_text(self.path, json.dumps(self._sessions, indent=2, ensure_ascii=False))
+        done = private_files.write_text(self.path, json.dumps(self._sessions, indent=2, ensure_ascii=False))
+        private_files.keep(self.path, self._audit_file(), done)
 
     def _prune(self, now: float) -> bool:
         expired = [sid for sid, s in self._sessions.items() if now >= float(s.get("expires_at", 0))]

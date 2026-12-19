@@ -100,7 +100,7 @@ class ApprovalQueue:
         item["approved"] = False
         item["reason"] = LATE_REASON
         audit.record("approval_decided_late", who=by, result=item["status"], file=self.audit_file,
-                     request_id=item["id"], target=item["who"], action=item["action"],
+                     request_id=item["id"], target=item["who"], args_hash=item["args_hash"][:16], action=item["action"],
                      decision=decision, note=LATE_NOTE, executed=False)
 
     def request(self, who: str, action: str, summary: str, details: dict | None = None,
@@ -142,7 +142,7 @@ class ApprovalQueue:
         with self._lock:
             self._pending[req_id] = item
         audit.record("approval_requested", who=who, file=self.audit_file,
-                     request_id=req_id, action=action)
+                     request_id=req_id, args_hash=a_hash[:16], action=action)
         if self.on_new:
             try:
                 self.on_new(self._public(item))
@@ -195,19 +195,19 @@ class ApprovalQueue:
                 item["decided_at"] = round(t_now, 3)
                 item["event"].set()
                 audit.record("approval_refused_expired", who=by, file=self.audit_file,
-                             request_id=req_id, target=item["who"], action=item["action"])
+                             request_id=req_id, target=item["who"], args_hash=item["args_hash"][:16], action=item["action"])
                 raise ApprovalRefused("approval_expired",
                                       "O pedido expirou antes da aprovação; nada foi executado.",
                                       "Peça à IA para tentar de novo; um novo pedido aparecerá para você decidir.")
             if approved and str(args_hash or "") != item["args_hash"]:
                 audit.record("approval_refused_hash", who=by, file=self.audit_file,
-                             request_id=req_id, target=item["who"], action=item["action"])
+                             request_id=req_id, target=item["who"], args_hash=item["args_hash"][:16], action=item["action"])
                 raise ApprovalRefused("approval_args_mismatch",
                                       "A aprovação não corresponde aos argumentos deste pedido; nada foi executado.",
                                       "Atualize a tela e confira os argumentos mostrados antes de aprovar.")
             if approved and item["args_full"] is None:
                 audit.record("approval_refused_unshown", who=by, file=self.audit_file,
-                             request_id=req_id, target=item["who"], action=item["action"])
+                             request_id=req_id, target=item["who"], args_hash=item["args_hash"][:16], action=item["action"])
                 raise ApprovalRefused("approval_args_not_shown", TOO_BIG_CAUSE, TOO_BIG_NEXT)
             item["approved"] = bool(approved)
             item["decided_at"] = round(time.time(), 3)
@@ -218,7 +218,7 @@ class ApprovalQueue:
                 item["reason"] = "ok" if approved else "acao negada pelo dono"
                 audit.record("approval_decided", who=by, result=item["status"],
                              file=self.audit_file, request_id=req_id,
-                             target=item["who"], action=item["action"])
+                             target=item["who"], args_hash=item["args_hash"][:16], action=item["action"])
             res = self._public(item)
             item["event"].set()
             return res
@@ -251,6 +251,6 @@ class ApprovalQueue:
                     item["reason"] = "servidor encerrado"
                     item["decided_at"] = round(time.time(), 3)
                     audit.record("approval_decided", who="system", result="denied",
-                                 file=self.audit_file, request_id=item["id"], target=item["who"],
+                                 file=self.audit_file, request_id=item["id"], target=item["who"], args_hash=item["args_hash"][:16],
                                  action=item["action"], note="servidor encerrado")
                     item["event"].set()

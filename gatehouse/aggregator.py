@@ -27,7 +27,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from . import approvals, audit, envelope, policy, procs, store
+from . import approvals, audit, envelope, policy, private_files, procs, store
 
 PREFIX_RE = re.compile(r"^[a-z][a-z0-9_]{0,15}$")
 DEFAULT_OV_URL = "http://127.0.0.1:1933/mcp"
@@ -192,17 +192,44 @@ _NS_KEY_RE = re.compile(
 )
 
 
+_OTHER_URI = re.compile(r"(?!https?:)[a-z][a-z0-9+.\-]*:(?://|%2f%2f)\S+", re.I)
+
+
 def extract_namespaces(args: dict) -> list[str]:
-    """Every string (or list of strings) under a path/URI-like argument name."""
+    """Every place a call names, at any depth: all text under a path/URI-like argument name,
+    and any value that is a URI of its own (viking://…) whatever the argument is called."""
     out: list[str] = []
-    for k, v in (args or {}).items():
-        if not _NS_KEY_RE.match(str(k)):
-            continue
-        vals = v if isinstance(v, (list, tuple)) else [v]
-        for item in vals:
-            if isinstance(item, str) and item.strip():
-                out.append(item.strip())
+    todo: list[tuple[object, bool]] = [(args or {}, False)]
+    while todo:
+        value, named = todo.pop(0)
+        if isinstance(value, dict):
+            todo += [(v, named or bool(_NS_KEY_RE.match(str(k)))) for k, v in value.items()]
+        elif isinstance(value, (list, tuple)):
+            todo += [(v, named) for v in value]
+        elif isinstance(value, str) and value.strip() and (named or _OTHER_URI.fullmatch(value.strip())):
+            out.append(value.strip())
     return out
+
+
+def normal_namespace(text: str) -> str | None:
+    """The place as the memory server would read it: %2e%2e decoded, one kind of slash, none
+    repeated. None when it climbs, hides behind repeated encoding or carries control characters."""
+    for _ in range(4):
+        plain = urllib.parse.unquote(text)
+        if plain == text:
+            break
+        text = plain
+    else:
+        return None
+    text = text.replace("\\", "/")
+    scheme, sep, rest = text.partition("://")
+    if not sep:
+        scheme, rest = "", text
+    parts = rest.split("/")
+    if any(p.strip() in ("..", ".") for p in parts) or any(ord(c) < 32 or ord(c) == 127 for c in text):
+        return None
+    rest = ("/" if not sep and rest.startswith("/") else "") + "/".join(p for p in parts if p)
+    return f"{scheme}{sep}{rest}" + ("/" if text.endswith("/") and rest and not rest.endswith("/") else "")
 
 
 def _extract_namespace(args: dict) -> str | None:
@@ -527,6 +554,7 @@ class Aggregator:
             self._save()
             return
         try:
+            private_files.keep(self.path, self.audit_file)
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except ValueError:
             data = {}
@@ -559,10 +587,9 @@ class Aggregator:
             self._load()
 
     def _save(self) -> None:
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"version": 2, "servers": self._servers}, indent=2, ensure_ascii=False),
-                       encoding="utf-8")
-        os.replace(tmp, self.path)
+        done = private_files.write_text(self.path, json.dumps({"version": 2, "servers": self._servers}, indent=2,
+                                                              ensure_ascii=False))
+        private_files.keep(self.path, self.audit_file, done)
 
     def _is_tampered(self, rec: dict) -> bool:
         expected = str(rec.get("approved_sha256") or "")
@@ -1170,13 +1197,17 @@ class Aggregator:
                     if ns is None:
                         dec = policy.decide(ident, action, session_profile=self.store.session_profile)
                         break
-                    if ".." in ns.replace("\\", "/").split("/"):
+                    ns = normal_namespace(ns)
+                    if ns is None:
                         dec = policy.Decision(policy.DENY, "memory_namespace")
                         break
                     d_ns = policy.decide(ident, action, session_profile=self.store.session_profile, namespace=ns)
                     if d_ns.verdict == policy.DENY:
                         dec = d_ns
                         break
+            if dec.verdict == policy.ALLOW and cfg.get("sensitive"):
+                marked = policy.decide(ident, "external_tool_sensitive", session_profile=self.store.session_profile)
+                dec = marked if marked.verdict == policy.PAUSE else dec
         else:
             req_scope = cfg.get("scope", "read")
             scope_action = "read_file" if req_scope == "read" else "edit_file"
