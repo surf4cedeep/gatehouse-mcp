@@ -183,10 +183,13 @@ Still to be proven, and named here until they are: the first use on a PC that is
 
 ![Settings](docs/img/settings_en_frame.png)
 
-## Code signing policy (planned)
-Only artifacts built by GitHub Actions from a tagged release of this repository go for signing. Binaries built locally never do. Signing will be performed through SignPath with the certificate issued to the SignPath Foundation, after the maintainer approves each release, once the application is approved. Until then releases are unsigned and the SHA-256 in the release notes is the integrity check.
+## Code signing policy
 
-Once approved: free code signing will be provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Only artifacts built by GitHub Actions from a tagged release of this repository go for signing. Binaries built locally never do. The maintainer approves every release manually before it is signed. Until the SignPath Foundation application is approved, releases are unsigned and the SHA-256 in the release notes is the integrity check.
+
+Team roles: Bruno ([@surf4cedeep](https://github.com/surf4cedeep)) is the author, reviewer and approver for code signing. Contributions from non-committers are reviewed by the maintainer before merging.
+
+Once approved: Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ---
 
