@@ -184,11 +184,13 @@ Ainda sem prova, e nomeado aqui até ter: o primeiro uso num PC que não seja o 
 ![Configurações](docs/img/configuracoes_frame.png)
 
 
-## Política de assinatura de código (planejada)
+## Política de assinatura de código
 
-Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura. Binários construídos localmente nunca são. A assinatura será feita pelo SignPath, com certificado emitido para a SignPath Foundation, depois que o mantenedor aprova cada versão, assim que a aplicação for aprovada. Até lá as versões saem sem assinatura e o SHA-256 nas notas da versão é a conferência de integridade.
+Somente artefatos construídos pelo GitHub Actions a partir de uma versão com tag deste repositório público são enviados para assinatura. Binários construídos localmente nunca são. O mantenedor aprova cada versão manualmente antes da assinatura. Até a aplicação na SignPath Foundation ser aprovada, as versões saem sem assinatura e o SHA-256 nas notas da versão é a conferência de integridade.
 
-Quando aprovada: a assinatura de código gratuita será fornecida pelo [SignPath.io](https://about.signpath.io), com certificado da [SignPath Foundation](https://signpath.org).
+Papéis: Bruno ([@surf4cedeep](https://github.com/surf4cedeep)) é o autor, revisor e aprovador da assinatura de código. Contribuições de quem não é committer são revisadas pelo mantenedor antes do merge.
+
+Quando aprovada: Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ---
 
